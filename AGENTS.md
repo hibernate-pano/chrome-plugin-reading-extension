@@ -63,6 +63,19 @@ fastest way to orient yourself.
      are rare in reader-mode articles, so the trade is not worth the risk. This
      is a decision, not an oversight: if it is ever wanted, it has to be
      reviewed as its own change, never folded into another fix.
+   - A long table is cut on **row boundaries**, not on the line boxes inside its
+     cells. `td`'s UA `vertical-align: middle` centres a one-line cell inside its
+     own box, so a line's top sits below the `<tr>` that owns it by an amount
+     that differs per cell — breaking there sliced through a row of text on a
+     sheet that clips with `overflow: hidden`.
+   - **A row's top is always a break candidate**, even when the row is taller
+     than a page and has to fall back to its own line boxes. Keeping the row top
+     means the worst case for an oversized row is that it takes a page to
+     itself; dropping it would let the fallback shatter the row instead.
+   - Table rows come from `HTMLTableElement.rows`, **not**
+     `querySelectorAll('tr')`. The selector also returns the rows of a nested
+     table — quoted blocks and layout tables do occur in articles — and a nested
+     row's top is not a boundary of the outer table's cells.
    - Only the blocks intersecting a page are copied onto it. Cloning the whole
      article per page costs a full document copy per page: 58,000 DOM nodes on a
      60-page article, against ~1,000 this way.
