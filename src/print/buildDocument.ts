@@ -254,6 +254,21 @@ function processImage(image: HTMLImageElement): void {
   figure.className = 'p-figure';
   image.replaceWith(figure);
   figure.appendChild(image);
+
+  // A caption left beside the picture — WordPress emits
+  // <div><img></div><figcaption> — belongs to it. Left outside, it becomes a
+  // block of its own, and pagination can put it on another page than the
+  // picture. Only the caption that follows immediately, past whitespace, is
+  // adopted: a caption further down the container may belong to another
+  // picture, and whatever follows this one stays where it is.
+  let next = figure.nextSibling;
+  while (next && next.nodeType === Node.TEXT_NODE && (next.textContent ?? '').trim() === '') {
+    next = next.nextSibling;
+  }
+  if (next && isCaption(next)) {
+    figure.appendChild(next);
+  }
+
   markCaptions(figure);
 }
 
