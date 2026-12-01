@@ -361,6 +361,72 @@ describe('buildDocument image wrapping', () => {
     expect(children.map((child) => child.tagName)).toEqual(['P', 'FIGURE']);
   });
 
+  it('takes a caption that sits beside the picture in a container', () => {
+    // <div><img><figcaption> is a caption left outside its figure. Printed as
+    // a sibling block it can land on another page than the picture.
+    const doc = buildDocument(
+      payload({
+        content:
+          '<div><img src="https://example.com/a.png" alt="a"><figcaption>图注</figcaption></div>',
+      })
+    );
+
+    const figure = doc.querySelector('.p-figure');
+    expect(doc.querySelectorAll('.p-figure')).toHaveLength(1);
+    expect(figure?.querySelector('img')?.getAttribute('src')).toBe('https://example.com/a.png');
+    const caption = figure?.querySelector('figcaption');
+    expect(caption?.textContent).toBe('图注');
+    expect(caption?.classList.contains('p-caption')).toBe(true);
+    // The caption moved in, it was not duplicated: the container holds one
+    // figure and no loose caption.
+    const container = doc.querySelector('.p-content div');
+    expect(container?.children).toHaveLength(1);
+    expect(container?.querySelector('figcaption')).not.toBeNull();
+  });
+
+  it('takes a caption that follows the picture past whitespace', () => {
+    const doc = buildDocument(
+      payload({
+        content:
+          '<div><img src="https://example.com/a.png" alt="a">\n  <figcaption>图注</figcaption></div>',
+      })
+    );
+
+    expect(doc.querySelector('.p-figure figcaption')?.classList.contains('p-caption')).toBe(true);
+  });
+
+  it('leaves the content after a caption outside the figure', () => {
+    // Only the caption belongs to the picture. The paragraph after it is
+    // prose and must not be swallowed along with it.
+    const doc = buildDocument(
+      payload({
+        content:
+          '<div><img src="https://example.com/a.png" alt="a"><figcaption>图注</figcaption><p>图注之后</p></div>',
+      })
+    );
+
+    const figure = doc.querySelector('.p-figure');
+    expect(figure?.querySelector('figcaption')?.textContent).toBe('图注');
+    expect(figure?.textContent).not.toContain('图注之后');
+    const container = doc.querySelector('.p-content div');
+    expect(container?.querySelector('p')?.textContent).toBe('图注之后');
+  });
+
+  it('does not reach past a non-caption sibling to a later caption', () => {
+    // A caption that does not follow the picture immediately may belong to
+    // another picture; adopting it would move it away from that one.
+    const doc = buildDocument(
+      payload({
+        content:
+          '<div><img src="https://example.com/a.png" alt="a"><p>中间</p><figcaption>图注</figcaption></div>',
+      })
+    );
+
+    const figure = doc.querySelector('.p-figure');
+    expect(figure?.querySelector('figcaption')).toBeNull();
+    expect(doc.querySelector('.p-content div > figcaption')?.textContent).toBe('图注');
+  });
+
   it('keeps a paragraph whose only content is a line break', () => {
     // A line break renders an empty line on the screen, so the PDF keeps it.
     const doc = buildDocument(
