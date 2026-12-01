@@ -222,7 +222,10 @@ body {
   border: 0.5pt solid var(--p-border);
   border-radius: 1mm;
   padding: 3mm 3.5mm;
-  overflow-x: auto;
+  /* Deliberately not an overflow container. A scrollport is a preview-only
+     affordance — it lets the screen scroll what the sheet clips — and that is
+     the one way the preview can show text the paper does not. Long lines wrap
+     instead (see `.p-code code`), so nothing overflows to be hidden. */
   font-family: 'SF Mono', 'Menlo', 'Consolas', 'Liberation Mono', monospace;
   /* Slightly tighter than body copy — code is read line by line. */
   font-size: 0.85em;
@@ -232,7 +235,18 @@ body {
 
 .p-code code {
   font-family: inherit;
-  white-space: pre;
+  /* `pre` keeps the code's own line breaks and indentation but offers the line
+     breaker no opportunity at all, so a line wider than the 174mm column was
+     clipped by the sheet — on paper, where nothing scrolls. `pre-wrap` adds the
+     breaks the column needs and keeps every other part of `pre`. */
+  white-space: pre-wrap;
+  /* Identifiers have no break opportunity, and code is mostly identifiers, so
+     wrapping alone still leaves one unbreakable token per line. `anywhere`
+     rather than `break-word` because it also shrinks the min-content width:
+     the guarantee then holds whatever width the box is given, which matters
+     because the sheet clones are `position: absolute` boxes handed a width
+     rather than laid out by a parent. */
+  overflow-wrap: anywhere;
 }
 
 /* Token colors — tuned for a light background. */
