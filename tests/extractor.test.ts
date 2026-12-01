@@ -502,4 +502,51 @@ describe('Content Extractor', () => {
       expect(parsed.querySelector('pre')?.textContent).toBe('pnpm安装依赖后运行');
     });
   });
+
+  describe('opt-in debug readings', () => {
+    /**
+     * The switch is a page localStorage key, not a build flag, so it can be
+     * turned on in the console without touching the extension. Off means one
+     * read and no output; on means one console.info line, and never a change
+     * to the extracted data.
+     */
+    it('stays quiet when the switch is off', () => {
+      const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+      try {
+        const doc = createTestDocument(BENIGN_ARTICLE);
+        const result = extractContent(doc, 'https://example.com/debug-off');
+        expect(result.success).toBe(true);
+        expect(info).not.toHaveBeenCalled();
+      } finally {
+        info.mockRestore();
+      }
+    });
+
+    it('logs one report when the switch is on, without changing the result', () => {
+      const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+      localStorage.setItem('folio_debug_extraction', '1');
+      try {
+        const doc = createTestDocument(BENIGN_ARTICLE);
+        const withDebug = expectExtracted(
+          extractContent(doc, 'https://example.com/debug-on'),
+          'debug article'
+        );
+
+        expect(info).toHaveBeenCalledTimes(1);
+        expect(String(info.mock.calls[0][0])).toContain('[Reader][diag]');
+        expect(String(info.mock.calls[0][0])).toContain('URL: https://example.com/debug-on');
+
+        localStorage.removeItem('folio_debug_extraction');
+        const withoutDebug = expectExtracted(
+          extractContent(createTestDocument(BENIGN_ARTICLE), 'https://example.com/debug-on-2'),
+          'debug article without the switch'
+        );
+        expect(withoutDebug.content).toBe(withDebug.content);
+        expect(withoutDebug.textContent).toBe(withDebug.textContent);
+      } finally {
+        localStorage.removeItem('folio_debug_extraction');
+        info.mockRestore();
+      }
+    });
+  });
 });
