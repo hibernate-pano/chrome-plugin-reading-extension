@@ -27,6 +27,71 @@ function parse(html: string): Document {
   return new DOMParser().parseFromString(sanitized(html), 'text/html');
 }
 
+/**
+ * Parse the bytes the reader would actually receive, without sanitizing again.
+ *
+ * The mXSS shape is invisible to the tree the sanitizer walked: the first parse
+ * hides the payload in an attribute value, a parser-context change on the
+ * second parse turns it into live content. A gate on the walked tree reports
+ * green on exactly those bytes, so this one runs on the serialized output.
+ */
+function reparse(html: string): Document {
+  return new DOMParser().parseFromString(html, 'text/html');
+}
+
+/** Attributes whose value the reader may navigate or load from. */
+const URL_BEARING_ATTRS = new Set(['href', 'src', 'xlink:href']);
+
+/**
+ * Assert a re-parsed tree carries no active content: no scripting/embedded
+ * elements, no event handlers, no hostile URL schemes.
+ */
+function expectNoActiveContent(html: string): void {
+  const doc = reparse(html);
+
+  expect(doc.querySelectorAll('script, style, iframe, object, embed')).toHaveLength(0);
+  // Foreign elements that can flip the parser back into HTML.
+  expect(doc.querySelectorAll('annotation-xml, mglyph, malignmark')).toHaveLength(0);
+
+  for (const element of Array.from(doc.querySelectorAll('*'))) {
+    for (const attr of Array.from(element.attributes)) {
+      const name = attr.name.toLowerCase();
+      expect(name.startsWith('on')).toBe(false);
+
+      if (!URL_BEARING_ATTRS.has(name)) continue;
+      // Browsers ignore control characters when resolving a URL, so the gate
+      // has to see through them too.
+      // eslint-disable-next-line no-control-regex
+      const value = attr.value.replace(/[\u0000-\u0020\u007f]/g, '').toLowerCase();
+      expect(value.startsWith('javascript:')).toBe(false);
+      expect(value.startsWith('data:')).toBe(false);
+    }
+  }
+}
+
+/**
+ * The mglyph mXSS vector. On the first parse `onerror` is text inside a `title`
+ * attribute value; the serialized form re-parses into a different tree, which
+ * is the parse the reader performs.
+ */
+const MATHML_MXSS_VECTOR =
+  '<math><mtext><table><mglyph><style><!--</style><img title="--><img src=1 onerror=alert(1)>">';
+
+/** Hostile inputs the round-trip gate runs over. */
+const HOSTILE_FRAGMENTS = [
+  '<p onclick="alert(1)" style="position:fixed">文本</p>',
+  '<script>alert(1)</script><style>b{}</style>',
+  '<svg onload="alert(1)"><script>alert(2)</script><a xlink:href="javascript:alert(3)">x</a></svg>',
+  '<iframe src="https://evil.test"></iframe><object data="x"></object><embed src="y">',
+  '<a href="javascript:alert(1)">click</a><img src="javascript:alert(2)" onerror="alert(3)">',
+  '<a href="&#106;avascript:alert(1)">entity</a>',
+  '<math><script>alert(1)</script><mi>x</mi></math>',
+  '<math href="javascript:alert(1)" onload="alert(1)"><mi>x</mi></math>',
+  '<math><annotation-xml encoding="text/html"><script>alert(1)</script><p>x</p></annotation-xml><mi>E</mi></math>',
+  '<math><mtext><style><img src=x onerror=alert(1)></style></mtext></math>',
+  MATHML_MXSS_VECTOR,
+];
+
 describe('sanitizeArticleHtml', () => {
   describe('event handlers', () => {
     it('removes an inline onerror handler from an image', () => {
@@ -78,12 +143,13 @@ describe('sanitizeArticleHtml', () => {
       expect(out).not.toContain('evil.test');
     });
 
-    it('removes svg and math subtrees, which carry their own scripting surface', () => {
+    it('removes svg subtrees, which carry their own scripting surface', () => {
       const out = sanitized(
-        '<p>keep</p><svg><script>alert(1)</script></svg><math><mtext>x</mtext></math>'
+        '<p>keep</p><svg><script>alert(1)</script><text>visible</text></svg>'
       );
-      expect(out).not.toMatch(/<(svg|math)/i);
+      expect(out).not.toMatch(/<svg/i);
       expect(out).not.toMatch(/<script/i);
+      expect(out).not.toMatch(/<text/i);
       expect(out).toContain('keep');
     });
 
@@ -100,6 +166,130 @@ describe('sanitizeArticleHtml', () => {
       const out = sanitized('<title>evil</title><meta name="x" content="y"><p>keep</p>');
       expect(out).not.toMatch(/<(title|meta)/i);
       expect(out).toContain('keep');
+    });
+  });
+
+  describe('MathML', () => {
+    // MathML is visible text. Removing it cut `E=mc2` out of a sentence and
+    // left the sentence grammatical, so the reader never noticed the loss.
+    it('keeps a formula and its text, which the reader would otherwise lose', () => {
+      const out = sanitized(
+        '<p>质能方程 <math><mi>E</mi><mo>=</mo><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup></math> 结束</p>'
+      );
+      const doc = parse(out);
+      expect(out).toContain('<math');
+      expect(doc.querySelector('math')?.textContent).toBe('E=mc2');
+      expect(doc.body.textContent).toBe('质能方程 E=mc2 结束');
+    });
+
+    it('keeps text inside presentation wrappers such as mstyle', () => {
+      // Wikipedia wraps most formulas in `mstyle`; leaving it off the allowlist
+      // emptied every formula on the real-page fixtures while the math element
+      // itself still survived.
+      const doc = parse('<math><mrow><mstyle displaystyle="true"><mi>x</mi></mstyle></mrow></math>');
+      expect(doc.querySelector('math')?.textContent).toBe('x');
+    });
+
+    it('drops a script written inside math', () => {
+      const doc = parse('<math><script>alert(1)</script><mi>x</mi></math>');
+      expect(doc.querySelector('script')).toBeNull();
+      expect(doc.querySelector('math')?.textContent).toBe('x');
+    });
+
+    it('drops the annotation-xml subtree, script and HTML content alike', () => {
+      const doc = parse(
+        '<math><annotation-xml encoding="text/html"><script>alert(1)</script><p>x</p></annotation-xml><mi>E</mi></math>'
+      );
+      expect(doc.querySelector('annotation-xml')).toBeNull();
+      expect(doc.querySelector('math p')).toBeNull();
+      expect(doc.body.textContent).not.toContain('alert');
+      expect(doc.querySelector('math')?.textContent).toBe('E');
+    });
+
+    it('keeps the plain-text annotation inside a formula', () => {
+      const doc = parse(
+        '<math><semantics><annotation encoding="application/x-tex">E=mc^2</annotation><mi>E</mi></semantics></math>'
+      );
+      const annotation = doc.querySelector('annotation');
+      expect(annotation?.textContent).toBe('E=mc^2');
+      expect(doc.querySelector('annotation script')).toBeNull();
+    });
+
+    it('strips url and event attributes from the math element itself', () => {
+      const doc = parse(
+        '<math href="javascript:alert(1)" onload="alert(1)" xlink:href="javascript:alert(2)"><mi>x</mi></math>'
+      );
+      const math = doc.querySelector('math');
+      expect(math).not.toBeNull();
+      expect(math?.hasAttribute('href')).toBe(false);
+      expect(math?.hasAttribute('onload')).toBe(false);
+      expect(math?.hasAttribute('xlink:href')).toBe(false);
+      expect(math?.textContent).toBe('x');
+    });
+
+    it('drops mglyph, malignmark and maligngroup by namespace allowlist', () => {
+      const doc = parse(
+        '<math><mtext>a<mglyph src="x"></mglyph><malignmark></malignmark></mtext>' +
+          '<mrow><maligngroup></maligngroup><mi>b</mi></mrow></math>'
+      );
+      for (const tag of ['mglyph', 'malignmark', 'maligngroup']) {
+        expect(doc.querySelector(tag), `expected <${tag}> to be removed`).toBeNull();
+      }
+      expect(doc.querySelector('math')?.textContent).toBe('ab');
+    });
+
+    it('stops the mglyph mXSS vector from re-parsing into live content', () => {
+      const out = sanitized(MATHML_MXSS_VECTOR);
+      const doc = reparse(out);
+      expect(doc.querySelector('mglyph')).toBeNull();
+      expect(doc.querySelectorAll('[onerror]')).toHaveLength(0);
+      expectNoActiveContent(out);
+    });
+
+    it('drops style inside mtext, already an HTML-namespaced element', () => {
+      // `mtext` is a MathML text integration point, so this `<style>` is parsed
+      // as an HTML element and caught by DANGEROUS_TAGS — it never mutated into
+      // an attribute payload. The case is pinned because the parser mode it
+      // depends on is easy to get wrong when MathML changes shape.
+      const out = sanitized(
+        '<math><mtext><style><img src=x onerror=alert(1)></style></mtext></math>'
+      );
+      expect(out).toBe('<math><mtext></mtext></math>');
+      expect(sanitized(out)).toBe(out);
+    });
+  });
+
+  describe('round-trip parsing', () => {
+    // The reader parses the output, not the sanitizer's tree. A payload can be
+    // invisible until the serialized bytes are parsed again, so the gate runs
+    // on the reparsed tree (see `reparse`).
+    it('re-parses sanitized bytes with no active content', () => {
+      for (const hostile of HOSTILE_FRAGMENTS) {
+        expectNoActiveContent(sanitized(hostile));
+      }
+    });
+
+    it('is a fixed point for every hostile input', () => {
+      for (const hostile of HOSTILE_FRAGMENTS) {
+        const once = sanitized(hostile);
+        expect(sanitized(once), hostile).toBe(once);
+      }
+    });
+
+    it('fails closed when the stabilization budget runs out', () => {
+      // The mglyph vector changes tree between the first and second parse, so
+      // a one-pass budget cannot prove its output stable. Returning that output
+      // would be fail-open on exactly the bytes this loop exists to reject.
+      // `null`, not `''`: empty output is what an empty article returns, and
+      // the caller has to be able to tell "unsafe to show" from "nothing here".
+      expect(sanitizeArticleHtml(MATHML_MXSS_VECTOR, 1)).toBeNull();
+      // The default budget reaches a fixed point for the same input, which
+      // shows the null above is the budget and not the input itself.
+      const stable = sanitizeArticleHtml(MATHML_MXSS_VECTOR);
+      expect(stable).not.toBeNull();
+      expect(typeof stable).toBe('string');
+      // Empty input keeps its own meaning and never wanders into the null path.
+      expect(sanitizeArticleHtml('')).toBe('');
     });
   });
 
