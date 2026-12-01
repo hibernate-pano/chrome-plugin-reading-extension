@@ -56,6 +56,13 @@ fastest way to orient yourself.
      `src/print/renderSheets.ts` (place-and-clip, per block).
    - A page shows `[start_k, start_{k+1})`, **not** a fixed-height window. The
      two are different, and using the window prints the gap between them twice.
+   - **Long tables do not repeat their header on continuation pages.** Repeating
+     `thead` means either moving that page's start up by the header's height or
+     shortening its slice — both change where a page begins, and a page start
+     that stays put is what the preview/print agreement rests on. Long tables
+     are rare in reader-mode articles, so the trade is not worth the risk. This
+     is a decision, not an oversight: if it is ever wanted, it has to be
+     reviewed as its own change, never folded into another fix.
    - Only the blocks intersecting a page are copied onto it. Cloning the whole
      article per page costs a full document copy per page: 58,000 DOM nodes on a
      60-page article, against ~1,000 this way.
