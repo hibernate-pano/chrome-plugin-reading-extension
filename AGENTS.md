@@ -385,8 +385,15 @@ formatting is not enforced by the hook, so match the surrounding style by hand.
 Everything else is a devDependency. Do not add a runtime dependency without a
 very good reason — the project's stated design principle is minimal dependencies.
 
-Toolchain: Vite 5 · TypeScript 5 · vitest 4 · ESLint 8 (flat config) · Prettier 3
+Toolchain: Vite 7 · TypeScript 5 · vitest 4 · ESLint 8 (flat config) · Prettier 3
 · jsdom · Testing Library · terser · postcss + autoprefixer · husky + lint-staged.
+
+**`pnpm-lock.yaml` conflicts are never resolved by hand.** Rebase, then re-run
+`pnpm install` so pnpm regenerates the lockfile, then check the packages the
+change was about (`grep -E '^  (postcss|vite|vitest)@' pnpm-lock.yaml`). Hand-
+resolving the lock means hand-resolving a machine-generated hash tree, and
+picking the wrong side silently reverts a security fix while CI still passes:
+`postcss@8.5.6` installs and builds exactly as well as `8.5.33`.
 
 ## Not in this repo (do not go looking, do not re-add)
 
