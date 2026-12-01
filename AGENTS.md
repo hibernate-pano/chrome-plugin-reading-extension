@@ -63,6 +63,14 @@ fastest way to orient yourself.
      are rare in reader-mode articles, so the trade is not worth the risk. This
      is a decision, not an oversight: if it is ever wanted, it has to be
      reviewed as its own change, never folded into another fix.
+   - **`rowspan` cells are not covered by the row-boundary cut.** A page start
+     that lands inside a `rowspan` cell still clips it. This is a known
+     limitation, not an omission. Splitting a `rowspan` cell means rewriting the
+     table's structure — one `rowspan="3"` cell becomes three cells with the
+     content duplicated — which is riskier than every table fix made so far. It
+     fails quietly, too: the reader sees half a cell of text and assumes the
+     article said that. If it is ever wanted, it has to be reviewed as its own
+     change, never folded into another table fix.
    - A long table is cut on **row boundaries**, not on the line boxes inside its
      cells. `td`'s UA `vertical-align: middle` centres a one-line cell inside its
      own box, so a line's top sits below the `<tr>` that owns it by an amount
