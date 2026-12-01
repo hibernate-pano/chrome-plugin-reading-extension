@@ -320,12 +320,22 @@ export function buildDocument(payload: PrintPayload): HTMLElement {
   // Sanitize the string first — this is the same sanitizer the reader view
   // uses, so both paths agree on what survives.
   const safeContent = sanitizeArticleHtml(payload.content);
-  const parsed = new DOMParser().parseFromString(safeContent, 'text/html');
   const article = document.createElement('div');
   article.className = 'p-content';
-  // adoptNode moves nodes across documents without executing them.
-  while (parsed.body.firstChild) {
-    article.appendChild(document.adoptNode(parsed.body.firstChild));
+  if (safeContent === null) {
+    // Defensive fail-closed branch: export only runs on content the extractor
+    // already sanitized, so reaching this means the two paths disagreed about
+    // stability. Render no body rather than bytes nobody vouched for, and
+    // leave a marker so a test or a field report can tell this apart from an
+    // article that was legitimately empty.
+    article.dataset.sanitizeFailed = '';
+    console.warn('[Reader] Print content could not be sanitized to a stable form');
+  } else {
+    const parsed = new DOMParser().parseFromString(safeContent, 'text/html');
+    // adoptNode moves nodes across documents without executing them.
+    while (parsed.body.firstChild) {
+      article.appendChild(document.adoptNode(parsed.body.firstChild));
+    }
   }
 
   for (const block of Array.from(article.querySelectorAll('pre, code'))) {

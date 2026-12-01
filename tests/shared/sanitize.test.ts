@@ -10,9 +10,21 @@
 import { describe, it, expect } from 'vitest';
 import { sanitizeArticleHtml, sanitizeUrlValue } from '../../src/shared/sanitize';
 
+/**
+ * Sanitizer output for a fragment expected to stabilize.
+ *
+ * `null` is the fail-closed result (the output never proved stable), so a test
+ * about the normal path must fail loudly rather than pass `null` onward.
+ */
+function sanitized(html: string): string {
+  const out = sanitizeArticleHtml(html);
+  if (out === null) throw new Error('sanitizer did not reach a fixed point');
+  return out;
+}
+
 /** Parse sanitized output back into a document so assertions can query it. */
 function parse(html: string): Document {
-  return new DOMParser().parseFromString(sanitizeArticleHtml(html), 'text/html');
+  return new DOMParser().parseFromString(sanitized(html), 'text/html');
 }
 
 describe('sanitizeArticleHtml', () => {
@@ -36,7 +48,7 @@ describe('sanitizeArticleHtml', () => {
     });
 
     it('removes handlers from every element, not just the first', () => {
-      const out = sanitizeArticleHtml(
+      const out = sanitized(
         '<p onclick="a()">1</p><p onclick="b()">2</p><span onmouseenter="c()">3</span>'
       );
       expect(out).not.toMatch(/on[a-z]+=/i);
@@ -45,14 +57,14 @@ describe('sanitizeArticleHtml', () => {
 
   describe('dangerous elements', () => {
     it('removes script and style elements entirely', () => {
-      const out = sanitizeArticleHtml('<p>keep</p><script>alert(1)</script><style>body{}</style>');
+      const out = sanitized('<p>keep</p><script>alert(1)</script><style>body{}</style>');
       expect(out).not.toMatch(/<script/i);
       expect(out).not.toMatch(/<style/i);
       expect(out).toContain('keep');
     });
 
     it('removes iframe, object, embed and form', () => {
-      const out = sanitizeArticleHtml(
+      const out = sanitized(
         '<p>keep</p><iframe src="https://evil.test"></iframe><object data="x.swf"></object><embed src="y"><form action="https://evil.test"><input name="q"></form>'
       );
       expect(out).not.toMatch(/<(iframe|object|embed|form)/i);
@@ -61,13 +73,13 @@ describe('sanitizeArticleHtml', () => {
     });
 
     it('removes a base element that would rewrite relative urls', () => {
-      const out = sanitizeArticleHtml('<base href="https://evil.test/"><p>keep</p>');
+      const out = sanitized('<base href="https://evil.test/"><p>keep</p>');
       expect(out).not.toMatch(/<base/i);
       expect(out).not.toContain('evil.test');
     });
 
     it('removes svg and math subtrees, which carry their own scripting surface', () => {
-      const out = sanitizeArticleHtml(
+      const out = sanitized(
         '<p>keep</p><svg><script>alert(1)</script></svg><math><mtext>x</mtext></math>'
       );
       expect(out).not.toMatch(/<(svg|math)/i);
@@ -76,7 +88,7 @@ describe('sanitizeArticleHtml', () => {
     });
 
     it('removes link, meta and template', () => {
-      const out = sanitizeArticleHtml(
+      const out = sanitized(
         '<link rel="stylesheet" href="https://evil.test/x.css"><meta http-equiv="refresh" content="0;url=https://evil.test"><template><p>hidden</p></template><p>keep</p>'
       );
       expect(out).not.toMatch(/<(link|meta|template)/i);
@@ -85,7 +97,7 @@ describe('sanitizeArticleHtml', () => {
     });
 
     it('drops link and meta that the parser relocates into head', () => {
-      const out = sanitizeArticleHtml('<title>evil</title><meta name="x" content="y"><p>keep</p>');
+      const out = sanitized('<title>evil</title><meta name="x" content="y"><p>keep</p>');
       expect(out).not.toMatch(/<(title|meta)/i);
       expect(out).toContain('keep');
     });
@@ -100,30 +112,30 @@ describe('sanitizeArticleHtml', () => {
     });
 
     it('blocks a mixed-case javascript: href with leading whitespace', () => {
-      const out = sanitizeArticleHtml('<a href="  jAvAsCrIpT:alert(1)">click</a>');
+      const out = sanitized('<a href="  jAvAsCrIpT:alert(1)">click</a>');
       expect(out).not.toMatch(/jAvAsCrIpT/i);
     });
 
     it('blocks control-character obfuscation such as java\\tscript:', () => {
-      const out = sanitizeArticleHtml('<a href="java\tscript:alert(1)">click</a>');
+      const out = sanitized('<a href="java\tscript:alert(1)">click</a>');
       expect(out.toLowerCase()).not.toContain('script:');
     });
 
     it('blocks entity-obfuscated javascript: hrefs', () => {
-      const out = sanitizeArticleHtml('<a href="&#106;avascript:alert(1)">click</a>');
+      const out = sanitized('<a href="&#106;avascript:alert(1)">click</a>');
       expect(out.toLowerCase()).not.toContain('javascript:');
     });
 
     it('blocks a data:text/html href', () => {
-      const out = sanitizeArticleHtml(
+      const out = sanitized(
         '<a href="data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==">click</a>'
       );
       expect(out).not.toContain('data:text/html');
     });
 
     it('blocks vbscript: and file: hrefs', () => {
-      expect(sanitizeArticleHtml('<a href="vbscript:msgbox(1)">x</a>')).not.toContain('vbscript');
-      expect(sanitizeArticleHtml('<a href="file:///etc/passwd">x</a>')).not.toContain('file:');
+      expect(sanitized('<a href="vbscript:msgbox(1)">x</a>')).not.toContain('vbscript');
+      expect(sanitized('<a href="file:///etc/passwd">x</a>')).not.toContain('file:');
     });
 
     it('allows a data:image src but blocks a data:text/html src', () => {
@@ -131,7 +143,7 @@ describe('sanitizeArticleHtml', () => {
       const doc = parse(image);
       expect(doc.querySelector('img')?.getAttribute('src')).toBe('data:image/png;base64,iVBORw0KGgo=');
 
-      expect(sanitizeArticleHtml('<img src="data:text/html,<script>alert(1)</script>">')).not.toContain(
+      expect(sanitized('<img src="data:text/html,<script>alert(1)</script>">')).not.toContain(
         'data:text/html'
       );
     });
@@ -176,7 +188,7 @@ describe('sanitizeArticleHtml', () => {
     });
 
     it('strips positional attributes on every element, not only images', () => {
-      const out = sanitizeArticleHtml('<p class="x" id="y" style="color:red">正文</p>');
+      const out = sanitized('<p class="x" id="y" style="color:red">正文</p>');
       expect(out).not.toMatch(/\b(class|id|style)=/);
     });
   });
@@ -209,7 +221,7 @@ describe('sanitizeArticleHtml', () => {
     });
 
     it('does not mangle text that merely looks like a tag', () => {
-      const out = sanitizeArticleHtml('<p>use &lt;script&gt; carefully</p>');
+      const out = sanitized('<p>use &lt;script&gt; carefully</p>');
       expect(out).toContain('&lt;script&gt;');
       expect(out).not.toMatch(/<script/i);
     });
@@ -351,14 +363,14 @@ describe('sanitizeArticleHtml', () => {
         '<p>plain &amp; simple &lt;text&gt;</p>',
       ].join('');
 
-      const once = sanitizeArticleHtml(hostile);
-      const twice = sanitizeArticleHtml(once);
+      const once = sanitized(hostile);
+      const twice = sanitized(once);
       expect(twice).toBe(once);
     });
 
     it('is idempotent across a fully clean document', () => {
       const clean = '<h1>T</h1><p>Body <a href="https://example.com">link</a></p><img src="https://example.com/a.png" alt="a">';
-      expect(sanitizeArticleHtml(clean)).toBe(sanitizeArticleHtml(sanitizeArticleHtml(clean)));
+      expect(sanitized(clean)).toBe(sanitized(sanitized(clean)));
     });
   });
 });

@@ -12,7 +12,9 @@ import { sanitizeArticleHtml } from '../../src/shared/sanitize';
  * delivers rather than which ones this module would like to read.
  */
 function srcsetSurvivesSanitizer(rawHtml: string): boolean {
-  const doc = new DOMParser().parseFromString(sanitizeArticleHtml(rawHtml), 'text/html');
+  const sanitizedHtml = sanitizeArticleHtml(rawHtml);
+  if (sanitizedHtml === null) throw new Error('sanitizer did not reach a fixed point');
+  const doc = new DOMParser().parseFromString(sanitizedHtml, 'text/html');
   return doc.querySelector('img')?.hasAttribute('srcset') ?? false;
 }
 

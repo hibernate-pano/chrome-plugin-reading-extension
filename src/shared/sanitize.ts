@@ -206,9 +206,11 @@ export function sanitizeUrlValue(raw: string, attrName: string): string | null {
  * so it is safe to run on a value that may have been sanitized elsewhere.
  *
  * @param html - Untrusted HTML, typically Readability output
- * @returns A sanitized HTML string
+ * @returns A sanitized HTML string; `''` when the input is empty. The return
+ *   type also admits `null` for the fail-closed result (the sanitizer could not
+ *   prove its output stable); callers must handle it rather than coerce it.
  */
-export function sanitizeArticleHtml(html: string): string {
+export function sanitizeArticleHtml(html: string): string | null {
   if (typeof html !== 'string' || html.length === 0) return '';
 
   // DOMParser builds a document that is never navigated, so nothing in it runs.
