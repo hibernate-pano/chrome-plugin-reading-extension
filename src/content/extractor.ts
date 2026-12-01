@@ -8,6 +8,7 @@ import type { ExtractedContent, ExtractionResult } from '../shared/types';
 import { READING_SPEED } from '../shared/constants';
 import { sanitizeArticleHtml } from '../shared/sanitize';
 import { addCjkSpacing, addCjkSpacingToHtml } from '../shared/cjkSpacing';
+import { readExtractionDebugFlag, reportExtractionDiagnostics } from './extractionDiagnostics';
 
 /**
  * Simple in-memory cache for extracted content
@@ -133,7 +134,21 @@ export function extractContent(
     // so sanitize it once, here, before it is cached or returned. This also
     // replaces the old stripInlineStyles pass: the sanitizer drops `style`
     // outright, so our reader CSS keeps full control of the layout.
-    const cleanContent = addCjkSpacingToHtml(sanitizeArticleHtml(article.content));
+    const rawContent = article.content;
+    const cleanContent = addCjkSpacingToHtml(sanitizeArticleHtml(rawContent));
+
+    // Opt-in readings only. The switch is a localStorage key the page console
+    // sets; when it is absent this is one guarded read and nothing else. The
+    // report is written after sanitizing and before the gate so a page that
+    // sanitizes down to nothing is still diagnosable.
+    if (readExtractionDebugFlag()) {
+      reportExtractionDiagnostics({
+        url: cacheKey,
+        rawHtml: rawContent,
+        cleanHtml: cleanContent,
+        articleText: article.textContent ?? '',
+      });
+    }
 
     // Gate on the SANITIZED content, and on its TEXT rather than its markup.
     //
