@@ -1,0 +1,600 @@
+#!/usr/bin/env node
+/**
+ * Reproducible extraction snapshot harness.
+ *
+ * It builds the extension from a detached worktree, loads that build into a
+ * fresh Chrome profile, activates reading mode through the real service
+ * worker, runs scripts/diagnose-extraction.js in the page's main world, and
+ * writes one JSON snapshot with an environment header.
+ *
+ * Why a detached worktree: `dirty` must mean "the build did not come from a
+ * modified tree". The harness samples `git status --porcelain` after
+ * `pnpm install --frozen-lockfile` and *before* `pnpm build`, because the build
+ * writes dist/ and a later sample would always look dirty.
+ *
+ * Usage (see docs/diagnostics/README.md for the full procedure):
+ *
+ *   node scripts/capture-extraction-snapshot.mjs \
+ *     --worktree /tmp/folio-before \
+ *     --url 'https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations' \
+ *     --out /tmp/snapshot-navier-stokes.json
+ *
+ * The --worktree checkout must contain this repository at the commit being
+ * measured (scripts/diagnose-extraction.js is read from it).
+ */
+
+import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, relative, resolve, sep } from 'node:path';
+
+const DEFAULTS = {
+  chrome: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  port: 9333,
+  viewport: '1440x900',
+  category: 'visible',
+};
+
+function parseArgs(argv) {
+  const args = { ...DEFAULTS };
+  for (let i = 0; i < argv.length; i += 1) {
+    const key = argv[i];
+    const value = argv[i + 1];
+    if (!key.startsWith('--')) throw new Error(`unexpected argument: ${key}`);
+    const name = key.slice(2);
+    if (name === 'no-prepare') {
+      args.prepare = false;
+      continue;
+    }
+    if (name === 'headful') {
+      args.headless = false;
+      continue;
+    }
+    if (name === 'full-text') {
+      args.fullText = true;
+      continue;
+    }
+    if (value === undefined || value.startsWith('--')) throw new Error(`${key} needs a value`);
+    const camel = name.replace(/-([a-z])/g, (_match, letter) => letter.toUpperCase());
+    args[camel] = value;
+    i += 1;
+  }
+  if (args.prepare === undefined) args.prepare = true;
+  if (args.headless === undefined) args.headless = true;
+  if (!args.worktree) throw new Error('--worktree is required');
+  if (!args.url) throw new Error('--url is required');
+  if (!args.out) throw new Error('--out is required');
+  return args;
+}
+
+function run(command, args, cwd) {
+  const result = spawnSync(command, args, { cwd, encoding: 'utf8' });
+  if (result.status !== 0) {
+    throw new Error(`${command} ${args.join(' ')} failed (${result.status}):\n${result.stderr || ''}`);
+  }
+  return result.stdout;
+}
+
+function sha256(buffer) {
+  return createHash('sha256').update(buffer).digest('hex');
+}
+
+function listFiles(dir, base = dir, out = []) {
+  for (const name of readdirSync(dir).sort()) {
+    const full = join(dir, name);
+    const stat = statSync(full);
+    if (stat.isDirectory()) listFiles(full, base, out);
+    else out.push(relative(base, full).split(sep).join('/'));
+  }
+  return out;
+}
+
+/** Algorithm is spec'd in docs/diagnostics/README.md; do not change silently. */
+function computeBuildId(distDir) {
+  const hash = createHash('sha256');
+  for (const rel of listFiles(distDir)) {
+    const fileHash = sha256(readFileSync(join(distDir, rel)));
+    hash.update(`${rel}\u0000${fileHash}\n`);
+  }
+  return hash.digest('hex');
+}
+
+async function httpJson(port, path) {
+  const response = await fetch(`http://127.0.0.1:${port}${path}`);
+  if (!response.ok) throw new Error(`${path}: ${response.status}`);
+  return response.json();
+}
+
+/** Find the Folio service worker among all extension workers. */
+async function findFolioWorker(port, timeoutMs) {
+  const started = Date.now();
+  const seen = [];
+  for (;;) {
+    const list = await httpJson(port, '/json/list');
+    for (const target of list) {
+      if (target.type !== 'service_worker' || !target.url.endsWith('/background.js')) continue;
+      if (seen.some((entry) => entry.url === target.url)) continue;
+      seen.push({ url: target.url });
+      const client = await connect(target.webSocketDebuggerUrl);
+      try {
+        const name = await client.evaluate('chrome.runtime.getManifest().name');
+        if (name === 'Folio') return client;
+      } catch {
+        // Not an inspectable worker; keep looking.
+      }
+      client.close();
+    }
+    if (Date.now() - started > timeoutMs) {
+      throw new Error(`Folio service worker not found; saw ${JSON.stringify(seen.map((entry) => entry.url))}`);
+    }
+    await new Promise((resolvePromise) => setTimeout(resolvePromise, 500));
+  }
+}
+
+/**
+ * Wait until the DOM signature stops changing for three consecutive samples.
+ * Wikipedia finishes its scripts after load; sampling too early makes block
+ * counts drift between runs, which would make the before/after comparison
+ * meaningless.
+ */
+async function waitForStableDom(client, timeoutMs) {
+  const started = Date.now();
+  let last = null;
+  let stable = 0;
+  while (stable < 3) {
+    const signature = await client.evaluate(
+      'document.getElementsByTagName("*").length + "|" + (document.body ? document.body.textContent.length : 0) + "|" + document.readyState'
+    );
+    if (signature === last) stable += 1;
+    else {
+      stable = 0;
+      last = signature;
+    }
+    if (Date.now() - started > timeoutMs) {
+      throw new Error(`DOM did not stabilize: ${signature}`);
+    }
+    await new Promise((resolvePromise) => setTimeout(resolvePromise, 500));
+  }
+}
+
+async function waitFor(check, timeoutMs, label) {
+  const started = Date.now();
+  for (;;) {
+    const value = await check();
+    if (value) return value;
+    if (Date.now() - started > timeoutMs) throw new Error(`timeout waiting for ${label}`);
+    await new Promise((resolvePromise) => setTimeout(resolvePromise, 250));
+  }
+}
+
+/** Minimal CDP client over Node's built-in WebSocket (no dependency added). */
+async function connect(wsUrl) {
+  const socket = new WebSocket(wsUrl);
+  await new Promise((resolvePromise, reject) => {
+    socket.addEventListener('open', resolvePromise, { once: true });
+    socket.addEventListener('error', reject, { once: true });
+  });
+
+  let nextId = 1;
+  const pending = new Map();
+  socket.addEventListener('message', (event) => {
+    const message = JSON.parse(event.data);
+    if (message.id && pending.has(message.id)) {
+      const { resolvePromise, reject } = pending.get(message.id);
+      pending.delete(message.id);
+      if (message.error) reject(new Error(JSON.stringify(message.error)));
+      else resolvePromise(message.result);
+    }
+  });
+
+  return {
+    async send(method, params = {}) {
+      const id = nextId;
+      nextId += 1;
+      return new Promise((resolvePromise, reject) => {
+        pending.set(id, { resolvePromise, reject });
+        socket.send(JSON.stringify({ id, method, params }));
+      });
+    },
+    async evaluate(expression) {
+      const result = await this.send('Runtime.evaluate', {
+        expression,
+        awaitPromise: true,
+        returnByValue: true,
+      });
+      if (result.exceptionDetails) {
+        throw new Error(`page evaluation failed: ${JSON.stringify(result.exceptionDetails)}`);
+      }
+      return result.result.value;
+    },
+    close() {
+      socket.close();
+    },
+  };
+}
+
+function decodeWikiTitle(url) {
+  const parsed = new URL(url);
+  const match = parsed.pathname.match(/^\/wiki\/(.+)$/);
+  if (!match) return null;
+  return decodeURIComponent(match[1].replace(/_/g, ' '));
+}
+
+/** Resolve revid + sha256 of the raw wikitext, then pin the URL to that revid. */
+async function pinWikipediaPage(url) {
+  const parsed = new URL(url);
+  if (!/(^|\.)wikipedia\.org$/.test(parsed.hostname)) {
+    return { url, revid: null, wikitextSha256: null, title: null };
+  }
+  const title = decodeWikiTitle(url);
+  if (!title) throw new Error(`cannot parse wiki title from ${url}`);
+
+  const api = new URL('https://' + parsed.hostname + '/w/api.php');
+  api.search = new URLSearchParams({
+    action: 'query',
+    prop: 'revisions',
+    titles: title,
+    rvprop: 'ids|timestamp',
+    format: 'json',
+    formatversion: '2',
+  }).toString();
+  const query = await (await fetch(api)).json();
+  const revision = query.query.pages[0].revisions[0];
+  const revid = revision.revid;
+
+  const raw = new URL('https://' + parsed.hostname + '/w/index.php');
+  raw.search = new URLSearchParams({ title, action: 'raw', oldid: String(revid) }).toString();
+  const wikitext = Buffer.from(await (await fetch(raw)).arrayBuffer());
+  const wikitextSha256 = sha256(wikitext);
+
+  const pinned = new URL(url);
+  pinned.searchParams.set('oldid', String(revid));
+  return { url: pinned.toString(), revid, wikitextSha256, title };
+}
+
+async function launchChrome(args) {
+  const profile = mkdtempSync(join(tmpdir(), 'folio-snapshot-'));
+  const dist = resolve(args.worktree, 'dist');
+  const chromeArgs = [
+    args.headless ? '--headless=new' : null,
+    '--disable-gpu',
+    `--user-data-dir=${profile}`,
+    `--load-extension=${dist}`,
+    `--disable-extensions-except=${dist}`,
+    `--remote-debugging-port=${args.port}`,
+    '--no-first-run',
+    '--no-default-browser-check',
+    `--window-size=${args.viewport.replace('x', ',')}`,
+    'about:blank',
+  ].filter(Boolean);
+  const child = spawn(args.chrome, chromeArgs, { stdio: ['ignore', 'ignore', 'pipe'] });
+  let stderr = '';
+  child.stderr.on('data', (chunk) => {
+    stderr += String(chunk);
+  });
+  child.on('exit', (code) => {
+    if (code !== 0) process.stderr.write(stderr);
+  });
+
+  await waitFor(
+    async () => {
+      try {
+        return await httpJson(args.port, '/json/version');
+      } catch {
+        return null;
+      }
+    },
+    20000,
+    'Chrome DevTools endpoint'
+  );
+
+  return { child, profile, dist };
+}
+
+function machineDescription() {
+  const model = spawnSync('sysctl', ['-n', 'hw.model'], { encoding: 'utf8' }).stdout.trim();
+  return `${process.platform} ${spawnSync('uname', ['-r'], { encoding: 'utf8' }).stdout.trim()} ${process.arch} ${model}`.trim();
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const worktree = resolve(args.worktree);
+  const dist = resolve(worktree, 'dist');
+  // Rule: the script always comes from the measured commit, never from a
+  // clipboard or another checkout. The worktree is that commit.
+  const diagnosticPath = resolve(worktree, 'scripts/diagnose-extraction.js');
+
+  // Order matters: install -> sample dirty -> build -> buildId.
+  if (args.prepare) {
+    process.stderr.write('[snapshot] pnpm install --frozen-lockfile\n');
+    run('pnpm', ['install', '--frozen-lockfile'], worktree);
+  }
+  const dirty = run('git', ['status', '--porcelain'], worktree);
+  const scriptSha256Pre = sha256(readFileSync(diagnosticPath));
+  if (args.prepare) {
+    process.stderr.write('[snapshot] pnpm run build\n');
+    run('pnpm', ['run', 'build'], worktree);
+  }
+  const buildCommit = run('git', ['rev-parse', 'HEAD'], worktree).trim();
+  const buildId = computeBuildId(dist);
+  const diagnosticScript = readFileSync(diagnosticPath, 'utf8');
+  const lockfileSha256 = sha256(readFileSync(resolve(worktree, 'pnpm-lock.yaml')));
+  const nodeVersion = process.version;
+  const pnpmVersion = run('pnpm', ['--version'], worktree).trim();
+
+  const pinned = await pinWikipediaPage(args.url);
+  process.stderr.write(`[snapshot] measuring ${pinned.url}\n`);
+
+  const chrome = await launchChrome(args);
+  let pageClient;
+  let workerClient;
+  try {
+    const page = await waitFor(
+      async () => {
+        const list = await httpJson(args.port, '/json/list');
+        return (
+          list.find((target) => target.type === 'page' && target.webSocketDebuggerUrl) || null
+        );
+      },
+      20000,
+      'page target'
+    );
+
+    pageClient = await connect(page.webSocketDebuggerUrl);
+    await pageClient.send('Page.enable');
+    await pageClient.send('Runtime.enable');
+    await pageClient.send('Page.navigate', { url: pinned.url });
+
+    await waitFor(
+      async () => {
+        const state = await pageClient.evaluate('document.readyState + "|" + location.href');
+        if (!state || !state.startsWith('complete|') || state.includes('about:blank')) return null;
+        return state;
+      },
+      30000,
+      'page load'
+    );
+    await waitForStableDom(pageClient, 20000);
+
+    workerClient = await findFolioWorker(args.port, 20000);
+    const activated = await workerClient.evaluate(`(async () => {
+      for (let attempt = 0; attempt < 40; attempt += 1) {
+        const tabs = await chrome.tabs.query({});
+        const tab = tabs.find((candidate) => candidate.id && /^https?:/.test(candidate.url || ''));
+        if (!tab) {
+          await new Promise((resolve) => setTimeout(resolve, 250));
+          continue;
+        }
+        try {
+          await chrome.tabs.sendMessage(tab.id, { type: 'PING' });
+        } catch (error) {
+          await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content.js'] });
+          await new Promise((resolve) => setTimeout(resolve, 250));
+        }
+        const state = await chrome.tabs.sendMessage(tab.id, { type: 'GET_STATE' });
+        if (!state || !state.isActive) {
+          await chrome.tabs.sendMessage(tab.id, { type: 'ENABLE_READING_MODE' });
+        }
+        return JSON.stringify({ tabId: tab.id, wasActive: Boolean(state && state.isActive) });
+      }
+      return 'no-tab:' + JSON.stringify({
+        name: chrome.runtime.getManifest().name,
+        version: chrome.runtime.getManifest().version,
+        tabs: (await chrome.tabs.query({})).map((tab) => ({
+          id: tab.id,
+          url: tab.url,
+          pendingUrl: tab.pendingUrl,
+          status: tab.status,
+        })),
+      });
+    })()`);
+    process.stderr.write(`[snapshot] activation: ${activated}\n`);
+    if (String(activated).startsWith('no-tab')) {
+      throw new Error(`extension service worker saw no http tab: ${activated}`);
+    }
+
+    await waitFor(
+      async () => {
+        const state = await pageClient.evaluate(`(() => {
+          const host = document.getElementById('ai-reader-host');
+          const chars = host && host.shadowRoot ? (host.shadowRoot.textContent || '').trim().length : 0;
+          return chars > 100 ? String(chars) : '';
+        })()`);
+        return state;
+      },
+      60000,
+      'reader overlay'
+    );
+    await waitForStableDom(pageClient, 20000);
+
+    const enrichment = `(() => {
+      const result = globalThis.__folioDiag.run(document);
+      const blocks = globalThis.__folioDiag.collectOriginalBlocks(document);
+      const pathOf = (element) => {
+        const parts = [];
+        let current = element;
+        while (current && current.tagName) {
+          let name = current.tagName.toLowerCase();
+          if (current.id) name += '#' + current.id;
+          const className = (current.getAttribute('class') || '').trim();
+          if (className) name += '.' + className.split(/\\s+/).join('.');
+          parts.push(name);
+          if (current === document.body) break;
+          current = current.parentElement;
+        }
+        return parts;
+      };
+      const categoryZh = {
+        visible: '正文缺失',
+        partial: '部分缺失',
+        metadata: '元数据',
+        hidden: '隐藏',
+        noscript: 'noscript',
+        unmeasurable: '量不了',
+      };
+      const mathElements = Array.from(document.querySelectorAll('math'));
+      const mathCharsTextContent = mathElements.reduce(
+        (sum, element) => sum + (element.textContent || '').length,
+        0
+      );
+      const entries = result.blocks.map((entry, index) => {
+        const element = blocks[index] && blocks[index].element;
+        const chain = element ? pathOf(element) : [];
+        return {
+          index: entry.index,
+          categoryKey: entry.category,
+          category: categoryZh[entry.category] || entry.category,
+          duplicate: entry.duplicate,
+          occurrences: entry.occurrences,
+          blockTag: entry.blockTag,
+          charsNormalized: entry.chars,
+          textStart40: (blocks[index] ? blocks[index].text : entry.preview).slice(0, 40),
+          text: ${args.fullText ? '(blocks[index] ? blocks[index].text : entry.preview)' : 'undefined'},
+          selectorPath: chain.join(' > '),
+          ancestorChain: chain,
+          verdict: entry.verdict,
+          reason: entry.reason,
+          layout: entry.layout,
+        };
+      });
+      return JSON.stringify({
+        totals: result.totals,
+        original: result.original,
+        reader: { available: result.reader.available, chars: result.reader.chars, words: result.reader.words },
+        coverage: result.coverage,
+        math: { charsTextContent: mathCharsTextContent, elements: mathElements.length },
+        entries,
+      });
+    })()`;
+
+    const measured = JSON.parse(
+      await pageClient.evaluate(
+        `globalThis.__FOLIO_DIAG_MANUAL = true;\n${diagnosticScript}\n${enrichment}`
+      )
+    );
+
+    const entries = measured.entries.filter((entry) => entry.categoryKey === args.category);
+    const versionInfo = await httpJson(args.port, '/json/version');
+    const chromeVersion = String(versionInfo.Browser || '').replace(/^Chrome\//, '').split(' ')[0];
+    const pageTitle = await pageClient.evaluate('document.title');
+
+    const scriptSha256Post = sha256(readFileSync(diagnosticPath));
+    if (scriptSha256Post !== scriptSha256Pre) {
+      throw new Error(
+        `diagnostic script changed during measurement: ${scriptSha256Pre} != ${scriptSha256Post}`
+      );
+    }
+
+    const compareKeyInput = [
+      'chrome-unpacked-extension-main-world',
+      machineDescription(),
+      chromeVersion,
+      pinned.url,
+      pinned.revid === null ? '' : String(pinned.revid),
+      pinned.wikitextSha256 === null ? '' : pinned.wikitextSha256,
+    ].join('|');
+
+    const output = {
+      schemaVersion: 1,
+      kind: 'folio-extraction-snapshot',
+      method: 'chrome-unpacked-extension-main-world',
+      methodDetail: {
+        description:
+          'Load the unpacked dist/ build into a fresh Chrome profile, activate reading mode through the real extension service worker, then run scripts/diagnose-extraction.js in the page main world.',
+        commands: [
+          `git worktree add --detach ${worktree} ${buildCommit}`,
+          `cd ${worktree}`,
+          'pnpm install --frozen-lockfile',
+          '# sample dirty here, before build',
+          'pnpm run build',
+          `node scripts/capture-extraction-snapshot.mjs --worktree ${worktree} --url '${args.url}' --out <file>`,
+        ],
+        installCommand: 'pnpm install --frozen-lockfile',
+        buildCommand: 'pnpm run build',
+        activation: 'service worker: chrome.tabs.sendMessage(tabId, {type:"ENABLE_READING_MODE"})',
+        headless: args.headless,
+        viewport: args.viewport,
+        chromeBinary: args.chrome,
+        diagnosticScript: diagnosticPath,
+        scriptSha256Pre,
+        scriptSha256Post,
+      },
+      machine: machineDescription(),
+      nodeVersion,
+      pnpmVersion,
+      lockfileSha256,
+      chromeVersion,
+      buildCommit,
+      buildId,
+      dirty,
+      scriptPath: diagnosticPath,
+      scriptSha256: scriptSha256Pre,
+      scriptSha256Pre,
+      scriptSha256Post,
+      page: {
+        url: pinned.url,
+        title: pageTitle,
+        revid: pinned.revid,
+        wikitextSha256: pinned.wikitextSha256,
+      },
+      measuredAt: new Date().toISOString(),
+      compareKeyAlgorithm:
+        'sha256(method|machine|chromeVersion|url|revid|wikitextSha256); buildCommit and buildId are excluded on purpose',
+      compareKeyInput,
+      compareKey: sha256(compareKeyInput),
+      units: {
+        bodyCharsInnerText: 'document.body.innerText, whitespace-normalized; the 128-block diagnostic口径',
+        bodyCharsBlocksNormalized: 'TreeWalker blocks joined and whitespace-normalized; fallback only',
+        readerCharsShadowText: 'reader shadow root textContent, whitespace-normalized',
+        mathCharsTextContent: 'sum of math.textContent.length, raw; fixture/公式口径',
+      },
+      summary: {
+        bodyCharsInnerText:
+          measured.original.source === 'innerText' ? measured.original.chars : null,
+        bodyWordsInnerText:
+          measured.original.source === 'innerText' ? measured.original.words : null,
+        bodyCharsInnerTextStatus:
+          measured.original.source === 'innerText' ? 'measured' : 'empty-or-unavailable',
+        bodyCharsBlocksNormalized: measured.original.blockChars,
+        bodyBlocks: measured.original.blocks,
+        readerCharsShadowText: measured.reader.chars,
+        readerWordsShadowText: measured.reader.words,
+        mathCharsTextContent: measured.math.charsTextContent,
+        mathElements: measured.math.elements,
+        coverageRatioReaderWordsOverBodyInnerText:
+          measured.coverage && measured.coverage.ratio !== null ? measured.coverage.ratio : null,
+        totals: measured.totals,
+        categoryCounts: measured.entries.reduce((counts, entry) => {
+          counts[entry.category] = (counts[entry.category] || 0) + 1;
+          return counts;
+        }, {}),
+      },
+      blocks: entries.map((entry, index) => ({
+        id: `${args.idPrefix || 'block'}-${String(index + 1).padStart(3, '0')}`,
+        ...entry,
+      })),
+    };
+
+    writeFileSync(args.out, JSON.stringify(output, null, 2) + '\n');
+    process.stdout.write(
+      JSON.stringify({
+        out: args.out,
+        blocks: output.blocks.length,
+        compareKey: output.compareKey,
+        buildCommit,
+        buildId,
+        sha256: sha256(readFileSync(args.out)),
+      }) + '\n'
+    );
+  } finally {
+    if (pageClient) pageClient.close();
+    if (workerClient) workerClient.close();
+    chrome.child.kill('SIGTERM');
+  }
+}
+
+main().catch((error) => {
+  process.stderr.write(`[snapshot] FAILED: ${error.stack || error}\n`);
+  process.exitCode = 1;
+});

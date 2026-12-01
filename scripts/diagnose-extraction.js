@@ -333,6 +333,43 @@
     return null;
   }
 
+  /**
+   * Whether the block's text comes entirely from DANGEROUS_TAGS descendants.
+   *
+   * Block boundaries are not changed (a paragraph containing one formula stays
+   * one block), but a block that *is* a formula — `<div class="formula"><math>…`
+   * — is verified as sanitize-dropped instead of being blamed on Readability.
+   */
+  function findDangerousDescendant(element, blockText) {
+    var key = comparisonKey(blockText);
+    var doc = element && element.ownerDocument;
+    if (!key || !doc || typeof doc.createTreeWalker !== 'function') return null;
+
+    var walker = doc.createTreeWalker(element, NodeFilter.SHOW_TEXT, null);
+    var parts = [];
+    var culprit = null;
+    var node = walker.nextNode();
+    while (node) {
+      var current = node.parentElement;
+      var dangerous = null;
+      while (current && current !== element) {
+        if (DANGEROUS.has(tagOf(current))) {
+          dangerous = current;
+          break;
+        }
+        current = current.parentElement;
+      }
+      if (dangerous) {
+        if (!culprit) culprit = dangerous;
+        parts.push(node.nodeValue);
+      }
+      node = walker.nextNode();
+    }
+
+    if (!culprit) return null;
+    return comparisonKey(parts.join('')) === key ? culprit : null;
+  }
+
   /** Closest nav/aside/header/footer ancestor, if any. */
   function findBoilerplateAncestor(element, body) {
     var current = element;
@@ -674,7 +711,9 @@
         chain +
         '；' +
         (context.dangerous
-          ? '命中 DANGEROUS_TAGS: ' + describeElement(context.dangerous)
+          ? (context.dangerousScope === 'block'
+              ? '块内文字全部来自 DANGEROUS_TAGS: ' + describeElement(context.dangerous)
+              : '命中 DANGEROUS_TAGS: ' + describeElement(context.dangerous))
           : '未命中 DANGEROUS_TAGS') +
         '；原页面 offsetHeight=' +
         context.layout.offsetHeight +
@@ -731,7 +770,12 @@
       }
 
       var semantic = findSemanticAncestor(block.element, doc.body);
-      var dangerous = findDangerousAncestor(block.element, doc.body);
+      var dangerousAncestor = findDangerousAncestor(block.element, doc.body);
+      var dangerousInBlock =
+        !dangerousAncestor && present === false
+          ? findDangerousDescendant(block.element, block.text)
+          : null;
+      var dangerous = dangerousAncestor || dangerousInBlock;
 
       // Outcomes that must not be conflated:
       //   noscript     — not element-parsed, so no layout box could ever exist
@@ -782,7 +826,8 @@
         blockTag: describeElement(block.element),
         semanticAncestor: semantic ? describeElement(semantic) : '',
         ancestorChain: ancestorChain(block.element, doc.body),
-        dangerousAncestor: dangerous ? describeElement(dangerous) : '',
+        dangerousAncestor: dangerousAncestor ? describeElement(dangerousAncestor) : '',
+        dangerousInBlock: dangerousInBlock ? describeElement(dangerousInBlock) : '',
         category: category,
         layout: layout,
         hidingAncestor: hiding ? describeElement(hiding.element) + '（' + hiding.kind + '）' : '',
@@ -798,6 +843,7 @@
       if (present === false) {
         var context = {
           dangerous: dangerous,
+          dangerousScope: dangerousAncestor ? 'ancestor' : dangerousInBlock ? 'block' : '',
           layout: layout,
           hiding: hiding,
           metadata: metadata,
