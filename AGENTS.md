@@ -132,7 +132,7 @@ src/
 ├── print/                 # PDF export page (v3.9.0)
 │   ├── main.ts            #    entry: payload read, toolbar, window.print()
 │   ├── buildDocument.ts   #    sanitized document + filename construction
-│   ├── prepareImages.ts   #    lazy-image backfill, decode wait, height clamping
+│   ├── prepareImages.ts   #    lazy-image backfill, decode wait
 │   ├── markBreaks.ts      #    page-break policy for code blocks / tall blocks
 │   ├── paginate.ts        #    measure the laid-out doc; pure break decision
 │   ├── renderSheets.ts    #    cut pages into A4 sheets (place + clip per block)

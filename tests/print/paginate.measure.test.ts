@@ -1,6 +1,15 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
-import { measureDocument } from '../../src/print/paginate';
+import {
+  measureDocument,
+  paginate,
+  PAGE_CONTENT_HEIGHT_PX,
+} from '../../src/print/paginate';
+import {
+  renderSheets,
+  PAGE_CLONE_CLASS,
+  PAGE_VIEWPORT_CLASS,
+} from '../../src/print/renderSheets';
 
 /**
  * Measurement tests.
@@ -96,7 +105,9 @@ function installFakeLayout(): void {
 
 /** Build a `.p-doc` and register the box each flow block "rendered" at. */
 function buildDoc(
-  blocks: { html: string; top: number; height: number; lines?: number[] }[]
+  blocks: { html: string; top: number; height: number; lines?: number[] }[],
+  /** Rendered height of the document itself; the page count depends on it. */
+  docHeight = 3000
 ): HTMLElement {
   const doc = document.createElement('article');
   doc.className = 'p-doc';
@@ -105,8 +116,8 @@ function buildDoc(
   const content = document.createElement('div');
   content.className = 'p-content';
 
-  boxes.set(doc, { top: 0, height: 3000 });
-  boxes.set(content, { top: 0, height: 3000 });
+  boxes.set(doc, { top: 0, height: docHeight });
+  boxes.set(content, { top: 0, height: docHeight });
   boxes.set(header, { top: 0, height: 100 });
 
   for (const block of blocks) {
@@ -219,7 +230,7 @@ describe('measureDocument', () => {
     expect(layout.candidates.find((c) => c.offset === 40)?.breakable).toBe(true);
   });
 
-  it('never cuts a figure, however tall it is', () => {
+  it('contributes no interior break candidates for a figure, however tall it is', () => {
     const doc = buildDoc([
       { html: '<p>body</p>', top: 0, height: 40 },
       { html: '<figure><img src="x"></figure>', top: 40, height: 1800 },
@@ -228,8 +239,83 @@ describe('measureDocument', () => {
 
     const layout = measureDocument(doc);
     // A figure contributes only the boundary before and after it — no interior
-    // candidates, so a page can never land inside it.
+    // candidates. That is *not* a promise that a page never lands inside it: a
+    // figure taller than a page has nowhere legal to break and is cut at the
+    // page limit anyway, which the next test pins.
     expect(layout.candidates.filter((c) => c.offset > 40 && c.offset < 1840)).toHaveLength(0);
+  });
+
+  it('cuts a figure taller than a page at the page limit, drawing it across two sheets', () => {
+    // 1800px of figure on a 971px page. Measurement offers no break inside it,
+    // so `paginate` takes its fallback: cut at `pageStart + pageHeight` rather
+    // than leave the tail unplaced.
+    const doc = buildDoc(
+      [
+        { html: '<p>body</p>', top: 0, height: 40 },
+        { html: '<figure><img src="x"></figure>', top: 40, height: 1800 },
+        { html: '<p>after</p>', top: 1840, height: 40 },
+      ],
+      1880
+    );
+
+    const layout = measureDocument(doc);
+    expect(layout.height).toBe(1880);
+    const starts = paginate(layout.candidates, PAGE_CONTENT_HEIGHT_PX, layout.height);
+
+    // Page 1 holds the prose and ends early at 40 — the figure moves whole to
+    // the top of page 2, which is the part the policy does honour.
+    expect(starts).toHaveLength(3);
+    expect(starts[1]).toBe(40);
+    // Page 2 has nowhere legal to break, so it runs a full printable page into
+    // the figure: the cut lands 971px below the figure's top, 869px above its
+    // bottom, and is not one of the measured candidates.
+    const cut = starts[2];
+    expect(cut).toBeCloseTo(40 + PAGE_CONTENT_HEIGHT_PX, 6);
+    expect(cut).toBeGreaterThan(40);
+    expect(cut).toBeLessThan(1840);
+    expect(layout.candidates.map((c) => c.offset)).not.toContain(cut);
+
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const sheets = renderSheets(layout.blocks, starts, container, layout.height);
+    expect(sheets).toHaveLength(3);
+
+    // Page 1: the leading paragraph only.
+    expect(sheets[0]?.querySelector('figure')).toBeNull();
+    expect(sheets[0]?.querySelector(`.${PAGE_CLONE_CLASS}`)?.textContent).toContain('body');
+
+    // Page 2: the figure's top 971px, placed at offset 0 because the figure
+    // starts the page.
+    const page2Figure = sheets[1]?.querySelector('figure') as HTMLElement;
+    expect(page2Figure.style.top).toBe('0px');
+    expect(page2Figure.dataset.docTop).toBe('40');
+    expect(sheets[1]?.querySelector(`.${PAGE_CLONE_CLASS}`)?.textContent).not.toContain('after');
+
+    // Page 3: the same figure element again, clipped from 971px down — its
+    // rendered top is negative, which is the straddle — plus the tail prose.
+    // The rendered top is read from `data-doc-top` and the sheet's page start
+    // rather than from `style.top`, because jsdom's CSS parser discards
+    // negative `top` values (the same reason `renderSheets.test.ts` reads it
+    // this way).
+    const page3Figure = sheets[2]?.querySelector('figure') as HTMLElement;
+    expect(page3Figure.dataset.docTop).toBe('40');
+    expect(Number(page3Figure.dataset.docTop) - Number(sheets[2]?.dataset.pageStart)).toBeCloseTo(
+      -PAGE_CONTENT_HEIGHT_PX,
+      6
+    );
+    expect(sheets[2]?.querySelector(`.${PAGE_CLONE_CLASS}`)?.textContent).toContain('after');
+
+    // Each sheet clips its copy to its own slice, and the two slices add back
+    // to the figure's full 1800px: the cut splits the figure, it does not lose
+    // any of it.
+    const page2Viewport = parseFloat(
+      (sheets[1]?.querySelector(`.${PAGE_VIEWPORT_CLASS}`) as HTMLElement).style.height
+    );
+    const page3Viewport = parseFloat(
+      (sheets[2]?.querySelector(`.${PAGE_VIEWPORT_CLASS}`) as HTMLElement).style.height
+    );
+    expect(page2Viewport).toBeCloseTo(PAGE_CONTENT_HEIGHT_PX, 6);
+    expect(page2Viewport + page3Viewport).toBeCloseTo(1840, 6);
   });
 
   it('does not cut a short code block, but does cut a long one', () => {
