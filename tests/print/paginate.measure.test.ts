@@ -37,6 +37,18 @@ interface FakeBox {
 }
 
 let boxes: WeakMap<Element, FakeBox>;
+/**
+ * Line boxes keyed by the text node they belong to.
+ *
+ * The first version of this stub resolved a Range through the nearest ancestor
+ * with a registered box, so every text node of a table shared the wrapper's one
+ * line list. That made the table's geometry unrepresentable: with a single list
+ * there is no way to model "this cell's line starts 20px below the row because
+ * `vertical-align: middle` centred it", and the defect where every candidate
+ * fell inside a cell's line box could not fail here. Real browsers key line
+ * boxes by the text node, which is what this map now allows.
+ */
+let textLines: WeakMap<Text, number[]>;
 let originals: {
   elementRect: typeof Element.prototype.getBoundingClientRect;
   rangeRects?: typeof Range.prototype.getClientRects;
@@ -59,6 +71,7 @@ function rect(top: number, height: number): DOMRect {
 
 function installFakeLayout(): void {
   boxes = new WeakMap();
+  textLines = new WeakMap();
 
   originals = {
     elementRect: Element.prototype.getBoundingClientRect,
@@ -78,8 +91,21 @@ function installFakeLayout(): void {
   const rangeProto = Range.prototype as unknown as Record<string, unknown>;
   rangeProto.getClientRects = function (this: Range): DOMRectList {
     const node = this.startContainer;
-    // A text node's line boxes belong to the nearest laid-out ancestor, which
-    // may be several levels up — a `<pre>` inside a `.p-code` div, for instance.
+    // A text node's own line boxes come first — that is what a real Range
+    // reports. Falling back to the nearest laid-out ancestor keeps the older
+    // fixtures working, where a paragraph's lines are registered on the block.
+    const own = node.nodeType === 3 ? textLines.get(node as Text) : undefined;
+    if (own !== undefined) {
+      const list = own.map((top) => rect(top, 20));
+      return {
+        length: list.length,
+        item: (i: number) => list[i] ?? null,
+        [Symbol.iterator]: function* () {
+          yield* list;
+        },
+      } as unknown as DOMRectList;
+    }
+
     let element: Element | null =
       node.nodeType === 1 ? (node as Element) : (node as Text).parentElement;
     let box: FakeBox | undefined;
@@ -137,6 +163,110 @@ function buildDoc(
 /** Breakable candidates only, ascending. */
 function breakableOffsets(offsets: number[]): number[] {
   return offsets.filter((o) => o.breakable).map((o) => o.offset);
+}
+
+/**
+ * Give every text node under `root` its own line boxes, centred in the box of
+ * the element that holds it.
+ *
+ * The centring is the point, not decoration. `td`'s UA `vertical-align` is
+ * `middle`, so a one-line cell of height 60 puts its line box top at +20 while
+ * the `<tr>` that owns it starts at +0. A stub that reports line boxes per text
+ * node is what lets that difference exist; the old ancestor-sharing stub could
+ * not represent it at all.
+ */
+function giveEachTextItsOwnLines(
+  root: Element,
+  lineHeight: number,
+  linesOf: (host: Element) => number
+): void {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n !== null; n = walker.nextNode()) {
+    const text = n as Text;
+    if (text.textContent === null || text.textContent.trim() === '') continue;
+    const host = text.parentElement;
+    if (host === null) continue;
+    const box = boxes.get(host);
+    if (box === undefined) continue;
+    const count = linesOf(host);
+    const first = box.top + (box.height - count * lineHeight) / 2;
+    textLines.set(
+      text,
+      Array.from({ length: count }, (_, i) => first + i * lineHeight)
+    );
+  }
+}
+
+interface FakeTable {
+  doc: HTMLElement;
+  /** Top of each `<tr>`, in the same coordinate space as the candidates. */
+  rowTops: number[];
+  /** Rendered height of the table wrapper. */
+  height: number;
+}
+
+/**
+ * Build a `.p-table-wrap[data-long="true"]` with one `<td>` per row.
+ *
+ * Each cell is a laid-out box of its own and its text is registered as line
+ * boxes inside that box, which is the geometry a browser produces and the
+ * geometry the paginator has to read.
+ */
+function buildLongTable(options: {
+  top: number;
+  rowHeights: number[];
+  /** Lines the cell's text occupies; defaults to one line per row. */
+  linesOf?: (index: number) => number;
+  /** Line box height, in px. */
+  lineHeight?: number;
+  docHeight?: number;
+}): FakeTable {
+  const lineHeight = options.lineHeight ?? 20;
+  const doc = document.createElement('article');
+  doc.className = 'p-doc';
+  const content = document.createElement('div');
+  content.className = 'p-content';
+
+  const wrap = document.createElement('div');
+  wrap.className = 'p-table-wrap';
+  wrap.setAttribute('data-long', 'true');
+  const table = document.createElement('table');
+  table.className = 'p-table';
+  const body = document.createElement('tbody');
+  table.appendChild(body);
+  wrap.appendChild(table);
+  content.appendChild(wrap);
+
+  const rows: HTMLElement[] = [];
+  const rowTops: number[] = [];
+  let top = options.top;
+
+  options.rowHeights.forEach((height, index) => {
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+    cell.textContent = `row ${index}`;
+    row.appendChild(cell);
+    body.appendChild(row);
+    boxes.set(row, { top, height });
+    boxes.set(cell, { top, height });
+    rowTops.push(top);
+    rows.push(row);
+    top += height;
+  });
+
+  const height = top - options.top;
+  boxes.set(wrap, { top: options.top, height });
+  boxes.set(table, { top: options.top, height });
+  boxes.set(content, { top: 0, height: options.docHeight ?? top + 100 });
+  boxes.set(doc, { top: 0, height: options.docHeight ?? top + 100 });
+
+  doc.appendChild(content);
+  document.body.replaceChildren(doc);
+  giveEachTextItsOwnLines(wrap, lineHeight, (host) =>
+    options.linesOf === undefined ? 1 : options.linesOf(rows.indexOf(host.closest('tr') as HTMLElement))
+  );
+
+  return { doc, rowTops, height };
 }
 
 describe('measureDocument', () => {
@@ -506,7 +636,7 @@ describe('measureDocument', () => {
     );
   });
 
-  it('keeps a short table whole but splits one marked long', () => {
+  it('keeps a short table whole but splits one marked long on row boundaries', () => {
     const short = buildDoc([
       { html: '<div class="p-table-wrap"><table><tr><td>x</td></tr></table></div>', top: 0, height: 120 },
       { html: '<p>after</p>', top: 120, height: 40 },
@@ -517,18 +647,24 @@ describe('measureDocument', () => {
 
     const long = buildDoc([
       {
-        html: '<div class="p-table-wrap" data-long="true"><table><tr><td>x</td></tr></table></div>',
+        // Four 200px rows: a marked-long table is cut between rows, and the
+        // wrapper's own line boxes no longer supply the cuts.
+        html: '<div class="p-table-wrap" data-long="true"><table><tbody><tr><td>a</td></tr><tr><td>b</td></tr><tr><td>c</td></tr><tr><td>d</td></tr></tbody></table></div>',
         top: 0,
         height: 800,
-        lines: [0, 20, 40, 60],
       },
       { html: '<p>after</p>', top: 800, height: 40 },
     ]);
+    Array.from(long.querySelectorAll('tr')).forEach((row, i) => {
+      boxes.set(row, { top: i * 200, height: 200 });
+    });
     // A bare `table` is atomic and would never be cut; the wrapper carries the
     // measurement that says this one is allowed to be.
     expect(
-      measureDocument(long).candidates.filter((c) => c.breakable && c.offset > 0 && c.offset < 800)
-    ).not.toHaveLength(0);
+      measureDocument(long)
+        .candidates.filter((c) => c.breakable && c.offset > 0 && c.offset < 800)
+        .map((c) => c.offset)
+    ).toEqual([200, 400, 600]);
   });
 
   it('keeps a short table whole', () => {
@@ -585,5 +721,104 @@ describe('measureDocument', () => {
     const doc = buildDoc([{ html: '<p>one</p>', top: 0, height: 40 }]);
     const layout = measureDocument(doc);
     expect(layout.blocks.length).toBeGreaterThan(0);
+  });
+
+  it('cuts a long table only on row boundaries', () => {
+    // Evidence 1. Forty 60px rows, each a one-line cell. `vertical-align:
+    // middle` centres that line, so every cell's line box top sits at rowTop +
+    // 20 — which is exactly what the old line scan mistook for a break point.
+    // Its 40 candidates all fell inside a row, and a sheet clips at
+    // `overflow: hidden`, so each of those cuts sliced through text.
+    const table = buildLongTable({
+      top: 100,
+      rowHeights: Array.from({ length: 40 }, () => 60),
+      docHeight: 3000,
+    });
+
+    const layout = measureDocument(table.doc);
+    const inside = layout.candidates
+      .filter((c) => c.offset >= 100 && c.offset < 100 + table.height)
+      .map((c) => c.offset);
+
+    // One candidate per row, at the row's own top, and nothing in between.
+    expect(inside).toEqual(table.rowTops);
+    for (const offset of inside) {
+      expect(table.rowTops, `offset ${offset}`).toContain(offset);
+      // The old scan's offsets — rowTop + 20 — must not survive.
+      expect((offset - 100) % 60, `offset ${offset} is a cell line box`).not.toBe(20);
+    }
+    // A break inside the first row is the concrete failure: no candidate
+    // between the table top and the second row.
+    expect(
+      layout.candidates.filter((c) => c.breakable && c.offset > 100 && c.offset < 160)
+    ).toHaveLength(0);
+  });
+
+  it('falls back to line boxes inside a row taller than one page', () => {
+    // Evidence 2. Row 1 is 1200px — taller than the 971px printable page — and
+    // holds 60 lines. It has no boundary inside it and no boundary between
+    // pages either, so the cut has to fall between its lines. Without this
+    // fallback the row offers only its top and the page limit slices it
+    // wherever the pixel lands; without the test, the fallback can be dropped
+    // in a refactor and the row is silently clipped.
+    const table = buildLongTable({
+      top: 100,
+      rowHeights: [60, 1200, 60],
+      linesOf: (index) => (index === 1 ? 60 : 1),
+      docHeight: 4000,
+    });
+    const rowTop = table.rowTops[1] as number;
+
+    const layout = measureDocument(table.doc);
+    const inTallRow = layout.candidates.filter(
+      (c) => c.breakable && c.offset > rowTop && c.offset < rowTop + 1200
+    );
+    expect(inTallRow.length, 'the tall row still offers interior breaks').toBeGreaterThan(0);
+
+    // Line resolution, not row resolution: one line (20px) apart, and the
+    // two-line minimum keeps the first two and last two lines whole.
+    const offsets = inTallRow.map((c) => c.offset);
+    expect(offsets.slice(0, 2)).toEqual([rowTop + 40, rowTop + 60]);
+    expect(offsets[offsets.length - 1]).toBe(rowTop + 1200 - 40);
+
+    // The row boundary itself is still a legal page start, and the normal rows
+    // around it still contribute boundaries rather than line boxes.
+    expect(layout.candidates.find((c) => c.offset === rowTop)?.breakable).toBe(true);
+    const allOffsets = layout.candidates.map((c) => c.offset);
+    expect(allOffsets).toEqual(expect.arrayContaining([100, 1360]));
+  });
+
+  it('never gives a sheet more than one printable page of a long table', () => {
+    // Evidence 3. `sliceHeight` is capped in `renderSheets`, and this pins it
+    // against a real layout that produces breaks inside the table: the sheet is
+    // the printed DOM node, so a viewport taller than the page is content the
+    // paper would drop.
+    const table = buildLongTable({
+      top: 100,
+      rowHeights: Array.from({ length: 40 }, () => 60),
+      docHeight: 3000,
+    });
+    const layout = measureDocument(table.doc);
+    const starts = paginate(layout.candidates, PAGE_CONTENT_HEIGHT_PX, layout.height);
+    expect(starts.length, 'the table spans several pages').toBeGreaterThan(2);
+
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const sheets = renderSheets(layout.blocks, starts, container, layout.height);
+
+    for (const sheet of sheets) {
+      const viewport = sheet.querySelector(`.${PAGE_VIEWPORT_CLASS}`) as HTMLElement;
+      const height = Number.parseFloat(viewport.style.height);
+      expect(height).toBeLessThanOrEqual(PAGE_CONTENT_HEIGHT_PX);
+      expect(height).toBeGreaterThan(0);
+    }
+
+    // And the page starts that fall inside the table are row boundaries, so the
+    // cap is not merely hiding a cut through a row.
+    for (const start of starts) {
+      if (start > 100 && start < 100 + table.height) {
+        expect(table.rowTops).toContain(start);
+      }
+    }
   });
 });

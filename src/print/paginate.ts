@@ -370,6 +370,66 @@ function lineOffsetsIn(node: FlowNode, containerTop: number): number[] {
 }
 
 /**
+ * Break candidates between the line boxes of a node.
+ *
+ * Two lines must survive on each side of the cut: a single line stranded at the
+ * top or foot of a page reads as a layout mistake even when the type is right.
+ */
+function lineCandidates(node: FlowNode, containerTop: number): BreakCandidate[] {
+  const lines = lineOffsetsIn(node, containerTop);
+  const candidates: BreakCandidate[] = [];
+
+  for (let i = 1; i < lines.length; i += 1) {
+    candidates.push({
+      offset: lines[i],
+      breakable: i >= MIN_LINES_EACH_SIDE && lines.length - i >= MIN_LINES_EACH_SIDE,
+    });
+  }
+
+  return candidates;
+}
+
+/**
+ * Break candidates inside a long table: one per row boundary.
+ *
+ * Rows, not line boxes, are what a table can be cut on. `lineOffsetsIn` walks
+ * every text node in the table and treats each line box top as a break point,
+ * but `td`'s UA `vertical-align: middle` centres a one-line cell inside its own
+ * box, so that line's top sits below the `<tr>` that owns it by an amount that
+ * differs per cell. Measured on a real 40-row table in Chrome, the old scan
+ * produced 47 candidates and none of them fell on a row boundary; four landed
+ * inside another cell's line box. The sheet clips at `overflow: hidden`, so a
+ * break there sliced through a row of text.
+ *
+ * A row taller than one printable page has no boundary inside it and no
+ * boundary between pages either, so it falls back to its own line boxes. Without
+ * that fallback the row would offer one candidate — its top — and the page
+ * limit would cut it wherever the pixel fell, still clipping the row but with
+ * no say in where. The row's top stays a candidate either way: starting the
+ * row on a fresh page is always legal.
+ */
+function tableRowCandidates(wrap: HTMLElement, containerTop: number): BreakCandidate[] {
+  const table = wrap.querySelector('table');
+  // `HTMLTableElement.rows` is scoped to this table; `querySelectorAll('tr')`
+  // would also return the rows of a nested table, and a nested row's top is not
+  // a boundary of the outer table's cells.
+  if (table === null) return [];
+  const rows = Array.from((table as HTMLTableElement).rows);
+  const candidates: BreakCandidate[] = [];
+
+  for (const row of rows) {
+    const rect = row.getBoundingClientRect();
+    candidates.push({ offset: rect.top - containerTop, breakable: true });
+
+    if (rect.height > PAGE_CONTENT_HEIGHT_PX) {
+      candidates.push(...lineCandidates(row, containerTop));
+    }
+  }
+
+  return candidates;
+}
+
+/**
  * Measure the laid-out article: its height, its flow blocks, and every legal
  * break position.
  *
@@ -416,16 +476,13 @@ export function measureDocument(content: HTMLElement): DocumentLayout {
     }
 
     if (splittabilityOf(node) === 'lines') {
-      const lines = lineOffsetsIn(node, containerTop);
-      const lineCount = lines.length;
-      for (let i = 1; i < lines.length; i += 1) {
-        const offset = lines[i];
-        // Two lines must stay on each side: `i` above, `lineCount - i` below.
-        candidates.push({
-          offset,
-          breakable: i >= MIN_LINES_EACH_SIDE && lineCount - i >= MIN_LINES_EACH_SIDE,
-        });
-      }
+      // A long table is cut on its rows, never on the line boxes inside them.
+      // Everything else is cut between its own lines.
+      const interior =
+        node instanceof HTMLElement && node.matches('.p-table-wrap[data-long="true"]')
+          ? tableRowCandidates(node, containerTop)
+          : lineCandidates(node, containerTop);
+      candidates.push(...interior);
     }
 
     previous = node;
