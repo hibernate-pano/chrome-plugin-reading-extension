@@ -467,8 +467,11 @@
    * `null` for body text.
    */
   function classifyMissingBlock(element, text, body, context) {
+    context = context || {};
     var trimmed = String(text).trim();
-    var length = trimmed.length;
+    var length = typeof context.length === 'number' ? context.length : trimmed.length;
+    var sentences =
+      typeof context.sentenceCount === 'number' ? context.sentenceCount : sentenceCount(trimmed);
     var landmark = findNavigationLandmark(element, body);
     var prose = endsLikeProse(trimmed);
     var proseFeatures = hasProseFeatures(trimmed);
@@ -476,7 +479,7 @@
     if (landmark) {
       // Paragraph-scale prose inside a nav landmark is a contradiction the
       // classifier must not resolve on its own.
-      if (sentenceCount(trimmed) >= 2 && length >= 200) {
+      if (sentences >= 2 && length >= 200) {
         return {
           kind: 'unclassified',
           reasonCode: 'conflicting-ancestry',
@@ -488,11 +491,11 @@
 
     var boilerplate = findBoilerplateAncestor(element, body);
     if (boilerplate) {
-      if (prose) return null;
-      if (length < 80 && !hasSentencePunctuation(trimmed) && !proseFeatures) {
-        return { kind: 'navigation', detail: '在 ' + describeElement(boilerplate) + ' 内' };
-      }
-      return null;
+      // aside/header/footer are weaker landmarks than <nav>: paragraph-scale
+      // prose there (license text, article-adjacent notes) stays body text,
+      // everything shorter is chrome.
+      if (sentences >= 2 && length >= 200) return null;
+      return { kind: 'navigation', detail: '在 ' + describeElement(boilerplate) + ' 内' };
     }
 
     var cell = findTableCellAncestor(element, body);
@@ -906,6 +909,7 @@
         index: index + 1,
         present: present,
         chars: block.text.length,
+        sentenceCount: sentenceCount(block.text),
         preview: preview(block.text),
         duplicate: occurrences > 1,
         occurrences: occurrences,

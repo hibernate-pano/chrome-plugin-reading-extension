@@ -308,7 +308,13 @@ describe('127-block offline regression', () => {
   const snapshot = JSON.parse(
     readFileSync(resolve(process.cwd(), 'docs/diagnostics/snapshot-navier-stokes-1388797352.json'), 'utf8')
   ) as {
-    blocks: { id: string; textStart40: string; charsNormalized: number; ancestorChain: string[] }[];
+    blocks: {
+      id: string;
+      textStart40: string;
+      charsNormalized: number;
+      sentenceCount: number;
+      ancestorChain: string[];
+    }[];
   };
 
   /**
@@ -349,7 +355,10 @@ describe('127-block offline regression', () => {
     const moves: { id: string; kind: string; detail: string }[] = [];
     for (const block of snapshot.blocks) {
       const element = buildChain(doc, block.ancestorChain);
-      const decision = diag.classifyMissingBlock(element, replayText(block), doc.body, {});
+      const decision = diag.classifyMissingBlock(element, replayText(block), doc.body, {
+        length: block.charsNormalized,
+        sentenceCount: block.sentenceCount,
+      });
       if (decision) moves.push({ id: block.id, kind: decision.kind, detail: decision.detail });
     }
     expect(moves).toEqual([]);

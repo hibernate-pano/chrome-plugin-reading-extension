@@ -658,6 +658,7 @@ const fingerprint = globalThis.__folioFingerprint();
           occurrences: entry.occurrences,
           blockTag: entry.blockTag,
           charsNormalized: entry.chars,
+          sentenceCount: entry.sentenceCount,
           textStart40: (blocks[index] ? blocks[index].text : entry.preview).slice(0, 40),
           text: ${args.fullText ? '(blocks[index] ? blocks[index].text : entry.preview)' : 'undefined'},
           selectorPath: chain.join(' > '),
