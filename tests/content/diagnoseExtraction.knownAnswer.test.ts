@@ -365,8 +365,10 @@ describe('127-block offline regression', () => {
   });
 
   it('puts the five GitHub 404 blocks into the navigation bucket', () => {
+    // Scope: this fixture only asserts the classifier's decision on the given
+    // blocks. It does not cover DOM traversal or the extraction pipeline.
     const gh = JSON.parse(
-      readFileSync(resolve(process.cwd(), 'docs/diagnostics/github-404-visible-missing.json'), 'utf8')
+      readFileSync(resolve(process.cwd(), 'docs/diagnostics/github-404-navigation-blocks.json'), 'utf8')
     ) as { blocks: { id: string; textStart40: string; ancestorChain: string[] }[] };
 
     const results = gh.blocks.map((block) => {

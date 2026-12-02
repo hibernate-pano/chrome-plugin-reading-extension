@@ -1,47 +1,44 @@
 {
   "schemaVersion": 1,
   "kind": "folio-extraction-snapshot-manifest",
-  "note": "sha256 of each artifact in this directory. The snapshot is the before side of the math comparison; after-<page>-<revid>.json belongs to the later PR and must carry the same compareKey.",
+  "note": "sha256 of every artifact and of README.md, recomputed from the final bytes.",
   "artifacts": [
     {
       "path": "snapshot-navier-stokes-1388797352.json",
-      "sha256": "0e4a35b9f54cd3f86bcf3f79417782f064fa9e0042fea866146c9fc53f4e519e",
+      "sha256": "dd4393d66c04ff755081a39102c4c5b7cdeb1991057598735e5c6cf38d67aea9",
       "role": "before",
-      "compareKey": "1f3edb2fa1374856cefcad3efcb3796f831c13d12ad165fe2f17980c0289e879",
-      "buildCommit": "9a560160b2b6e5a8569c5c33ca0d15e6b45c9b74",
+      "buildCommit": "98e25bdf2848c8060fc006948006a4d21196a915",
       "buildId": "dd97366f65638821b50dde512da6b172876d8bc8b88c212b07309655abaf4ee8",
-      "measuredAt": "2026-12-02T02:53:04.572Z",
+      "scriptSha256": "c69d6ab92d374677e00297fa6dfca216f083d6e9a6149c575d046b19cef82be3",
+      "compareKey": "ddd458afe55e199bda2db2d106a126af4271a47e67ad3ea428b6139a138c8218",
+      "measuredAt": "2026-12-02T03:09:22.466Z",
       "page": {
         "url": "https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations?oldid=1388797352",
         "title": "Navier–Stokes equations - Wikipedia",
         "revid": 1388797352,
         "wikitextSha256": "2298b02d5e1ecadf57f86c98aca64f9aa7292eaf8fc2b54600c3d89efb6d2376"
       },
-      "scriptSha256": "b012ff3e48552c8ffebd86290ec3f0c080e841c61bf170a959507d36f6237b6f",
       "bodyCharsInnerText": 71283,
-      "bodyMissingVisibleUnique": 127,
-      "blockListLength": 128
+      "bodyMissingVisibleUnique": 127
     },
     {
-      "path": "github-404-visible-missing.json",
-      "sha256": "0bbab758c42086a62992d2daa59017ff8fb7da09e94efd4d9283f6c96d63567d",
+      "path": "github-404-navigation-blocks.json",
+      "sha256": "8f9880247e224d36f7054c688da4093711e51076689b78cfc8c08f48bf62e0a0",
       "role": "supporting",
-      "compareKey": "e225719e5df596d7ce54389b0bc4d1286fc69214d8ba198dfd8a097e5d14f8bf",
-      "buildCommit": "9a560160b2b6e5a8569c5c33ca0d15e6b45c9b74",
+      "buildCommit": "98e25bdf2848c8060fc006948006a4d21196a915",
       "buildId": "dd97366f65638821b50dde512da6b172876d8bc8b88c212b07309655abaf4ee8",
-      "measuredAt": "2026-12-02T02:53:20.249Z",
+      "scriptSha256": "c69d6ab92d374677e00297fa6dfca216f083d6e9a6149c575d046b19cef82be3",
+      "compareKey": "6d72064caf353b614f3f06d2b1f0d7563dddb2aa2cafd29fa230ab894b31279f",
+      "measuredAt": "2026-12-02T03:09:37.093Z",
       "page": {
         "url": "https://github.com/ruanyf/weekly/blob/master/docs/issue-999.md",
         "title": "File not found · GitHub",
         "revid": null,
         "wikitextSha256": null
       },
-      "scriptSha256": "b012ff3e48552c8ffebd86290ec3f0c080e841c61bf170a959507d36f6237b6f",
       "bodyCharsInnerText": 391,
-      "bodyMissingVisibleUnique": 5,
-      "blockListLength": 5
+      "bodyMissingVisibleUnique": 0
     }
   ],
-  "readmeSha256": "9bbab59fda90b78849a349b25b5baf453021b35cc42ef9827a05ce781bcf69f3",
-  "readmeNote": "sha256 of README.md at this commit. It was corrected in this commit: the previous value was computed before the last README edit and matched no committed version."
+  "readmeSha256": "f5c4cf4e2504a590e733225a0e4d3768236e2336dcd8a66875f20f35507a8004"
 }

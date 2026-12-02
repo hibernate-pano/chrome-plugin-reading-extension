@@ -420,12 +420,6 @@
     return /[。!！?？]|\.(?=\s|$)/.test(text);
   }
 
-  function endsLikeProse(text) {
-    var trimmed = text.trim();
-    if (trimmed.length <= 80) return false;
-    return /[.。!！?？]$/.test(trimmed);
-  }
-
   function sentenceCount(text) {
     // Only count punctuation that ends a sentence, not the dot in 1706.03762.
     var matches = String(text).match(/[.!?。！？]+(?=\s|$)/g);
@@ -473,7 +467,6 @@
     var sentences =
       typeof context.sentenceCount === 'number' ? context.sentenceCount : sentenceCount(trimmed);
     var landmark = findNavigationLandmark(element, body);
-    var prose = endsLikeProse(trimmed);
     var proseFeatures = hasProseFeatures(trimmed);
 
     if (landmark) {
@@ -508,12 +501,6 @@
     }
 
     return null;
-  }
-
-  /** The old boolean API, kept for the report wording. */
-  function detectMetadata(element, text, body) {
-    var decision = classifyMissingBlock(element, text, body, {});
-    return decision && decision.kind === 'navigation' ? decision : null;
   }
 
   /** Ancestor chain, nearest first, capped so the JSON stays pasteable. */
