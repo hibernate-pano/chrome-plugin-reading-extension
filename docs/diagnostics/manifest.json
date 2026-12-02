@@ -83,7 +83,28 @@
       "bodyMissingVisibleUnique": 0,
       "harnessSha256": "85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241",
       "compareKeyAlgorithm": "sha256(method|machine|chromeVersion|harnessSha256|url|revid|wikitextSha256); buildCommit and buildId are excluded on purpose"
+    },
+    {
+      "path": "after-navier-stokes-1388797352-4090a4c.json",
+      "sha256": "71647b03d6e1cb0614ded9989aa91069ec60be14199a4838f80511ebde33587b",
+      "role": "after",
+      "buildCommit": "4090a4c4f681999b32e919608285c48f27a1714e",
+      "buildId": "41687c4d754d30f90ffc6b45155781ed84e0eeea0b7356dcb99993871518d933",
+      "scriptSha256": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
+      "compareKey": "9c5ccac793d44ac6d13c62263ad17211b06922b3e6f95b60d677b676ce5690bd",
+      "compareKeyAlgorithm": "sha256(method|machine|chromeVersion|harnessSha256|url|revid|wikitextSha256); buildCommit and buildId are excluded on purpose",
+      "measuredAt": "2026-12-02T03:49:26.132Z",
+      "page": {
+        "url": "https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations?oldid=1388797352",
+        "title": "Navier–Stokes equations - Wikipedia",
+        "revid": 1388797352,
+        "wikitextSha256": "2298b02d5e1ecadf57f86c98aca64f9aa7292eaf8fc2b54600c3d89efb6d2376"
+      },
+      "bodyCharsInnerText": 71283,
+      "bodyMissingVisibleUnique": 57,
+      "harnessSha256": "85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241",
+      "exceptionNote": "GitHub 404 gh404-002 (<form id=search>, verified sanitizer deletion) is a narrow accepted exception: missingVisible=1 recorded, not counted as metadata/nav pass; lowering requires classifier change that breaks gate 1 scriptSha comparability (Zela decision)."
     }
   ],
-  "readmeSha256": "1d3313c48f84b7569eeaa1f2639bfe10c45f52a92295e9f9bbac76d1277139c3"
+  "readmeSha256": "15d507d411a0f5cf347f769f0826eee2b0ed60a7ec0236217f90e427b8445304"
 }
