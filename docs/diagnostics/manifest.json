@@ -14,12 +14,6 @@
       "retiredInCommit": "dabbb5aeb0e134bb62d02dc132b4c1b33eea1a3a",
       "supersededBy": "supporting-github-404-nogit-0aee5bfd2989.json",
       "supersededSha256": "5f8aea0adf45d635be102525c10188fd1640ccfe12892d42ec1d3de3cd1ac713"
-    },
-    {
-      "name": "process-navier-stokes-1388797352-0aee5bfd.json",
-      "retiredInCommit": "dabbb5aeb0e134bb62d02dc132b4c1b33eea1a3a",
-      "supersededBy": "process-navier-stokes-1388797352-0aee5bfd2989.json",
-      "supersededSha256": "16e9fbf35e5513cd9a493d7884352dcfe2ff8f78ebb19e1e0ada6d38f97903bd"
     }
   ],
   "artifacts": [
@@ -31,7 +25,7 @@
       "buildId": "dd97366f65638821b50dde512da6b172876d8bc8b88c212b07309655abaf4ee8",
       "scriptSha256": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
       "compareKey": "9c5ccac793d44ac6d13c62263ad17211b06922b3e6f95b60d677b676ce5690bd",
-      "measuredAt": "2026-12-02T03:18:04.826Z",
+      "measuredAt": "2026-12-02T03:29:13.001Z",
       "page": {
         "url": "https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations?oldid=1388797352",
         "title": "Navier–Stokes equations - Wikipedia",
@@ -40,8 +34,8 @@
       },
       "bodyCharsInnerText": 71283,
       "bodyMissingVisibleUnique": 127,
-      "supersedes": "process-navier-stokes-1388797352-0aee5bfd2989.json",
       "harnessSha256": "85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241",
+      "supersedes": "process-navier-stokes-1388797352-0aee5bfd2989.json",
       "compareKeyAlgorithm": "sha256(method|machine|chromeVersion|harnessSha256|url|revid|wikitextSha256); buildCommit and buildId are excluded on purpose"
     },
     {
@@ -65,14 +59,34 @@
       "compareKeyAlgorithm": "sha256(method|machine|chromeVersion|url|revid|wikitextSha256); buildCommit and buildId are excluded on purpose"
     },
     {
-      "path": "supporting-github-404-nogit-0aee5bfd2989.json",
-      "sha256": "a3f997bddfff26534364376f033d2c7d1b5fbd7169fa5c20202790a4a614f13b",
-      "role": "supporting",
+      "path": "process-github-404-nogit-0aee5bfd2989.json",
+      "sha256": "5f8aea0adf45d635be102525c10188fd1640ccfe12892d42ec1d3de3cd1ac713",
+      "role": "process",
       "buildCommit": "0aee5bfd2989162814361e98f97a0cd6257c97ae",
       "buildId": "dd97366f65638821b50dde512da6b172876d8bc8b88c212b07309655abaf4ee8",
       "scriptSha256": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
-      "compareKey": "c28ff8aac1309d052b13af7a9a3e24fb77362c0d2f564167c7f0bf1ca8d0de82",
+      "compareKey": "6d72064caf353b614f3f06d2b1f0d7563dddb2aa2cafd29fa230ab894b31279f",
       "measuredAt": "2026-12-02T03:12:01.497Z",
+      "page": {
+        "url": "https://github.com/ruanyf/weekly/blob/master/docs/issue-999.md",
+        "title": "File not found · GitHub",
+        "revid": null,
+        "wikitextSha256": null
+      },
+      "bodyCharsInnerText": 391,
+      "bodyMissingVisibleUnique": 0,
+      "harnessSha256": null,
+      "compareKeyAlgorithm": "sha256(method|machine|chromeVersion|url|revid|wikitextSha256); buildCommit and buildId are excluded on purpose"
+    },
+    {
+      "path": "supporting-github-404-nogit-0aee5bfd2989.json",
+      "sha256": "a3f997bddfff26534364376f033d2c7d1b5fbd7169fa5c20202790a4a614f13b",
+      "role": "supporting",
+      "buildCommit": "7618cc88b7f2be99a742e47a9490c25b2b222f83",
+      "buildId": "dd97366f65638821b50dde512da6b172876d8bc8b88c212b07309655abaf4ee8",
+      "scriptSha256": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
+      "compareKey": "c28ff8aac1309d052b13af7a9a3e24fb77362c0d2f564167c7f0bf1ca8d0de82",
+      "measuredAt": "2026-12-02T03:29:28.942Z",
       "page": {
         "url": "https://github.com/ruanyf/weekly/blob/master/docs/issue-999.md",
         "title": "File not found · GitHub",
