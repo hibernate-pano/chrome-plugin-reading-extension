@@ -670,6 +670,10 @@ const fingerprint = globalThis.__folioFingerprint();
       });
       return JSON.stringify({
         totals: result.totals,
+        verdictGroups: result.verdictGroups,
+        mathDroppedCharsTotal: result.mathDroppedCharsTotal,
+        mathDroppedBlocks: result.mathDroppedBlocks,
+        unclassifiedShare: result.unclassifiedShare,
         original: result.original,
         reader: { available: result.reader.available, chars: result.reader.chars, words: result.reader.words },
         coverage: result.coverage,
@@ -814,6 +818,10 @@ const fingerprint = globalThis.__folioFingerprint();
         coverageRatioReaderWordsOverBodyInnerText:
           measured.coverage && measured.coverage.ratio !== null ? measured.coverage.ratio : null,
         totals: measured.totals,
+        verdictGroups: measured.verdictGroups,
+        mathDroppedCharsTotal: measured.mathDroppedCharsTotal,
+        mathDroppedBlocks: measured.mathDroppedBlocks,
+        unclassifiedShare: measured.unclassifiedShare,
         categoryCounts: measured.entries.reduce((counts, entry) => {
           counts[entry.category] = (counts[entry.category] || 0) + 1;
           return counts;
