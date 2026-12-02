@@ -1,7 +1,7 @@
 # Extraction snapshots (`docs/diagnostics`)
 
 Fixed artifacts for comparing the reader's extraction output before and after the
-math fix. The snapshot is the **before** side; `after-<page>-<revid>.json` is the
+math fix. The snapshot is the **before** side; `after-<page>-<revid>-<buildCommit12>.json` is the
 **after** side. Both are produced by the same harness, on the same machine, with
 the same browser version and the same page revision. The snapshot commit must be
 an ancestor of the math merge commit.
@@ -63,7 +63,7 @@ git worktree add --detach /tmp/folio-before <commit>
 node scripts/capture-extraction-snapshot.mjs \
   --worktree /tmp/folio-before \
   --url 'https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations' \
-  --out docs/diagnostics/snapshot-navier-stokes-<revid>.json \
+  --out docs/diagnostics/before-navier-stokes-<revid>-<buildCommit12>.json \
   --id-prefix navier \
   --chrome "$HOME/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
 ```
@@ -188,14 +188,17 @@ the page simply moved on.
 
 ## Files
 
-- `snapshot-navier-stokes-1388797352.json` — before side, measured on the
-  `#17` merge commit `7618cc8`; 127 unique body-missing blocks (128 list entries,
-  one duplicate).
-- `process-navier-stokes-1388797352-0aee5bfd.json` — process record measured at
-  the PR-head commit before the merge; superseded by the `7618cc8` baseline, kept
-  for audit only.
-- `github-404-navigation-blocks.json` — the five GitHub 404 blocks that used to
-  be counted as body text; all five now classify as navigation, body-missing = 0.
+- `before-navier-stokes-1388797352-7618cc88b7f2.json` — before side, measured on
+  the `#17` merge commit `7618cc8`; 127 unique body-missing blocks (128 list
+  entries, one duplicate).
+- `process-navier-stokes-1388797352-0aee5bfd2989.json` — process record measured
+  at the PR-head commit before the merge; superseded by the `7618cc8` baseline,
+  kept for audit only. The before manifest entry carries
+  `supersedes: "process-navier-stokes-1388797352-0aee5bfd2989.json"`.
+- `supporting-github-404-nogit-0aee5bfd2989.json` — the five GitHub 404 blocks
+  that used to be counted as body text; all five now classify as navigation,
+  body-missing = 0. `nogit` is the revid slot (that page has no pinned revision);
+  the trailing 12 characters are the build commit it was captured on.
 - `manifest.json` — sha256 of every artifact above and of this README.
 - `tests/content/diagnoseExtraction.knownAnswer.test.ts` — fixture scope: asserts
   only the classifier's decision on the given blocks; it does not cover DOM
@@ -236,6 +239,37 @@ anomaly: no fix was measured).
 The tolerance window serves the **interval check only**; it never relaxes the
 measured-validity column. Both columns are written into the after artifact and
 the after PR body, not just here.
+
+## File naming
+
+```
+<role>-<page>-<revid|nogit>-<buildCommit前12位>.json
+```
+
+- `role`: `before` / `after` / `process` / `supporting`.
+- `revid`: the pinned Wikipedia revision, or `nogit` when the page has none.
+- `buildCommit前12位`: first 12 characters of the commit the artifact was
+  measured on.
+- If two artifacts of the same role/page share the same 12-character prefix,
+  extend the prefix (13, 14, …) until unique. Do **not** add a suffix: `-runN`
+  already means "same commit, re-run", and two meanings in one slot cannot be
+  told apart later.
+
+The manifest is the authority for role/buildCommit/compareKey; the filename is an
+index only.
+
+### Legacy names: two narrow exemptions
+
+The manifest validator greps the whole repository for superseded file names and
+fails on any hit. Exemptions are line-scoped, never file-scoped:
+
+1. `supersedes` — a manifest artifact entry lists the file it replaces:
+   `"supersedes": "process-….json"`. The validator reads the manifest for the
+   allowed list; the manifest itself is not scanned (it is the record, not a
+   reference).
+2. `legacy-name-ok` — a line in any other file (tests included) that legitimately
+   quotes an old name must end with the marker `legacy-name-ok`. Everything else
+   is caught, with file and line number.
 
 ## Ordering checks
 

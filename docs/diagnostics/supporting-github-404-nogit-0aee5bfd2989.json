@@ -10,7 +10,7 @@
       "pnpm install --frozen-lockfile",
       "# dirty is sampled here, before the build",
       "pnpm run build",
-      "node scripts/capture-extraction-snapshot.mjs --worktree /tmp/folio-before --url 'https://github.com/ruanyf/weekly/blob/master/docs/issue-999.md' --out docs/diagnostics/github-404-navigation-blocks.json --id-prefix gh404 --category all --full-text --no-freeze-js --wait-after-overlay-ms 6000 --port 9381 --chrome \"$HOME/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing\""
+      "node scripts/capture-extraction-snapshot.mjs --worktree /tmp/folio-before --url 'https://github.com/ruanyf/weekly/blob/master/docs/issue-999.md' --out docs/diagnostics/supporting-github-404-nogit-<buildCommit12>.json --id-prefix gh404 --category all --full-text --no-freeze-js --wait-after-overlay-ms 6000 --port 9381 --chrome \"$HOME/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing\""
     ],
     "installCommand": "pnpm install --frozen-lockfile",
     "buildCommand": "pnpm run build",

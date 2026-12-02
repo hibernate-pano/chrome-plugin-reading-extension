@@ -17,7 +17,7 @@
  *   node scripts/capture-extraction-snapshot.mjs \
  *     --worktree /tmp/folio-before \
  *     --url 'https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations' \
- *     --out /tmp/snapshot-navier-stokes.json
+ *     --out /tmp/before-navier-stokes-<revid>-<buildCommit12>.json
  *
  * The --worktree checkout must contain this repository at the commit being
  * measured (scripts/diagnose-extraction.js is read from it).

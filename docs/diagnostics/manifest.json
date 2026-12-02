@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "kind": "folio-extraction-snapshot-manifest",
-  "note": "sha256 of every artifact and README.md, recomputed from the final bytes. before is measured on the #17 merge commit 7618cc8; the 0aee5bfd file is a process record only.",
+  "note": "sha256 of every artifact and README.md, recomputed from the final bytes. Naming: <role>-<page>-<revid|nogit>-<buildCommit12>.json.",
   "artifacts": [
     {
-      "path": "snapshot-navier-stokes-1388797352.json",
-      "sha256": "91d6c03f94373958c5553a1a75b4890da2b574dcfb99d5bf8bde1aea28e9cc87",
+      "path": "before-navier-stokes-1388797352-7618cc88b7f2.json",
+      "sha256": "07e4815a8b063124e0933eb93da074c0e4493cdaae0824ab1d61f0bcee8133d1",
       "role": "before",
       "buildCommit": "7618cc88b7f2be99a742e47a9490c25b2b222f83",
       "buildId": "dd97366f65638821b50dde512da6b172876d8bc8b88c212b07309655abaf4ee8",
@@ -19,11 +19,12 @@
         "wikitextSha256": "2298b02d5e1ecadf57f86c98aca64f9aa7292eaf8fc2b54600c3d89efb6d2376"
       },
       "bodyCharsInnerText": 71283,
-      "bodyMissingVisibleUnique": 127
+      "bodyMissingVisibleUnique": 127,
+      "supersedes": "process-navier-stokes-1388797352-0aee5bfd2989.json"
     },
     {
-      "path": "process-navier-stokes-1388797352-0aee5bfd.json",
-      "sha256": "16e9fbf35e5513cd9a493d7884352dcfe2ff8f78ebb19e1e0ada6d38f97903bd",
+      "path": "process-navier-stokes-1388797352-0aee5bfd2989.json",
+      "sha256": "95de8937404fb58d2e089e7df6f8f5c85ddbcf871bad200397c05708958e116e",
       "role": "process",
       "buildCommit": "0aee5bfd2989162814361e98f97a0cd6257c97ae",
       "buildId": "dd97366f65638821b50dde512da6b172876d8bc8b88c212b07309655abaf4ee8",
@@ -40,8 +41,8 @@
       "bodyMissingVisibleUnique": 127
     },
     {
-      "path": "github-404-navigation-blocks.json",
-      "sha256": "5f8aea0adf45d635be102525c10188fd1640ccfe12892d42ec1d3de3cd1ac713",
+      "path": "supporting-github-404-nogit-0aee5bfd2989.json",
+      "sha256": "d49c43a37662f6f997478dfef82db1fdbba39f1cc24ad118cf5c80f7174724ee",
       "role": "supporting",
       "buildCommit": "0aee5bfd2989162814361e98f97a0cd6257c97ae",
       "buildId": "dd97366f65638821b50dde512da6b172876d8bc8b88c212b07309655abaf4ee8",
@@ -58,5 +59,5 @@
       "bodyMissingVisibleUnique": 0
     }
   ],
-  "readmeSha256": "17bf6861573008edd5349b00c5701217e918e4b95b04b17345bf3c9dde1891f3"
+  "readmeSha256": "d77d4ba128a5317c35135d38008b35ac3bd95d534f730d0872111509581cd6c0"
 }
