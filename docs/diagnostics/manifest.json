@@ -2,15 +2,32 @@
   "schemaVersion": 1,
   "kind": "folio-extraction-snapshot-manifest",
   "note": "sha256 of every artifact and README.md, recomputed from the final bytes. Naming: <role>-<page>-<revid|nogit>-<buildCommit12>.json.",
+  "retiredNames": [
+    {
+      "name": "snapshot-navier-stokes-1388797352.json",
+      "retiredInCommit": "dabbb5aeb0e134bb62d02dc132b4c1b33eea1a3a",
+      "supersededBy": "before-navier-stokes-1388797352-7618cc88b7f2.json"
+    },
+    {
+      "name": "github-404-navigation-blocks.json",
+      "retiredInCommit": "dabbb5aeb0e134bb62d02dc132b4c1b33eea1a3a",
+      "supersededBy": "supporting-github-404-nogit-0aee5bfd2989.json"
+    },
+    {
+      "name": "process-navier-stokes-1388797352-0aee5bfd.json",
+      "retiredInCommit": "dabbb5aeb0e134bb62d02dc132b4c1b33eea1a3a",
+      "supersededBy": "process-navier-stokes-1388797352-0aee5bfd2989.json"
+    }
+  ],
   "artifacts": [
     {
       "path": "before-navier-stokes-1388797352-7618cc88b7f2.json",
-      "sha256": "07e4815a8b063124e0933eb93da074c0e4493cdaae0824ab1d61f0bcee8133d1",
+      "sha256": "1607b62539ca77b317201172814c33a6ad3adc1e4e07520ab4bf1d27f9324ae2",
       "role": "before",
       "buildCommit": "7618cc88b7f2be99a742e47a9490c25b2b222f83",
       "buildId": "dd97366f65638821b50dde512da6b172876d8bc8b88c212b07309655abaf4ee8",
       "scriptSha256": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
-      "compareKey": "ddd458afe55e199bda2db2d106a126af4271a47e67ad3ea428b6139a138c8218",
+      "compareKey": "9c5ccac793d44ac6d13c62263ad17211b06922b3e6f95b60d677b676ce5690bd",
       "measuredAt": "2026-12-02T03:18:04.826Z",
       "page": {
         "url": "https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations?oldid=1388797352",
@@ -20,16 +37,17 @@
       },
       "bodyCharsInnerText": 71283,
       "bodyMissingVisibleUnique": 127,
-      "supersedes": "process-navier-stokes-1388797352-0aee5bfd2989.json"
+      "supersedes": "process-navier-stokes-1388797352-0aee5bfd2989.json",
+      "harnessSha256": "85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241"
     },
     {
       "path": "process-navier-stokes-1388797352-0aee5bfd2989.json",
-      "sha256": "95de8937404fb58d2e089e7df6f8f5c85ddbcf871bad200397c05708958e116e",
+      "sha256": "357d9582d2372341170a26bc53e058d0b3bd84d01088d76092686f4d4e0e3dcd",
       "role": "process",
       "buildCommit": "0aee5bfd2989162814361e98f97a0cd6257c97ae",
       "buildId": "dd97366f65638821b50dde512da6b172876d8bc8b88c212b07309655abaf4ee8",
       "scriptSha256": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
-      "compareKey": "ddd458afe55e199bda2db2d106a126af4271a47e67ad3ea428b6139a138c8218",
+      "compareKey": "9c5ccac793d44ac6d13c62263ad17211b06922b3e6f95b60d677b676ce5690bd",
       "measuredAt": "2026-12-02T03:11:49.220Z",
       "page": {
         "url": "https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations?oldid=1388797352",
@@ -38,16 +56,17 @@
         "wikitextSha256": "2298b02d5e1ecadf57f86c98aca64f9aa7292eaf8fc2b54600c3d89efb6d2376"
       },
       "bodyCharsInnerText": 71283,
-      "bodyMissingVisibleUnique": 127
+      "bodyMissingVisibleUnique": 127,
+      "harnessSha256": "85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241"
     },
     {
       "path": "supporting-github-404-nogit-0aee5bfd2989.json",
-      "sha256": "d49c43a37662f6f997478dfef82db1fdbba39f1cc24ad118cf5c80f7174724ee",
+      "sha256": "0aa668e6d9fe76e25d7759d5a87405539deadf50c1f8a10585138f0ec5563b40",
       "role": "supporting",
       "buildCommit": "0aee5bfd2989162814361e98f97a0cd6257c97ae",
       "buildId": "dd97366f65638821b50dde512da6b172876d8bc8b88c212b07309655abaf4ee8",
       "scriptSha256": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
-      "compareKey": "6d72064caf353b614f3f06d2b1f0d7563dddb2aa2cafd29fa230ab894b31279f",
+      "compareKey": "c28ff8aac1309d052b13af7a9a3e24fb77362c0d2f564167c7f0bf1ca8d0de82",
       "measuredAt": "2026-12-02T03:12:01.497Z",
       "page": {
         "url": "https://github.com/ruanyf/weekly/blob/master/docs/issue-999.md",
@@ -56,8 +75,9 @@
         "wikitextSha256": null
       },
       "bodyCharsInnerText": 391,
-      "bodyMissingVisibleUnique": 0
+      "bodyMissingVisibleUnique": 0,
+      "harnessSha256": "85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241"
     }
   ],
-  "readmeSha256": "d77d4ba128a5317c35135d38008b35ac3bd95d534f730d0872111509581cd6c0"
+  "readmeSha256": "3bc895d6bd7423728795b45e1e44f28a95fe442758204ab694d8fbe70b1ea859"
 }

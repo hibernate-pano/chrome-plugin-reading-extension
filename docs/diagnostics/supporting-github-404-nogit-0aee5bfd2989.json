@@ -5,12 +5,13 @@
   "methodDetail": {
     "description": "Load the unpacked dist/ build into a fresh Chrome profile, activate reading mode through the real extension service worker, then run scripts/diagnose-extraction.js in the page main world.",
     "commands": [
-      "git worktree add --detach /tmp/folio-before 0aee5bfd2989162814361e98f97a0cd6257c97ae",
-      "cd /tmp/folio-before",
+      "git worktree add --detach /tmp/folio-before2 7618cc88b7f2be99a742e47a9490c25b2b222f83",
+      "cd /tmp/folio-before2",
       "pnpm install --frozen-lockfile",
       "# dirty is sampled here, before the build",
       "pnpm run build",
-      "node scripts/capture-extraction-snapshot.mjs --worktree /tmp/folio-before --url 'https://github.com/ruanyf/weekly/blob/master/docs/issue-999.md' --out docs/diagnostics/supporting-github-404-nogit-<buildCommit12>.json --id-prefix gh404 --category all --full-text --no-freeze-js --wait-after-overlay-ms 6000 --port 9381 --chrome \"$HOME/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing\""
+      "node scripts/capture-extraction-snapshot.mjs --worktree /tmp/folio-before2 --url 'https://github.com/ruanyf/weekly/blob/master/docs/issue-999.md' --out docs/diagnostics/supporting-github-404-nogit-<buildCommit12>.json --id-prefix gh404 --category all --full-text --no-freeze-js --wait-after-overlay-ms 6000 --port 9387 --chrome \"$HOME/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing\"",
+      "node scripts/stamp-snapshot-header.mjs --artifact docs/diagnostics/supporting-github-404-nogit-<buildCommit12>.json"
     ],
     "installCommand": "pnpm install --frozen-lockfile",
     "buildCommand": "pnpm run build",
@@ -22,14 +23,15 @@
     "chromeBinary": "/Users/panbo/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
     "diagnosticScript": "scripts/diagnose-extraction.js",
     "scriptSha256Pre": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
-    "scriptSha256Post": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86"
+    "scriptSha256Post": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
+    "harnessSha256": "85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241"
   },
   "machine": "darwin 27.2.0 arm64 Mac15,7",
   "nodeVersion": "v22.23.2",
   "pnpmVersion": "12.25.1",
   "lockfileSha256": "3817d631e603054101fd9247e81584c6d1ff29c67a809429f0304df005833f68",
   "chromeVersion": "159.0.8154.6",
-  "buildCommit": "0aee5bfd2989162814361e98f97a0cd6257c97ae",
+  "buildCommit": "7618cc88b7f2be99a742e47a9490c25b2b222f83",
   "buildId": "dd97366f65638821b50dde512da6b172876d8bc8b88c212b07309655abaf4ee8",
   "dirty": "",
   "scriptPath": "scripts/diagnose-extraction.js",
@@ -42,7 +44,7 @@
     "revid": null,
     "wikitextSha256": null
   },
-  "measuredAt": "2026-12-02T03:12:01.497Z",
+  "measuredAt": "2026-12-02T03:29:28.942Z",
   "renderFingerprint": {
     "fingerprintAlgorithm": "sha256(join(\"\\n\", \"tag|normalizedClass|role\")) over the article container, document order, depth <= 12",
     "fingerprintScope": "main",
@@ -1013,9 +1015,9 @@
       }
     ]
   },
-  "compareKeyAlgorithm": "sha256(method|machine|chromeVersion|url|revid|wikitextSha256); buildCommit and buildId are excluded on purpose",
-  "compareKeyInput": "chrome-unpacked-extension-main-world|freezePageJs=false|waitAfterOverlayMs=6000|category=all|darwin 27.2.0 arm64 Mac15,7|159.0.8154.6|https://github.com/ruanyf/weekly/blob/master/docs/issue-999.md||",
-  "compareKey": "6d72064caf353b614f3f06d2b1f0d7563dddb2aa2cafd29fa230ab894b31279f",
+  "compareKeyAlgorithm": "sha256(method|machine|chromeVersion|harnessSha256|url|revid|wikitextSha256); buildCommit and buildId are excluded on purpose",
+  "compareKeyInput": "chrome-unpacked-extension-main-world|freezePageJs=false|waitAfterOverlayMs=6000|category=all|darwin 27.2.0 arm64 Mac15,7|159.0.8154.6|85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241|https://github.com/ruanyf/weekly/blob/master/docs/issue-999.md||",
+  "compareKey": "c28ff8aac1309d052b13af7a9a3e24fb77362c0d2f564167c7f0bf1ca8d0de82",
   "units": {
     "bodyCharsInnerText": "document.body.innerText, whitespace-normalized; the diagnostic口径 behind the block counts",
     "bodyCharsBlocksNormalized": "TreeWalker blocks joined and whitespace-normalized; fallback only",
@@ -1303,5 +1305,6 @@
       }
     }
   ],
-  "note": "GitHub \"File not found\" 页：五个原先被算作正文缺失的块，分类器修正后全部落 navigation 桶，正文缺失 0。保留完整文本供核对。"
+  "note": "GitHub \"File not found\" 页：五个原先被算作正文缺失的块，分类器修正后全部落 navigation 桶，正文缺失 0。保留完整文本供核对。",
+  "harnessSha256": "85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241"
 }

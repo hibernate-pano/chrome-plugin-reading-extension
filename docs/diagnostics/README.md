@@ -85,15 +85,31 @@ commit rebuilt elsewhere may differ (paths, sourcemap timestamps).
 ### `compareKey`
 
 ```
-compareKeyInput = [method, machine, chromeVersion, url, revid, wikitextSha256].join("|")
+compareKeyInput = [method, machine, chromeVersion, harnessSha256, url, revid, wikitextSha256].join("|")
 compareKey      = sha256(compareKeyInput)
 ```
 
+`harnessSha256` is the byte hash of `scripts/capture-extraction-snapshot.mjs`.
+The harness is part of the measurement method, so both sides must record the
+same value; a different value means the method changed and the comparison is
+invalid. The harness used for both sides is the file as of commit `7618cc8`:
+
+```
+85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241  (33320 bytes)
+```
+
+That harness predates the `harnessSha256` field, so the field and the
+`compareKey` recomputation are stamped afterwards by
+`scripts/stamp-snapshot-header.mjs` (deterministic: same artifact + same harness
+in, same bytes out). The raw measurement is still a fresh run; only the header
+is stamped.
+
 `buildCommit` and `buildId` are excluded on purpose: they are the variable being
 tested. Both sides must have equal `compareKey`, both `dirty` empty, both
-`scriptSha256` equal, and `buildId` different. If `buildCommit` matches, no fix
-was measured. If script shas differ, re-measure **both** sides with one shared
-script; never mix runs. The raw input is stored in each file for recomputation.
+`scriptSha256` equal, both `harnessSha256` equal, and `buildId` different. If
+`buildCommit` matches, no fix was measured. If script shas differ, re-measure
+**both** sides with one shared script; never mix runs. The raw input is stored in
+each file for recomputation.
 
 ### Script identity and console path
 
@@ -188,9 +204,14 @@ the page simply moved on.
 
 ## Files
 
+Cite a file as `filename [sha256:<first 12 hex>]`; the same filename can refer to
+different bytes over time (the before file was re-measured when the compareKey
+formula gained `harnessSha256`), so the filename alone is not an identifier. The
+manifest entry's sha256 is the short reference.
+
 - `before-navier-stokes-1388797352-7618cc88b7f2.json` — before side, measured on
-  the `#17` merge commit `7618cc8`; 127 unique body-missing blocks (128 list
-  entries, one duplicate).
+  the `#17` merge commit `7618cc8` with harness
+  `85b6d3e2…`; 127 unique body-missing blocks (128 list entries, one duplicate).
 - `process-navier-stokes-1388797352-0aee5bfd2989.json` — process record measured
   at the PR-head commit before the merge; superseded by the `7618cc8` baseline,
   kept for audit only. The before manifest entry carries
@@ -199,7 +220,15 @@ the page simply moved on.
   that used to be counted as body text; all five now classify as navigation,
   body-missing = 0. `nogit` is the revid slot (that page has no pinned revision);
   the trailing 12 characters are the build commit it was captured on.
-- `manifest.json` — sha256 of every artifact above and of this README.
+- `before-…json` also carries `selfChecks` (`harnessSha256EqualsFrozen`,
+  `scriptShaEqualsPrevious`, `buildIdEqualsPrevious`, `fingerprintEqualsPrevious`,
+  `compareKeyEqualsPreviousBefore`, `blockIdSetsEqual`, `missingIdsGone`,
+  `missingIdsAdded`). Every boolean is recomputed from the file fields and the
+  process record by the validator test; a hard-coded `true` fails.
+- `manifest.json` — sha256, harnessSha256, buildCommit and compareKey of every
+  artifact above, plus the README hash.
+- `scripts/stamp-snapshot-header.mjs` — adds `harnessSha256` and recomputes
+  `compareKey`; deterministic, run after each capture.
 - `tests/content/diagnoseExtraction.knownAnswer.test.ts` — fixture scope: asserts
   only the classifier's decision on the given blocks; it does not cover DOM
   traversal or extraction.
@@ -258,18 +287,50 @@ the after PR body, not just here.
 The manifest is the authority for role/buildCommit/compareKey; the filename is an
 index only.
 
-### Legacy names: two narrow exemptions
+### Retired names
 
-The manifest validator greps the whole repository for superseded file names and
-fails on any hit. Exemptions are line-scoped, never file-scoped:
+`manifest.retiredNames` is append-only. Each entry records its provenance:
 
-1. `supersedes` — a manifest artifact entry lists the file it replaces:
-   `"supersedes": "process-….json"`. The validator reads the manifest for the
-   allowed list; the manifest itself is not scanned (it is the record, not a
-   reference).
-2. `legacy-name-ok` — a line in any other file (tests included) that legitimately
-   quotes an old name must end with the marker `legacy-name-ok`. Everything else
-   is caught, with file and line number.
+```json
+{ "name": "old-file.json", "retiredInCommit": "<sha>", "supersededBy": "new-file.json" }
+```
+
+Two assertions keep this honest:
+
+- every `supersedes` target **exists** and is registered in `artifacts[]`;
+- every `retiredNames[].name` **does not exist** in the tree (retired means
+  gone). The two directions together close the loop.
+
+Matching is a substring test on the **file-name stem** (`.json` removed), not
+equality: docs commonly abbreviate an old name with `*`, which equality would
+wave through. To keep prose from matching ordinary words, the pattern is the
+first **20 characters** of the stem; stems shorter than 20 characters fall back
+to the full name, and such short names must be written out in full in
+`retiredNames` with a note. Exemptions are line-scoped, never file-scoped:
+
+1. `supersedes` lists retained replacements; the manifest itself is the record
+   and is not scanned.
+2. any other line that must quote an old name ends with `legacy-name-ok`.
+
+### Hash references in docs
+
+Any citation of an artifact uses `filename [sha256:<hex>]`, where the bracket
+holds the first 8–12 lowercase hex digits of the artifact's sha256. The 12
+characters in the filename are the build-commit prefix, the bracket value is the
+content hash — never mix them. Do not join them with `@`.
+
+Example (format only; the actual values live in `manifest.json` so this README
+does not go stale when an artifact is re-measured):
+
+```
+before-<page>-<revid>-<buildCommit12>.json [sha256:<12-hex>]
+```
+
+The validator scans every text file under `docs/` for `\[sha256:([0-9a-f]{8,12})\]`
+and fails unless the value prefixes some artifact's sha256. The README's own
+sha256 is not in the accepted set (it would be self-referential). A template
+with `<12-hex>` or `xxxxxxxxxxxx` does not match the regex and needs no
+exemption.
 
 ## Ordering checks
 

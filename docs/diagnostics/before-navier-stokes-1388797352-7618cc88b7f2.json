@@ -10,7 +10,8 @@
       "pnpm install --frozen-lockfile",
       "# dirty is sampled here, before the build",
       "pnpm run build",
-      "node scripts/capture-extraction-snapshot.mjs --worktree /tmp/folio-before2 --url 'https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations' --out docs/diagnostics/before-navier-stokes-<revid>-<buildCommit12>.json --id-prefix navier --port 9382 --chrome \"$HOME/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing\""
+      "node scripts/capture-extraction-snapshot.mjs --worktree /tmp/folio-before2 --url 'https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations' --out docs/diagnostics/before-navier-stokes-<revid>-<buildCommit12>.json --id-prefix navier --port 9386 --chrome \"$HOME/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing\"",
+      "node scripts/stamp-snapshot-header.mjs --artifact docs/diagnostics/before-navier-stokes-<revid>-<buildCommit12>.json"
     ],
     "installCommand": "pnpm install --frozen-lockfile",
     "buildCommand": "pnpm run build",
@@ -22,7 +23,8 @@
     "chromeBinary": "/Users/panbo/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
     "diagnosticScript": "scripts/diagnose-extraction.js",
     "scriptSha256Pre": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
-    "scriptSha256Post": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86"
+    "scriptSha256Post": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
+    "harnessSha256": "85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241"
   },
   "machine": "darwin 27.2.0 arm64 Mac15,7",
   "nodeVersion": "v22.23.2",
@@ -42,7 +44,7 @@
     "revid": 1388797352,
     "wikitextSha256": "2298b02d5e1ecadf57f86c98aca64f9aa7292eaf8fc2b54600c3d89efb6d2376"
   },
-  "measuredAt": "2026-12-02T03:18:04.826Z",
+  "measuredAt": "2026-12-02T03:29:13.001Z",
   "renderFingerprint": {
     "fingerprintAlgorithm": "sha256(join(\"\\n\", \"tag|normalizedClass|role\")) over the article container, document order, depth <= 12",
     "fingerprintScope": "main#content",
@@ -55589,9 +55591,9 @@
       }
     ]
   },
-  "compareKeyAlgorithm": "sha256(method|machine|chromeVersion|url|revid|wikitextSha256); buildCommit and buildId are excluded on purpose",
-  "compareKeyInput": "chrome-unpacked-extension-main-world|freezePageJs=true|waitAfterOverlayMs=0|category=visible|darwin 27.2.0 arm64 Mac15,7|159.0.8154.6|https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations?oldid=1388797352|1388797352|2298b02d5e1ecadf57f86c98aca64f9aa7292eaf8fc2b54600c3d89efb6d2376",
-  "compareKey": "ddd458afe55e199bda2db2d106a126af4271a47e67ad3ea428b6139a138c8218",
+  "compareKeyAlgorithm": "sha256(method|machine|chromeVersion|harnessSha256|url|revid|wikitextSha256); buildCommit and buildId are excluded on purpose",
+  "compareKeyInput": "chrome-unpacked-extension-main-world|freezePageJs=true|waitAfterOverlayMs=0|category=visible|darwin 27.2.0 arm64 Mac15,7|159.0.8154.6|85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241|https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations?oldid=1388797352|1388797352|2298b02d5e1ecadf57f86c98aca64f9aa7292eaf8fc2b54600c3d89efb6d2376",
+  "compareKey": "9c5ccac793d44ac6d13c62263ad17211b06922b3e6f95b60d677b676ce5690bd",
   "units": {
     "bodyCharsInnerText": "document.body.innerText, whitespace-normalized; the diagnostic口径 behind the block counts",
     "bodyCharsBlocksNormalized": "TreeWalker blocks joined and whitespace-normalized; fallback only",
@@ -59879,6 +59881,7 @@
       }
     }
   ],
+  "role": "before",
   "arithmetic": {
     "identity": "missingVisible_before = mathDroppedBlocks + stillMissing_after + becameMetadataOrUndecidable",
     "missingVisible_before": 127,
@@ -59888,15 +59891,15 @@
     "becameMetadataOrUndecidable": null,
     "status": "pending-after（after 文件必须补齐另两侧，任一侧缺数即 inconclusive）"
   },
-  "reproducibility": {
-    "scriptSha256Pre": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
-    "scriptSha256Post": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
-    "buildId": "dd97366f65638821b50dde512da6b172876d8bc8b88c212b07309655abaf4ee8",
-    "renderFingerprintSha256": "45c88dee62927685b4771316a3580c81b612a0b60057b4266ff5b1486a432736",
-    "renderFingerprintElementCount": 6942,
-    "renderFingerprintMaxDepth": 12,
+  "harnessSha256": "85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241",
+  "selfChecks": {
+    "harnessSha256EqualsFrozen": true,
+    "scriptShaEqualsPrevious": true,
+    "buildIdEqualsPrevious": true,
+    "fingerprintEqualsPrevious": true,
     "compareKeyEqualsPreviousBefore": true,
-    "blockIdSetsEqual": true
-  },
-  "role": "before"
+    "blockIdSetsEqual": true,
+    "missingIdsGone": [],
+    "missingIdsAdded": []
+  }
 }
