@@ -646,8 +646,6 @@ async function main() {
       );
 
 const fingerprint = globalThis.__folioFingerprint();
-  return { scopeName, rows, payload, elementCount: rows.length, maxDepth };
-})();
 
       const entries = result.blocks.map((entry, index) => {
         const element = blocks[index] && blocks[index].element;
@@ -691,11 +689,8 @@ const fingerprint = globalThis.__folioFingerprint();
       });
     })()`;
 
-    const measured = JSON.parse(
-      await pageClient.evaluate(
-        `globalThis.__FOLIO_DIAG_MANUAL = true;\n${diagnosticScript}\n${enrichment}`
-      )
-    );
+    const evaluationSource = `globalThis.__FOLIO_DIAG_MANUAL = true;\n${diagnosticScript}\nglobalThis.__folioFingerprint = () => (${FINGERPRINT_SOURCE});\n${enrichment}`;
+    const measured = JSON.parse(await pageClient.evaluate(evaluationSource));
 
     const entries =
       args.category === 'all'
