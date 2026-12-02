@@ -10,7 +10,7 @@
       "pnpm install --frozen-lockfile",
       "# dirty is sampled here, before the build",
       "pnpm run build",
-      "node scripts/capture-extraction-snapshot.mjs --worktree /tmp/folio-before --url 'https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations' --out docs/diagnostics/before-navier-stokes-<revid>-<buildCommit12>.json --id-prefix navier --port 9380 --chrome \"$HOME/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing\""
+      "node scripts/capture-extraction-snapshot.mjs --worktree /tmp/folio-before --url 'https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations' --out docs/diagnostics/snapshot-navier-stokes-<revid>.json --id-prefix navier --port 9380 --chrome \"$HOME/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing\""
     ],
     "installCommand": "pnpm install --frozen-lockfile",
     "buildCommand": "pnpm run build",
@@ -22,8 +22,7 @@
     "chromeBinary": "/Users/panbo/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
     "diagnosticScript": "scripts/diagnose-extraction.js",
     "scriptSha256Pre": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
-    "scriptSha256Post": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
-    "harnessSha256": "85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241"
+    "scriptSha256Post": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86"
   },
   "machine": "darwin 27.2.0 arm64 Mac15,7",
   "nodeVersion": "v22.23.2",
@@ -55590,9 +55589,9 @@
       }
     ]
   },
-  "compareKeyAlgorithm": "sha256(method|machine|chromeVersion|harnessSha256|url|revid|wikitextSha256); buildCommit and buildId are excluded on purpose",
-  "compareKeyInput": "chrome-unpacked-extension-main-world|freezePageJs=true|waitAfterOverlayMs=0|category=visible|darwin 27.2.0 arm64 Mac15,7|159.0.8154.6|85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241|https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations?oldid=1388797352|1388797352|2298b02d5e1ecadf57f86c98aca64f9aa7292eaf8fc2b54600c3d89efb6d2376",
-  "compareKey": "9c5ccac793d44ac6d13c62263ad17211b06922b3e6f95b60d677b676ce5690bd",
+  "compareKeyAlgorithm": "sha256(method|machine|chromeVersion|url|revid|wikitextSha256); buildCommit and buildId are excluded on purpose",
+  "compareKeyInput": "chrome-unpacked-extension-main-world|freezePageJs=true|waitAfterOverlayMs=0|category=visible|darwin 27.2.0 arm64 Mac15,7|159.0.8154.6|https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations?oldid=1388797352|1388797352|2298b02d5e1ecadf57f86c98aca64f9aa7292eaf8fc2b54600c3d89efb6d2376",
+  "compareKey": "ddd458afe55e199bda2db2d106a126af4271a47e67ad3ea428b6139a138c8218",
   "units": {
     "bodyCharsInnerText": "document.body.innerText, whitespace-normalized; the diagnostic口径 behind the block counts",
     "bodyCharsBlocksNormalized": "TreeWalker blocks joined and whitespace-normalized; fallback only",
@@ -59888,9 +59887,5 @@
     "stillMissing_after": null,
     "becameMetadataOrUndecidable": null,
     "status": "pending-after（after 文件必须补齐另两侧，任一侧缺数即 inconclusive）"
-  },
-  "role": "process",
-  "supersededBy": "docs/diagnostics/before-navier-stokes-1388797352-7618cc88b7f2.json measured at merge commit 7618cc88b7f2be99a742e47a9490c25b2b222f83",
-  "note": "Process record: measured at the PR-head commit 0aee5bfd, before the #17 merge. It is kept for audit only; the before baseline is the 7618cc8 measurement.",
-  "harnessSha256": "85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241"
+  }
 }
