@@ -393,6 +393,27 @@ describe('Feature Name', () => {
 coverage (type-only, no runtime code). Raise the thresholds as coverage grows —
 a ratchet nobody bumps is a ratchet that rots.
 
+### `<noscript>` depends on the scripting flag
+
+Vitest's jsdom environment sets `runScripts: 'dangerously'` by default, which is
+what a real browser with scripting enabled does: `<noscript>` gets a **text**
+child, not element children. Measured in this repo (vitest 4.1.12, jsdom 27.4.0,
+parsing `<noscript><p>body</p></noscript>` via `div.innerHTML`):
+
+| `runScripts`                          | first child           | `children.length` |
+| ------------------------------------- | --------------------- | ----------------- |
+| `'dangerously'` (environment default) | text, `nodeType` 3    | 0                 |
+| `'outside-only'`                      | element, `nodeType` 1 | 1                 |
+| unset in a bare `new JSDOM(...)`      | element, `nodeType` 1 | 1                 |
+
+Any test whose expected parsing depends on `<noscript>` — or on any other
+scripting-flag behaviour — must keep `runScripts: 'dangerously'`: do not
+override the environment default, and pass the option explicitly when building
+your own `JSDOM`. With the flag off, `<noscript>` parses its children as real
+elements, the opposite of production, so the test asserts what the reader will
+never see and can pass while the extension is broken. The real-page fixtures in
+`tests/fixtures/` build their own `JSDOM` and do pass it.
+
 ## Pre-commit hooks
 
 Husky. `.husky/pre-commit` runs `pnpm exec lint-staged`, driven by the

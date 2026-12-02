@@ -1,0 +1,30 @@
+{
+  "wiki-navier-stokes.html": {
+    "title": "Navier–Stokes equations",
+    "url": "https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations",
+    "oldid": 1388797352,
+    "wikitextSha256": "2298b02d5e1ecadf57f86c98aca64f9aa7292eaf8fc2b54600c3d89efb6d2376",
+    "fetchedAt": "2026-12-01T10:59:00+00:00",
+    "license": "CC BY-SA 4.0",
+    "sha256": "a8481c17ac55ea79670743a50316e7cf19ed786795449baafe9c0e911019e1d1",
+    "baseline": {
+      "mathElements": 252,
+      "mathCharsTextContent": 5266,
+      "bodyCharsTextContent": 57738
+    }
+  },
+  "wiki-bayes-theorem.html": {
+    "title": "Bayes' theorem",
+    "url": "https://en.wikipedia.org/wiki/Bayes%27_theorem",
+    "oldid": 1381079899,
+    "wikitextSha256": "e5d028a3aa93e06bda40b0594db5f6e54a7e86a02523f16c0dbf58dfaf83270e",
+    "fetchedAt": "2026-12-01T10:59:00+00:00",
+    "license": "CC BY-SA 4.0",
+    "sha256": "3017f480c1f014644d2ae1a1a52a8348988a12250f214b9577174c5c316c8545",
+    "baseline": {
+      "mathElements": 135,
+      "mathCharsTextContent": 1706,
+      "bodyCharsTextContent": 31049
+    }
+  }
+}

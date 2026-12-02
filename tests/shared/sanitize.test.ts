@@ -10,10 +10,87 @@
 import { describe, it, expect } from 'vitest';
 import { sanitizeArticleHtml, sanitizeUrlValue } from '../../src/shared/sanitize';
 
+/**
+ * Sanitizer output for a fragment expected to stabilize.
+ *
+ * `null` is the fail-closed result (the output never proved stable), so a test
+ * about the normal path must fail loudly rather than pass `null` onward.
+ */
+function sanitized(html: string): string {
+  const out = sanitizeArticleHtml(html);
+  if (out === null) throw new Error('sanitizer did not reach a fixed point');
+  return out;
+}
+
 /** Parse sanitized output back into a document so assertions can query it. */
 function parse(html: string): Document {
-  return new DOMParser().parseFromString(sanitizeArticleHtml(html), 'text/html');
+  return new DOMParser().parseFromString(sanitized(html), 'text/html');
 }
+
+/**
+ * Parse the bytes the reader would actually receive, without sanitizing again.
+ *
+ * The mXSS shape is invisible to the tree the sanitizer walked: the first parse
+ * hides the payload in an attribute value, a parser-context change on the
+ * second parse turns it into live content. A gate on the walked tree reports
+ * green on exactly those bytes, so this one runs on the serialized output.
+ */
+function reparse(html: string): Document {
+  return new DOMParser().parseFromString(html, 'text/html');
+}
+
+/** Attributes whose value the reader may navigate or load from. */
+const URL_BEARING_ATTRS = new Set(['href', 'src', 'xlink:href']);
+
+/**
+ * Assert a re-parsed tree carries no active content: no scripting/embedded
+ * elements, no event handlers, no hostile URL schemes.
+ */
+function expectNoActiveContent(html: string): void {
+  const doc = reparse(html);
+
+  expect(doc.querySelectorAll('script, style, iframe, object, embed')).toHaveLength(0);
+  // Foreign elements that can flip the parser back into HTML.
+  expect(doc.querySelectorAll('annotation-xml, mglyph, malignmark')).toHaveLength(0);
+
+  for (const element of Array.from(doc.querySelectorAll('*'))) {
+    for (const attr of Array.from(element.attributes)) {
+      const name = attr.name.toLowerCase();
+      expect(name.startsWith('on')).toBe(false);
+
+      if (!URL_BEARING_ATTRS.has(name)) continue;
+      // Browsers ignore control characters when resolving a URL, so the gate
+      // has to see through them too.
+      // eslint-disable-next-line no-control-regex
+      const value = attr.value.replace(/[\u0000-\u0020\u007f]/g, '').toLowerCase();
+      expect(value.startsWith('javascript:')).toBe(false);
+      expect(value.startsWith('data:')).toBe(false);
+    }
+  }
+}
+
+/**
+ * The mglyph mXSS vector. On the first parse `onerror` is text inside a `title`
+ * attribute value; the serialized form re-parses into a different tree, which
+ * is the parse the reader performs.
+ */
+const MATHML_MXSS_VECTOR =
+  '<math><mtext><table><mglyph><style><!--</style><img title="--><img src=1 onerror=alert(1)>">';
+
+/** Hostile inputs the round-trip gate runs over. */
+const HOSTILE_FRAGMENTS = [
+  '<p onclick="alert(1)" style="position:fixed">文本</p>',
+  '<script>alert(1)</script><style>b{}</style>',
+  '<svg onload="alert(1)"><script>alert(2)</script><a xlink:href="javascript:alert(3)">x</a></svg>',
+  '<iframe src="https://evil.test"></iframe><object data="x"></object><embed src="y">',
+  '<a href="javascript:alert(1)">click</a><img src="javascript:alert(2)" onerror="alert(3)">',
+  '<a href="&#106;avascript:alert(1)">entity</a>',
+  '<math><script>alert(1)</script><mi>x</mi></math>',
+  '<math href="javascript:alert(1)" onload="alert(1)"><mi>x</mi></math>',
+  '<math><annotation-xml encoding="text/html"><script>alert(1)</script><p>x</p></annotation-xml><mi>E</mi></math>',
+  '<math><mtext><style><img src=x onerror=alert(1)></style></mtext></math>',
+  MATHML_MXSS_VECTOR,
+];
 
 describe('sanitizeArticleHtml', () => {
   describe('event handlers', () => {
@@ -36,7 +113,7 @@ describe('sanitizeArticleHtml', () => {
     });
 
     it('removes handlers from every element, not just the first', () => {
-      const out = sanitizeArticleHtml(
+      const out = sanitized(
         '<p onclick="a()">1</p><p onclick="b()">2</p><span onmouseenter="c()">3</span>'
       );
       expect(out).not.toMatch(/on[a-z]+=/i);
@@ -45,14 +122,14 @@ describe('sanitizeArticleHtml', () => {
 
   describe('dangerous elements', () => {
     it('removes script and style elements entirely', () => {
-      const out = sanitizeArticleHtml('<p>keep</p><script>alert(1)</script><style>body{}</style>');
+      const out = sanitized('<p>keep</p><script>alert(1)</script><style>body{}</style>');
       expect(out).not.toMatch(/<script/i);
       expect(out).not.toMatch(/<style/i);
       expect(out).toContain('keep');
     });
 
     it('removes iframe, object, embed and form', () => {
-      const out = sanitizeArticleHtml(
+      const out = sanitized(
         '<p>keep</p><iframe src="https://evil.test"></iframe><object data="x.swf"></object><embed src="y"><form action="https://evil.test"><input name="q"></form>'
       );
       expect(out).not.toMatch(/<(iframe|object|embed|form)/i);
@@ -61,22 +138,23 @@ describe('sanitizeArticleHtml', () => {
     });
 
     it('removes a base element that would rewrite relative urls', () => {
-      const out = sanitizeArticleHtml('<base href="https://evil.test/"><p>keep</p>');
+      const out = sanitized('<base href="https://evil.test/"><p>keep</p>');
       expect(out).not.toMatch(/<base/i);
       expect(out).not.toContain('evil.test');
     });
 
-    it('removes svg and math subtrees, which carry their own scripting surface', () => {
-      const out = sanitizeArticleHtml(
-        '<p>keep</p><svg><script>alert(1)</script></svg><math><mtext>x</mtext></math>'
+    it('removes svg subtrees, which carry their own scripting surface', () => {
+      const out = sanitized(
+        '<p>keep</p><svg><script>alert(1)</script><text>visible</text></svg>'
       );
-      expect(out).not.toMatch(/<(svg|math)/i);
+      expect(out).not.toMatch(/<svg/i);
       expect(out).not.toMatch(/<script/i);
+      expect(out).not.toMatch(/<text/i);
       expect(out).toContain('keep');
     });
 
     it('removes link, meta and template', () => {
-      const out = sanitizeArticleHtml(
+      const out = sanitized(
         '<link rel="stylesheet" href="https://evil.test/x.css"><meta http-equiv="refresh" content="0;url=https://evil.test"><template><p>hidden</p></template><p>keep</p>'
       );
       expect(out).not.toMatch(/<(link|meta|template)/i);
@@ -85,9 +163,133 @@ describe('sanitizeArticleHtml', () => {
     });
 
     it('drops link and meta that the parser relocates into head', () => {
-      const out = sanitizeArticleHtml('<title>evil</title><meta name="x" content="y"><p>keep</p>');
+      const out = sanitized('<title>evil</title><meta name="x" content="y"><p>keep</p>');
       expect(out).not.toMatch(/<(title|meta)/i);
       expect(out).toContain('keep');
+    });
+  });
+
+  describe('MathML', () => {
+    // MathML is visible text. Removing it cut `E=mc2` out of a sentence and
+    // left the sentence grammatical, so the reader never noticed the loss.
+    it('keeps a formula and its text, which the reader would otherwise lose', () => {
+      const out = sanitized(
+        '<p>质能方程 <math><mi>E</mi><mo>=</mo><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup></math> 结束</p>'
+      );
+      const doc = parse(out);
+      expect(out).toContain('<math');
+      expect(doc.querySelector('math')?.textContent).toBe('E=mc2');
+      expect(doc.body.textContent).toBe('质能方程 E=mc2 结束');
+    });
+
+    it('keeps text inside presentation wrappers such as mstyle', () => {
+      // Wikipedia wraps most formulas in `mstyle`; leaving it off the allowlist
+      // emptied every formula on the real-page fixtures while the math element
+      // itself still survived.
+      const doc = parse('<math><mrow><mstyle displaystyle="true"><mi>x</mi></mstyle></mrow></math>');
+      expect(doc.querySelector('math')?.textContent).toBe('x');
+    });
+
+    it('drops a script written inside math', () => {
+      const doc = parse('<math><script>alert(1)</script><mi>x</mi></math>');
+      expect(doc.querySelector('script')).toBeNull();
+      expect(doc.querySelector('math')?.textContent).toBe('x');
+    });
+
+    it('drops the annotation-xml subtree, script and HTML content alike', () => {
+      const doc = parse(
+        '<math><annotation-xml encoding="text/html"><script>alert(1)</script><p>x</p></annotation-xml><mi>E</mi></math>'
+      );
+      expect(doc.querySelector('annotation-xml')).toBeNull();
+      expect(doc.querySelector('math p')).toBeNull();
+      expect(doc.body.textContent).not.toContain('alert');
+      expect(doc.querySelector('math')?.textContent).toBe('E');
+    });
+
+    it('keeps the plain-text annotation inside a formula', () => {
+      const doc = parse(
+        '<math><semantics><annotation encoding="application/x-tex">E=mc^2</annotation><mi>E</mi></semantics></math>'
+      );
+      const annotation = doc.querySelector('annotation');
+      expect(annotation?.textContent).toBe('E=mc^2');
+      expect(doc.querySelector('annotation script')).toBeNull();
+    });
+
+    it('strips url and event attributes from the math element itself', () => {
+      const doc = parse(
+        '<math href="javascript:alert(1)" onload="alert(1)" xlink:href="javascript:alert(2)"><mi>x</mi></math>'
+      );
+      const math = doc.querySelector('math');
+      expect(math).not.toBeNull();
+      expect(math?.hasAttribute('href')).toBe(false);
+      expect(math?.hasAttribute('onload')).toBe(false);
+      expect(math?.hasAttribute('xlink:href')).toBe(false);
+      expect(math?.textContent).toBe('x');
+    });
+
+    it('drops mglyph, malignmark and maligngroup by namespace allowlist', () => {
+      const doc = parse(
+        '<math><mtext>a<mglyph src="x"></mglyph><malignmark></malignmark></mtext>' +
+          '<mrow><maligngroup></maligngroup><mi>b</mi></mrow></math>'
+      );
+      for (const tag of ['mglyph', 'malignmark', 'maligngroup']) {
+        expect(doc.querySelector(tag), `expected <${tag}> to be removed`).toBeNull();
+      }
+      expect(doc.querySelector('math')?.textContent).toBe('ab');
+    });
+
+    it('stops the mglyph mXSS vector from re-parsing into live content', () => {
+      const out = sanitized(MATHML_MXSS_VECTOR);
+      const doc = reparse(out);
+      expect(doc.querySelector('mglyph')).toBeNull();
+      expect(doc.querySelectorAll('[onerror]')).toHaveLength(0);
+      expectNoActiveContent(out);
+    });
+
+    it('drops style inside mtext, already an HTML-namespaced element', () => {
+      // `mtext` is a MathML text integration point, so this `<style>` is parsed
+      // as an HTML element and caught by DANGEROUS_TAGS — it never mutated into
+      // an attribute payload. The case is pinned because the parser mode it
+      // depends on is easy to get wrong when MathML changes shape.
+      const out = sanitized(
+        '<math><mtext><style><img src=x onerror=alert(1)></style></mtext></math>'
+      );
+      expect(out).toBe('<math><mtext></mtext></math>');
+      expect(sanitized(out)).toBe(out);
+    });
+  });
+
+  describe('round-trip parsing', () => {
+    // The reader parses the output, not the sanitizer's tree. A payload can be
+    // invisible until the serialized bytes are parsed again, so the gate runs
+    // on the reparsed tree (see `reparse`).
+    it('re-parses sanitized bytes with no active content', () => {
+      for (const hostile of HOSTILE_FRAGMENTS) {
+        expectNoActiveContent(sanitized(hostile));
+      }
+    });
+
+    it('is a fixed point for every hostile input', () => {
+      for (const hostile of HOSTILE_FRAGMENTS) {
+        const once = sanitized(hostile);
+        expect(sanitized(once), hostile).toBe(once);
+      }
+    });
+
+    it('fails closed when the stabilization budget runs out', () => {
+      // The mglyph vector changes tree between the first and second parse, so
+      // a one-pass budget cannot prove its output stable. Returning that output
+      // would be fail-open on exactly the bytes this loop exists to reject.
+      // `null`, not `''`: empty output is what an empty article returns, and
+      // the caller has to be able to tell "unsafe to show" from "nothing here".
+      expect(sanitizeArticleHtml(MATHML_MXSS_VECTOR, 1)).toBeNull();
+      // The default budget reaches a fixed point for the same input, which
+      // shows the null above is the budget and not the input itself.
+      const stable = sanitizeArticleHtml(MATHML_MXSS_VECTOR);
+      expect(stable).not.toBeNull();
+      expect(typeof stable).toBe('string');
+      // Empty input keeps its own meaning and never wanders into the null path.
+      expect(sanitizeArticleHtml('')).toBe('');
     });
   });
 
@@ -100,30 +302,30 @@ describe('sanitizeArticleHtml', () => {
     });
 
     it('blocks a mixed-case javascript: href with leading whitespace', () => {
-      const out = sanitizeArticleHtml('<a href="  jAvAsCrIpT:alert(1)">click</a>');
+      const out = sanitized('<a href="  jAvAsCrIpT:alert(1)">click</a>');
       expect(out).not.toMatch(/jAvAsCrIpT/i);
     });
 
     it('blocks control-character obfuscation such as java\\tscript:', () => {
-      const out = sanitizeArticleHtml('<a href="java\tscript:alert(1)">click</a>');
+      const out = sanitized('<a href="java\tscript:alert(1)">click</a>');
       expect(out.toLowerCase()).not.toContain('script:');
     });
 
     it('blocks entity-obfuscated javascript: hrefs', () => {
-      const out = sanitizeArticleHtml('<a href="&#106;avascript:alert(1)">click</a>');
+      const out = sanitized('<a href="&#106;avascript:alert(1)">click</a>');
       expect(out.toLowerCase()).not.toContain('javascript:');
     });
 
     it('blocks a data:text/html href', () => {
-      const out = sanitizeArticleHtml(
+      const out = sanitized(
         '<a href="data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==">click</a>'
       );
       expect(out).not.toContain('data:text/html');
     });
 
     it('blocks vbscript: and file: hrefs', () => {
-      expect(sanitizeArticleHtml('<a href="vbscript:msgbox(1)">x</a>')).not.toContain('vbscript');
-      expect(sanitizeArticleHtml('<a href="file:///etc/passwd">x</a>')).not.toContain('file:');
+      expect(sanitized('<a href="vbscript:msgbox(1)">x</a>')).not.toContain('vbscript');
+      expect(sanitized('<a href="file:///etc/passwd">x</a>')).not.toContain('file:');
     });
 
     it('allows a data:image src but blocks a data:text/html src', () => {
@@ -131,7 +333,7 @@ describe('sanitizeArticleHtml', () => {
       const doc = parse(image);
       expect(doc.querySelector('img')?.getAttribute('src')).toBe('data:image/png;base64,iVBORw0KGgo=');
 
-      expect(sanitizeArticleHtml('<img src="data:text/html,<script>alert(1)</script>">')).not.toContain(
+      expect(sanitized('<img src="data:text/html,<script>alert(1)</script>">')).not.toContain(
         'data:text/html'
       );
     });
@@ -176,7 +378,7 @@ describe('sanitizeArticleHtml', () => {
     });
 
     it('strips positional attributes on every element, not only images', () => {
-      const out = sanitizeArticleHtml('<p class="x" id="y" style="color:red">正文</p>');
+      const out = sanitized('<p class="x" id="y" style="color:red">正文</p>');
       expect(out).not.toMatch(/\b(class|id|style)=/);
     });
   });
@@ -209,7 +411,7 @@ describe('sanitizeArticleHtml', () => {
     });
 
     it('does not mangle text that merely looks like a tag', () => {
-      const out = sanitizeArticleHtml('<p>use &lt;script&gt; carefully</p>');
+      const out = sanitized('<p>use &lt;script&gt; carefully</p>');
       expect(out).toContain('&lt;script&gt;');
       expect(out).not.toMatch(/<script/i);
     });
@@ -351,14 +553,14 @@ describe('sanitizeArticleHtml', () => {
         '<p>plain &amp; simple &lt;text&gt;</p>',
       ].join('');
 
-      const once = sanitizeArticleHtml(hostile);
-      const twice = sanitizeArticleHtml(once);
+      const once = sanitized(hostile);
+      const twice = sanitized(once);
       expect(twice).toBe(once);
     });
 
     it('is idempotent across a fully clean document', () => {
       const clean = '<h1>T</h1><p>Body <a href="https://example.com">link</a></p><img src="https://example.com/a.png" alt="a">';
-      expect(sanitizeArticleHtml(clean)).toBe(sanitizeArticleHtml(sanitizeArticleHtml(clean)));
+      expect(sanitized(clean)).toBe(sanitized(sanitized(clean)));
     });
   });
 });

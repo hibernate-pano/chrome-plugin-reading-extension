@@ -22,10 +22,30 @@
  * Elements dropped entirely — subtree included.
  *
  * A `<form>` can submit elsewhere and a `<base>` rewrites every relative URL
- * in the fragment, so both go rather than get unwrapped. SVG/MathML are
- * removed as whole subtrees because they carry their own scripting surface
- * (`<script>` inside `<svg>`, `<animate attributeName=href>`, event
- * attributes that are not spelled `on*`).
+ * in the fragment, so both go rather than get unwrapped. SVG is removed as a
+ * whole subtree because it carries its own scripting surface (`<script>`
+ * inside `<svg>`, `<animate attributeName=href>`, event attributes that are
+ * not spelled `on*`).
+ *
+ * MathML is kept, because it is *visible article text*: dropping `<math>` cuts
+ * `E=mc2` out of a sentence and leaves the sentence grammatical, so the reader
+ * never sees that something is missing. It is not kept tag by tag, though —
+ * see `MATHML_ALLOWED_TAGS`. Every element in the MathML namespace has to be
+ * on that allowlist or the subtree goes, because the scripting surface is not
+ * a fixed set of tag names: `<annotation-xml>` can flip the parser back into
+ * HTML and admit a `<script>`, and `mglyph`/`malignmark`/`maligngroup` let the
+ * parser re-enter HTML in ways that differ between the two parse passes — the
+ * mXSS shape, where the tree we sanitized is clean and the re-parsed bytes are
+ * not:
+ *
+ *     <math><mtext><table><mglyph><style><!--</style><img title="--><img
+ *     src=1 onerror=alert(1)>">      // first parse: onerror sits inside a
+ *                                    // title value; re-parsing turns it into
+ *                                    // a live <img onerror> attribute
+ *
+ * A blacklist would have to name each of those tags and every tag a future
+ * parser revision treats specially. The allowlist is closed by construction.
+ * Plain `<annotation>` holds text, not markup, and stays.
  */
 const DANGEROUS_TAGS = new Set([
   'SCRIPT',
@@ -36,11 +56,77 @@ const DANGEROUS_TAGS = new Set([
   'EMBED',
   'FORM',
   'SVG',
-  'MATH',
   'LINK',
   'META',
   'BASE',
   'TEMPLATE',
+]);
+
+/** Namespace of the document's own elements, and of every ordinary tag. */
+const HTML_NS = 'http://www.w3.org/1999/xhtml';
+
+/** Namespace the HTML parser assigns to `<math>` and everything inside it. */
+const MATHML_NS = 'http://www.w3.org/1998/Math/MathML';
+
+/**
+ * Stabilization budget. Each pass only removes nodes or attributes, so the
+ * output converges rather than cycles; real fragments settle in one or two
+ * passes, and five leaves room for a parser that needs another look.
+ */
+const MAX_SANITIZE_PASSES = 5;
+
+/**
+ * Absolute ceiling for a caller-supplied budget. This is a defense bound, not a
+ * setting: no caller has a reason to ask for more, and a large number here
+ * would only delay the fail-closed answer.
+ */
+const MAX_SANITIZE_PASS_HARD_CAP = 10;
+
+/**
+ * MathML elements that survive — the layout and text vocabulary a formula
+ * needs, and nothing that can carry markup.
+ *
+ * The list is deliberately the presentation vocabulary, not everything the spec
+ * names. `mstyle`, `mpadded` and `mphantom` are on it because Wikipedia's
+ * renderer wraps most formulas in them: omitting one silently deletes the text
+ * inside it, which is the exact bug this allowlist exists to prevent. `mglyph`,
+ * `malignmark`, `maligngroup` and `annotation-xml` stay off it — they are the
+ * tags the HTML parser treats specially, and a parser revision can add more.
+ *
+ * Compared against the lowercased tag name because foreign content reports it
+ * verbatim (`mi`, `mtext`), not uppercased the way HTML elements are.
+ */
+const MATHML_ALLOWED_TAGS = new Set([
+  'math',
+  'mi',
+  'mo',
+  'mn',
+  'ms',
+  'mtext',
+  'mspace',
+  'mrow',
+  'mfrac',
+  'msqrt',
+  'mroot',
+  'msup',
+  'msub',
+  'msubsup',
+  'munder',
+  'mover',
+  'munderover',
+  'mtable',
+  'mtr',
+  'mtd',
+  'mstyle',
+  'mpadded',
+  'mphantom',
+  'menclose',
+  'merror',
+  'mmultiscripts',
+  'mprescripts',
+  'none',
+  'semantics',
+  'annotation',
 ]);
 
 /**
@@ -196,31 +282,52 @@ export function sanitizeUrlValue(raw: string, attrName: string): string | null {
   return isSafeUrlValue(raw, attrName) ? raw : null;
 }
 
-/**
- * Strip scripts, event handlers, hostile URLs and layout escapes from an
- * article HTML fragment.
- *
- * Content-bearing markup (`p`, headings, lists, quotes, `a[href]`, `img[src]`,
- * `pre`/`code`, tables, figures, inline text elements) is preserved as-is.
- * The function is idempotent: sanitizing already-sanitized HTML is a no-op,
- * so it is safe to run on a value that may have been sanitized elsewhere.
- *
- * @param html - Untrusted HTML, typically Readability output
- * @returns A sanitized HTML string
- */
-export function sanitizeArticleHtml(html: string): string {
-  if (typeof html !== 'string' || html.length === 0) return '';
+interface SanitizePassResult {
+  /** Serialized body after this pass removed everything it found. */
+  html: string;
+  /** Whether the input held elements outside the HTML namespace. */
+  foreign: boolean;
+}
 
+/**
+ * One parse → strip → serialize pass.
+ *
+ * `foreign` is reported because MathML (and anything else non-HTML) is the only
+ * place a second parse can disagree with the first; a plain HTML fragment
+ * serializes to a form that reads back the same.
+ */
+function sanitizePass(html: string): SanitizePassResult {
   // DOMParser builds a document that is never navigated, so nothing in it runs.
   const parsed = new DOMParser().parseFromString(html, 'text/html');
 
+  let foreign = false;
   const doomed: Element[] = [];
 
   for (const element of Array.from(parsed.querySelectorAll('*'))) {
     // Foreign content reports its tag name verbatim (`svg`, `foreignObject`),
-    // so compare case-insensitively.
+    // so compare case-insensitively. The uppercasing is a defense, not
+    // cosmetics: `<svg>` has the tag name `svg`, and without it the set below
+    // would never match. Do not "simplify" it away in a refactor.
     const tagName = element.tagName.toUpperCase();
-    if (DANGEROUS_TAGS.has(tagName)) {
+
+    // MathML is decided by namespace, not by tag name. `<math><script>` is a
+    // MathML-namespace `script`, so an HTML tag list is the wrong gate for it;
+    // anything in that namespace that is not plain formula layout goes, and
+    // takes its subtree with it (annotation-xml, mglyph, malignmark, …).
+    if (element.namespaceURI === MATHML_NS) {
+      foreign = true;
+      if (!MATHML_ALLOWED_TAGS.has(element.tagName.toLowerCase())) {
+        doomed.push(element);
+        continue;
+      }
+    } else if (element.namespaceURI !== HTML_NS) {
+      // SVG is already in DANGEROUS_TAGS; any other foreign namespace is not
+      // something the HTML parser produces for article content, so it gets no
+      // benefit of the doubt.
+      foreign = true;
+      doomed.push(element);
+      continue;
+    } else if (DANGEROUS_TAGS.has(tagName)) {
       doomed.push(element);
       continue;
     }
@@ -251,5 +358,54 @@ export function sanitizeArticleHtml(html: string): string {
   }
 
   // head is dropped wholesale — a fragment never needs <title> or <meta>.
-  return parsed.body.innerHTML;
+  return { html: parsed.body.innerHTML, foreign };
+}
+
+/**
+ * Strip scripts, event handlers, hostile URLs and layout escapes from an
+ * article HTML fragment.
+ *
+ * Content-bearing markup (`p`, headings, lists, quotes, `a[href]`, `img[src]`,
+ * `pre`/`code`, tables, figures, inline text elements) is preserved as-is.
+ * MathML is preserved because it is visible text; see `MATHML_ALLOWED_TAGS`.
+ *
+ * The bytes are sanitized, not the tree: a fragment can have a clean tree in
+ * the first parse and turn hostile in the second one (mXSS — the payload hides
+ * inside an attribute value until a parser-context change rewrites the tree).
+ * The reader parses the *output*, so a pass continues until its own output
+ * re-parses unchanged. That makes the function idempotent by construction.
+ *
+ * @param html - Untrusted HTML, typically Readability output
+ * @param maxPasses - Stabilization budget; tests lower it to exercise the
+ *   fail-closed path. Production callers omit it.
+ * @returns A sanitized HTML string; `''` when the input is empty; `null` when
+ *   the budget runs out before the output proves stable
+ */
+export function sanitizeArticleHtml(
+  html: string,
+  maxPasses: number = MAX_SANITIZE_PASSES
+): string | null {
+  if (typeof html !== 'string' || html.length === 0) return '';
+
+  const limit = Math.min(maxPasses, MAX_SANITIZE_PASS_HARD_CAP);
+  let current = html;
+  for (let pass = 0; pass < limit; pass++) {
+    const { html: sanitized, foreign } = sanitizePass(current);
+    // HTML-only fragments are already in the parser's normalized form, so the
+    // first pass is the fixed point. Foreign content is not: serializing can
+    // move a node across a MathML integration point, and the next parse then
+    // reads the same bytes as a different tree.
+    if (!foreign || sanitized === current) return sanitized;
+    current = sanitized;
+  }
+
+  // Fail closed. The last pass's output has never been re-parsed and proven
+  // stable, so returning it would hand the reader exactly the unverified bytes
+  // this loop exists to reject — the mXSS shape is clean on the parse we just
+  // did and hostile on the next one. `null` is distinct from `''`: empty input
+  // is an empty article, this is "could not prove the result safe".
+  console.warn(
+    `[Reader] HTML did not reach a stable sanitized form in ${limit} passes; dropping it`
+  );
+  return null;
 }

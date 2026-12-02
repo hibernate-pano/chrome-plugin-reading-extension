@@ -135,7 +135,18 @@ export function extractContent(
     // replaces the old stripInlineStyles pass: the sanitizer drops `style`
     // outright, so our reader CSS keeps full control of the layout.
     const rawContent = article.content;
-    const cleanContent = addCjkSpacingToHtml(sanitizeArticleHtml(rawContent));
+
+    // `null` is a fail-closed answer (the output never proved stable), not an
+    // empty article: the reader must show its extraction failure, never a
+    // string the sanitizer could not vouch for.
+    const sanitizedContent = sanitizeArticleHtml(rawContent);
+    if (sanitizedContent === null) {
+      return {
+        success: false,
+        error: 'Content could not be sanitized to a stable form',
+      };
+    }
+    const cleanContent = addCjkSpacingToHtml(sanitizedContent);
 
     // Opt-in readings only. The switch is a localStorage key the page console
     // sets; when it is absent this is one guarded read and nothing else. The

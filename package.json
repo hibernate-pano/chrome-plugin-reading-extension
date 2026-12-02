@@ -16,7 +16,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest --run --coverage",
     "verify": "pnpm run type-check && pnpm run lint && pnpm run test && pnpm run build",
-    "prepare": "husky"
+    "prepare": "husky",
+    "fixtures:verify": "node scripts/verify-fixtures.mjs"
   },
   "dependencies": {
     "@mozilla/readability": "^0.5.0",
