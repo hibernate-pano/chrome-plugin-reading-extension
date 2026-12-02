@@ -55,6 +55,10 @@ function parseArgs(argv) {
       args.fullText = true;
       continue;
     }
+    if (name === 'no-freeze-js') {
+      args.freezePageJs = false;
+      continue;
+    }
     if (value === undefined || value.startsWith('--')) throw new Error(`${key} needs a value`);
     const camel = name.replace(/-([a-z])/g, (_match, letter) => letter.toUpperCase());
     args[camel] = value;
@@ -62,6 +66,7 @@ function parseArgs(argv) {
   }
   if (args.prepare === undefined) args.prepare = true;
   if (args.headless === undefined) args.headless = true;
+  if (args.freezePageJs === undefined) args.freezePageJs = true;
   if (!args.worktree) throw new Error('--worktree is required');
   if (!args.url) throw new Error('--url is required');
   if (!args.out) throw new Error('--out is required');
@@ -344,6 +349,11 @@ async function main() {
     pageClient = await connect(page.webSocketDebuggerUrl);
     await pageClient.send('Page.enable');
     await pageClient.send('Runtime.enable');
+    if (args.freezePageJs) {
+      // Page scripts add/remove UI while we sample. Both sides of the
+      // comparison use this, and the article itself is server-rendered.
+      await pageClient.send('Emulation.setScriptExecutionDisabled', { value: true });
+    }
     await pageClient.send('Page.navigate', { url: pinned.url });
 
     await waitFor(
@@ -355,7 +365,16 @@ async function main() {
       30000,
       'page load'
     );
-    await waitForStableDom(pageClient, 20000);
+    if (args.freezePageJs) {
+      // The page's own scripts never ran: they were disabled before the
+      // navigation, so the DOM is exactly the server-rendered HTML. That is
+      // what makes the block count reproducible. Re-enable script execution
+      // now only so the diagnostic script can be evaluated in this world.
+      await new Promise((resolvePromise) => setTimeout(resolvePromise, 500));
+      await pageClient.send('Emulation.setScriptExecutionDisabled', { value: false });
+    } else {
+      await waitForStableDom(pageClient, 20000);
+    }
 
     workerClient = await findFolioWorker(args.port, 20000);
     const activated = await workerClient.evaluate(`(async () => {
@@ -433,8 +452,18 @@ async function main() {
         noscript: 'noscript',
         unmeasurable: '量不了',
       };
-      const mathElements = Array.from(document.querySelectorAll('math'));
-      const mathCharsTextContent = mathElements.reduce(
+      // Two math口径, never mixed:
+      //   page*    — every <math> in the page, including nav/sidebar formulas
+      //   article* — <math> inside the reader overlay (extracted article only)
+      const pageMathElements = Array.from(document.querySelectorAll('math'));
+      const pageMathCharsTextContent = pageMathElements.reduce(
+        (sum, element) => sum + (element.textContent || '').length,
+        0
+      );
+      const host = document.getElementById('ai-reader-host');
+      const shadow = host && host.shadowRoot;
+      const articleMathElements = shadow ? Array.from(shadow.querySelectorAll('math')) : [];
+      const articleMathCharsTextContent = articleMathElements.reduce(
         (sum, element) => sum + (element.textContent || '').length,
         0
       );
@@ -463,7 +492,12 @@ async function main() {
         original: result.original,
         reader: { available: result.reader.available, chars: result.reader.chars, words: result.reader.words },
         coverage: result.coverage,
-        math: { charsTextContent: mathCharsTextContent, elements: mathElements.length },
+        math: {
+          pageCharsTextContent: pageMathCharsTextContent,
+          pageElements: pageMathElements.length,
+          articleCharsTextContent: articleMathCharsTextContent,
+          articleElements: articleMathElements.length,
+        },
         entries,
       });
     })()`;
@@ -514,6 +548,7 @@ async function main() {
         buildCommand: 'pnpm run build',
         activation: 'service worker: chrome.tabs.sendMessage(tabId, {type:"ENABLE_READING_MODE"})',
         headless: args.headless,
+        freezePageJs: args.freezePageJs,
         viewport: args.viewport,
         chromeBinary: args.chrome,
         diagnosticScript: diagnosticPath,
@@ -544,10 +579,16 @@ async function main() {
       compareKeyInput,
       compareKey: sha256(compareKeyInput),
       units: {
-        bodyCharsInnerText: 'document.body.innerText, whitespace-normalized; the 128-block diagnostic口径',
+        bodyCharsInnerText:
+          'document.body.innerText, whitespace-normalized; the diagnostic口径 behind the block counts',
         bodyCharsBlocksNormalized: 'TreeWalker blocks joined and whitespace-normalized; fallback only',
         readerCharsShadowText: 'reader shadow root textContent, whitespace-normalized',
-        mathCharsTextContent: 'sum of math.textContent.length, raw; fixture/公式口径',
+        pageMathCharsTextContent:
+          'sum of math.textContent.length over every <math> in the page (whole-page口径)',
+        articleMathCharsTextContent:
+          'sum of math.textContent.length over <math> inside the reader overlay (extracted-article口径)',
+        note:
+          'page-* is the whole-page口径, article-* is the extracted-article口径. They are not interchangeable, and neither is comparable to the fixture chain (textContent over the extracted article).',
       },
       summary: {
         bodyCharsInnerText:
@@ -560,8 +601,10 @@ async function main() {
         bodyBlocks: measured.original.blocks,
         readerCharsShadowText: measured.reader.chars,
         readerWordsShadowText: measured.reader.words,
-        mathCharsTextContent: measured.math.charsTextContent,
-        mathElements: measured.math.elements,
+        pageMathCharsTextContent: measured.math.pageCharsTextContent,
+        pageMathElements: measured.math.pageElements,
+        articleMathCharsTextContent: measured.math.articleCharsTextContent,
+        articleMathElements: measured.math.articleElements,
         coverageRatioReaderWordsOverBodyInnerText:
           measured.coverage && measured.coverage.ratio !== null ? measured.coverage.ratio : null,
         totals: measured.totals,
@@ -569,6 +612,13 @@ async function main() {
           counts[entry.category] = (counts[entry.category] || 0) + 1;
           return counts;
         }, {}),
+      },
+      blockAccounting: {
+        listLength: entries.length,
+        uniqueCount: entries.filter((entry) => !entry.duplicate).length,
+        duplicateCount: entries.filter((entry) => entry.duplicate).length,
+        note:
+          'The list keeps every matching block, including repeats of text that occurs more than once in the page. uniqueCount is the number to compare against totals.missingVisible.',
       },
       blocks: entries.map((entry, index) => ({
         id: `${args.idPrefix || 'block'}-${String(index + 1).padStart(3, '0')}`,
