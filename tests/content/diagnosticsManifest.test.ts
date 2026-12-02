@@ -33,6 +33,10 @@ const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', 'coverage', '.tmp-dia
 const MANIFEST_PATH = resolve(ROOT, 'manifest.json');
 const MIN_STEM_LENGTH = 20;
 const FROZEN_HARNESS_SHA256 = '85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241';
+const V1_ALGORITHM =
+  'sha256(method|machine|chromeVersion|url|revid|wikitextSha256); buildCommit and buildId are excluded on purpose';
+const V2_ALGORITHM =
+  'sha256(method|machine|chromeVersion|harnessSha256|url|revid|wikitextSha256); buildCommit and buildId are excluded on purpose';
 
 function sha256(path: string): string {
   return createHash('sha256').update(readFileSync(path)).digest('hex');
@@ -275,7 +279,11 @@ describe('diagnostics manifest', () => {
 
   it('selfChecks match a recomputation against the process record', () => {
     interface CheckArtifact {
-      harnessSha256: string;
+      harnessSha256?: string | null;
+      method: string;
+      machine: string;
+      chromeVersion: string;
+      page: { url: string; revid: number | null; wikitextSha256: string | null };
       scriptSha256: string;
       buildId: string;
       compareKey: string;
@@ -295,13 +303,31 @@ describe('diagnostics manifest', () => {
       );
     const oldIds = ids(previous);
     const newIds = ids(before);
+    const methodInputDifferences: { field: string; before: unknown; previous: unknown }[] = [];
+    for (const field of ['method', 'machine', 'chromeVersion'] as const) {
+      if (before[field] !== previous[field]) {
+        methodInputDifferences.push({ field, before: before[field], previous: previous[field] });
+      }
+    }
+    for (const key of ['url', 'revid', 'wikitextSha256'] as const) {
+      if (before.page[key] !== previous.page[key]) {
+        methodInputDifferences.push({
+          field: `page.${key}`,
+          before: before.page[key],
+          previous: previous.page[key],
+        });
+      }
+    }
     const expected = {
       harnessSha256EqualsFrozen: before.harnessSha256 === FROZEN_HARNESS_SHA256,
       scriptShaEqualsPrevious: before.scriptSha256 === previous.scriptSha256,
       buildIdEqualsPrevious: before.buildId === previous.buildId,
       fingerprintEqualsPrevious:
         before.renderFingerprint.sha256 === previous.renderFingerprint.sha256,
-      compareKeyEqualsPreviousBefore: before.compareKey === previous.compareKey,
+      // compareKey is not comparable across formula versions: the process record
+      // predates harnessSha256. Compare the shared method inputs field by field.
+      methodInputEqualsPrevious: methodInputDifferences.length === 0,
+      methodInputDifferences,
       blockIdSetsEqual:
         [...oldIds].every((id) => newIds.has(id)) && [...newIds].every((id) => oldIds.has(id)),
       missingIdsGone: [...oldIds].filter((id) => !newIds.has(id)).sort(),
@@ -310,9 +336,96 @@ describe('diagnostics manifest', () => {
     expect(before.selfChecks).toEqual(expected);
   });
 
+  it('keeps the process record at its original bytes and old formula', () => {
+    // The process record is the original pre-#18 snapshot renamed only; its
+    // bytes must not be rewritten. Its compareKey uses the old formula and is
+    // therefore not comparable with before/after.
+    const process = JSON.parse(
+      readFileSync(resolve(ROOT, 'process-navier-stokes-1388797352-0aee5bfd2989.json'), 'utf8')
+    ) as { compareKeyAlgorithm: string; harnessSha256?: string };
+    expect(process.compareKeyAlgorithm).toBe(
+      'sha256(method|machine|chromeVersion|url|revid|wikitextSha256); buildCommit and buildId are excluded on purpose'
+    );
+    expect(process.harnessSha256).toBeUndefined();
+  });
+
+  it('binds each artifact to a closed-set compareKey algorithm', () => {
+    for (const artifact of manifest.artifacts) {
+      const expected = artifact.role === 'process' ? V1_ALGORITHM : V2_ALGORITHM;
+      expect(artifact.compareKeyAlgorithm, artifact.path).toBe(expected);
+    }
+  });
+
+  it('recomputes each compareKey with the artifact’s own formula', () => {
+    for (const artifact of manifest.artifacts) {
+      const data = JSON.parse(readFileSync(resolve(ROOT, artifact.path), 'utf8')) as {
+        method: string;
+        machine: string;
+        chromeVersion: string;
+        harnessSha256?: string;
+        compareKey: string;
+        compareKeyInput: string;
+        compareKeyAlgorithm: string;
+        page: { url: string; revid: number | null; wikitextSha256: string | null };
+      };
+      const common = [data.method, data.machine, data.chromeVersion];
+      const tail = [
+        data.page.url,
+        data.page.revid === null ? '' : String(data.page.revid),
+        data.page.wikitextSha256 === null ? '' : data.page.wikitextSha256,
+      ];
+      const input =
+        data.compareKeyAlgorithm === V1_ALGORITHM
+          ? [...common, ...tail].join('|')
+          : [...common, data.harnessSha256, ...tail].join('|');
+      expect(input, artifact.path).toBe(data.compareKeyInput);
+      expect(createHash('sha256').update(input).digest('hex'), artifact.path).toBe(data.compareKey);
+    }
+  });
+
+  it('refuses to compare compareKeys from different formula versions', () => {
+    const assertComparable = (
+      left: { compareKeyAlgorithm: string; path: string },
+      right: { compareKeyAlgorithm: string; path: string }
+    ): void => {
+      if (left.compareKeyAlgorithm !== right.compareKeyAlgorithm) {
+        throw new Error(
+          `incomparable compareKeys: ${left.path} uses ${left.compareKeyAlgorithm}; ` +
+            `${right.path} uses ${right.compareKeyAlgorithm}`
+        );
+      }
+    };
+    const before = manifest.artifacts.find((entry) => entry.role === 'before');
+    const process = manifest.artifacts.find((entry) => entry.role === 'process');
+    expect(before && process).toBeTruthy();
+    if (!before || !process) throw new Error('missing artifacts');
+    expect(() => assertComparable(before, process)).toThrow(/incomparable compareKeys/);
+    expect(() => assertComparable(before, before)).not.toThrow();
+  });
+
+  it('records the original hash of every retired file', () => {
+    const byName = new Map(manifest.retiredNames.map((entry) => [entry.name, entry]));
+    expect(byName.get('snapshot-navier-stokes-1388797352.json')?.supersededSha256).toBe( // legacy-name-ok
+      '4652c1d17752979157a93ff092d226e6762effcbb1fe155abb7dbfc479c41ccc'
+    );
+    expect(byName.get('github-404-navigation-blocks.json')?.supersededSha256).toBe( // legacy-name-ok
+      '5f8aea0adf45d635be102525c10188fd1640ccfe12892d42ec1d3de3cd1ac713'
+    );
+    for (const entry of manifest.retiredNames) {
+      expect(entry.supersededSha256, entry.name).toMatch(/^[0-9a-f]{64}$/);
+    }
+  });
+
   it('has no dangling references to retired artifact names', () => {
+    // Process records are historical bytes and must not be edited, so they are
+    // exempt from the name scan (like the manifest itself).
+    const processRecords = new Set(
+      manifest.artifacts
+        .filter((entry) => entry.role === 'process')
+        .map((entry) => resolve(ROOT, entry.path))
+    );
     const files = listTextFiles(REPO)
-      .filter((file) => resolve(file) !== MANIFEST_PATH)
+      .filter((file) => resolve(file) !== MANIFEST_PATH && !processRecords.has(resolve(file)))
       .map((file) => {
         try {
           return { path: file, content: readFileSync(file, 'utf8') };

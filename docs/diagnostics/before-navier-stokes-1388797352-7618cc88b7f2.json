@@ -59881,7 +59881,6 @@
       }
     }
   ],
-  "role": "before",
   "arithmetic": {
     "identity": "missingVisible_before = mathDroppedBlocks + stillMissing_after + becameMetadataOrUndecidable",
     "missingVisible_before": 127,
@@ -59897,9 +59896,10 @@
     "scriptShaEqualsPrevious": true,
     "buildIdEqualsPrevious": true,
     "fingerprintEqualsPrevious": true,
-    "compareKeyEqualsPreviousBefore": true,
     "blockIdSetsEqual": true,
     "missingIdsGone": [],
-    "missingIdsAdded": []
+    "missingIdsAdded": [],
+    "methodInputEqualsPrevious": true,
+    "methodInputDifferences": []
   }
 }

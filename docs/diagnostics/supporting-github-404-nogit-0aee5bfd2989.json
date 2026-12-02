@@ -1305,6 +1305,5 @@
       }
     }
   ],
-  "note": "GitHub \"File not found\" 页：五个原先被算作正文缺失的块，分类器修正后全部落 navigation 桶，正文缺失 0。保留完整文本供核对。",
   "harnessSha256": "85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241"
 }
