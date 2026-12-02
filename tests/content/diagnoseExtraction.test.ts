@@ -31,6 +31,7 @@ interface DiagnosticEntry {
   layout: { offsetHeight: number; clientRects: number; visible: boolean } | null;
   hidingAncestor: string;
   metadata: string;
+  reasonCode: string;
   matchedRatio: number | null;
   noscript: { children: number; containsMarkup: boolean } | null;
   verdict: string;
@@ -67,7 +68,7 @@ interface DiagnosticResult {
     missingPartial: number;
     missingNoscript: number;
     missingHidden: number;
-    missingUnmeasurable: number;
+    missingUnclassified: number;
     verifiedMissing: number;
     inferredMissing: number;
     duplicateGroups: number;
@@ -77,7 +78,7 @@ interface DiagnosticResult {
   partialBlocks: DiagnosticEntry[];
   noscriptBlocks: DiagnosticEntry[];
   hiddenBlocks: DiagnosticEntry[];
-  unmeasurableBlocks: DiagnosticEntry[];
+  unclassifiedBlocks: DiagnosticEntry[];
   duplicateBlocks: { preview: string; occurrences: number; present: boolean | null }[];
   blocks: DiagnosticEntry[];
 }
@@ -265,7 +266,7 @@ describe('diagnose', () => {
     expect(result.totals.missingMetadata).toBe(1);
     expect(result.totals.missingNoscript).toBe(1);
     expect(result.totals.missingHidden).toBe(1);
-    expect(result.totals.missingUnmeasurable).toBe(0);
+    expect(result.totals.missingUnclassified).toBe(0);
     expect(result.totals.verifiedMissing).toBe(2);
     expect(result.totals.inferredMissing).toBe(3);
   });
@@ -312,15 +313,16 @@ describe('diagnose', () => {
     expect(result.totals.missingVisible).toBe(0);
   });
 
-  it('marks a zero-height block with no hiding ancestor as unmeasurable', () => {
+  it('marks a zero-height block with no hiding ancestor as unclassified', () => {
     const doc = createDoc('<form><p>Form payload text.</p></form><p>Reader text.</p>');
     addReaderText(doc, 'Reader text.');
     const result = diag.diagnose(doc);
 
-    expect(result.unmeasurableBlocks).toHaveLength(1);
-    expect(result.unmeasurableBlocks[0].preview).toBe('Form payload text.');
-    expect(result.unmeasurableBlocks[0].category).toBe('unmeasurable');
-    expect(result.unmeasurableBlocks[0].evidence).toContain('offsetHeight=0');
+    expect(result.unclassifiedBlocks).toHaveLength(1);
+    expect(result.unclassifiedBlocks[0].preview).toBe('Form payload text.');
+    expect(result.unclassifiedBlocks[0].category).toBe('unclassified');
+    expect(result.unclassifiedBlocks[0].reasonCode).toBe('no-layout-box');
+    expect(result.unclassifiedBlocks[0].evidence).toContain('offsetHeight=0');
   });
 
   it('matches blocks despite CJK/Latin spacing differences', () => {
@@ -437,7 +439,7 @@ describe('renderReport', () => {
     expect(report).toContain('阅读模式拿到');
     expect(report).toContain('覆盖率（仅数据，不作判据）');
     expect(report).toContain(
-      '缺失分类：正文缺失 2 / 部分缺失 0 / 元数据导航 1 / 不损失可见内容 2（noscript 1 / 原页面隐藏 1） / 量不了 0'
+      '缺失分类：正文缺失 2 / 部分缺失 0 / 元数据导航 1 / 不损失可见内容 2（noscript 1 / 原页面隐藏 1） / 无法判定 0'
     );
     expect(report).toContain('分类顺序：');
     expect(report).toContain('已核（DANGEROUS_TAGS 命中，sanitize 必然整棵删除）：2 块');
@@ -451,7 +453,7 @@ describe('renderReport', () => {
     expect(report).toContain('部分缺失的块');
     expect(report).toContain('原页面在开启脚本时不渲染的 <noscript> 内容');
     expect(report).toContain('原页面被隐藏的缺失块');
-    expect(report).toContain('量不了布局的缺失块');
+    expect(report).toContain('无法判定的缺失块');
     expect(report).toContain('window.__folioDiagnostic');
   });
 

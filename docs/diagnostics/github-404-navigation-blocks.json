@@ -1,0 +1,1307 @@
+{
+  "schemaVersion": 1,
+  "kind": "folio-extraction-snapshot-subset",
+  "method": "chrome-unpacked-extension-main-world|freezePageJs=false|waitAfterOverlayMs=6000|category=all",
+  "methodDetail": {
+    "description": "Load the unpacked dist/ build into a fresh Chrome profile, activate reading mode through the real extension service worker, then run scripts/diagnose-extraction.js in the page main world.",
+    "commands": [
+      "git worktree add --detach /tmp/folio-before 0aee5bfd2989162814361e98f97a0cd6257c97ae",
+      "cd /tmp/folio-before",
+      "pnpm install --frozen-lockfile",
+      "# dirty is sampled here, before the build",
+      "pnpm run build",
+      "node scripts/capture-extraction-snapshot.mjs --worktree /tmp/folio-before --url 'https://github.com/ruanyf/weekly/blob/master/docs/issue-999.md' --out docs/diagnostics/github-404-navigation-blocks.json --id-prefix gh404 --category all --full-text --no-freeze-js --wait-after-overlay-ms 6000 --port 9381 --chrome \"$HOME/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing\""
+    ],
+    "installCommand": "pnpm install --frozen-lockfile",
+    "buildCommand": "pnpm run build",
+    "activation": "service worker: chrome.tabs.sendMessage(tabId, {type:\"ENABLE_READING_MODE\"})",
+    "headless": true,
+    "freezePageJs": false,
+    "waitAfterOverlayMs": 6000,
+    "viewport": "1440x900",
+    "chromeBinary": "/Users/panbo/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+    "diagnosticScript": "scripts/diagnose-extraction.js",
+    "scriptSha256Pre": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
+    "scriptSha256Post": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86"
+  },
+  "machine": "darwin 27.2.0 arm64 Mac15,7",
+  "nodeVersion": "v22.23.2",
+  "pnpmVersion": "12.25.1",
+  "lockfileSha256": "3817d631e603054101fd9247e81584c6d1ff29c67a809429f0304df005833f68",
+  "chromeVersion": "159.0.8154.6",
+  "buildCommit": "0aee5bfd2989162814361e98f97a0cd6257c97ae",
+  "buildId": "dd97366f65638821b50dde512da6b172876d8bc8b88c212b07309655abaf4ee8",
+  "dirty": "",
+  "scriptPath": "scripts/diagnose-extraction.js",
+  "scriptSha256": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
+  "scriptSha256Pre": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
+  "scriptSha256Post": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
+  "page": {
+    "url": "https://github.com/ruanyf/weekly/blob/master/docs/issue-999.md",
+    "title": "File not found · GitHub",
+    "revid": null,
+    "wikitextSha256": null
+  },
+  "measuredAt": "2026-12-02T03:12:01.497Z",
+  "renderFingerprint": {
+    "fingerprintAlgorithm": "sha256(join(\"\\n\", \"tag|normalizedClass|role\")) over the article container, document order, depth <= 12",
+    "fingerprintScope": "main",
+    "classNormalization": "strip-hash-suffix-v1",
+    "sha256": "e2c68590f0ba201a6ada3dc6814f6aa07f730219c17b59f095afe897b6bf15cc",
+    "elementCount": 120,
+    "maxDepth": 12,
+    "rows": [
+      {
+        "depth": 0,
+        "path": "main",
+        "tag": "main",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 1,
+        "path": "main > link:nth-of-type(1)",
+        "tag": "link",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 1,
+        "path": "main > link:nth-of-type(2)",
+        "tag": "link",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 1,
+        "path": "main > link:nth-of-type(3)",
+        "tag": "link",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 1,
+        "path": "main > link:nth-of-type(4)",
+        "tag": "link",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 1,
+        "path": "main > link:nth-of-type(5)",
+        "tag": "link",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 1,
+        "path": "main > link:nth-of-type(6)",
+        "tag": "link",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 1,
+        "path": "main > link:nth-of-type(7)",
+        "tag": "link",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 1,
+        "path": "main > link:nth-of-type(8)",
+        "tag": "link",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 1,
+        "path": "main > link:nth-of-type(9)",
+        "tag": "link",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 1,
+        "path": "main > link:nth-of-type(10)",
+        "tag": "link",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 1,
+        "path": "main > link:nth-of-type(11)",
+        "tag": "link",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 1,
+        "path": "main > react-partial:nth-of-type(1)",
+        "tag": "react-partial",
+        "classRaw": "loaded",
+        "classNorm": "loaded",
+        "role": ""
+      },
+      {
+        "depth": 2,
+        "path": "main > react-partial:nth-of-type(1) > script:nth-of-type(1)",
+        "tag": "script",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 2,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 3,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1)",
+        "tag": "header",
+        "classRaw": "GlobalNav appHeader__6OmbvL prc-Stack-Stack-UQ9k6",
+        "classNorm": "GlobalNav appHeader__H prc-Stack-Stack-H",
+        "role": ""
+      },
+      {
+        "depth": 4,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "prc-Stack-Stack-UQ9k6",
+        "classNorm": "prc-Stack-Stack-H",
+        "role": ""
+      },
+      {
+        "depth": 5,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "center__f1ujjY withLocalNavigation__FzpnU6 loggedOut__--dPuC prc-Stack-Stack-UQ9k6",
+        "classNorm": "center__H withLocalNavigation__H loggedOut__H prc-Stack-Stack-H",
+        "role": ""
+      },
+      {
+        "depth": 6,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(1)",
+        "tag": "nav",
+        "classRaw": "contextRegion__Wb1-GR prc-Breadcrumbs-BreadcrumbsBase-3Gb-B",
+        "classNorm": "contextRegion__H prc-Breadcrumbs-BreadcrumbsBase-H",
+        "role": ""
+      },
+      {
+        "depth": 7,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(1) > ol:nth-of-type(1)",
+        "tag": "ol",
+        "classRaw": "prc-Breadcrumbs-BreadcrumbsList-BKjpe",
+        "classNorm": "prc-Breadcrumbs-BreadcrumbsList-H",
+        "role": ""
+      },
+      {
+        "depth": 8,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(1) > ol:nth-of-type(1) > li:nth-of-type(1)",
+        "tag": "li",
+        "classRaw": "prc-Breadcrumbs-ItemWrapper-k0NLn",
+        "classNorm": "prc-Breadcrumbs-ItemWrapper-H",
+        "role": ""
+      },
+      {
+        "depth": 9,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(1) > ol:nth-of-type(1) > li:nth-of-type(1) > a:nth-of-type(1)",
+        "tag": "a",
+        "classRaw": "contextCrumb__Q8nET8 prc-Breadcrumbs-Item-jcraJ",
+        "classNorm": "contextCrumb__H prc-Breadcrumbs-Item-H",
+        "role": ""
+      },
+      {
+        "depth": 10,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(1) > ol:nth-of-type(1) > li:nth-of-type(1) > a:nth-of-type(1) > span:nth-of-type(1)",
+        "tag": "span",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 8,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(1) > ol:nth-of-type(1) > li:nth-of-type(2)",
+        "tag": "li",
+        "classRaw": "prc-Breadcrumbs-ItemWrapper-k0NLn",
+        "classNorm": "prc-Breadcrumbs-ItemWrapper-H",
+        "role": ""
+      },
+      {
+        "depth": 9,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(1) > ol:nth-of-type(1) > li:nth-of-type(2) > a:nth-of-type(1)",
+        "tag": "a",
+        "classRaw": "contextCrumb__Q8nET8 prc-Breadcrumbs-Item-jcraJ",
+        "classNorm": "contextCrumb__H prc-Breadcrumbs-Item-H",
+        "role": ""
+      },
+      {
+        "depth": 10,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(1) > ol:nth-of-type(1) > li:nth-of-type(2) > a:nth-of-type(1) > span:nth-of-type(1)",
+        "tag": "span",
+        "classRaw": "contextCrumbLast__l2P28s",
+        "classNorm": "contextCrumbLast__H",
+        "role": ""
+      },
+      {
+        "depth": 5,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2)",
+        "tag": "div",
+        "classRaw": "right__5m36ST withLocalNavigation__FzpnU6 rightWithResponsiveCreateButton__JePGAt prc-Stack-Stack-UQ9k6",
+        "classNorm": "right__H withLocalNavigation__H rightWithResponsiveCreateButton__H prc-Stack-Stack-H",
+        "role": ""
+      },
+      {
+        "depth": 4,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > h2:nth-of-type(1)",
+        "tag": "h2",
+        "classRaw": "prc-src-InternalVisuallyHidden-2YaI6",
+        "classNorm": "prc-src-InternalVisuallyHidden-H",
+        "role": ""
+      },
+      {
+        "depth": 4,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1)",
+        "tag": "nav",
+        "classRaw": "prc-components-UnderlineWrapper-eT-Yj prc-UnderlineNav-UnderlineWrapper-GWONT LocalNavigation__QHRW7C",
+        "classNorm": "prc-components-UnderlineWrapper-H prc-UnderlineNav-UnderlineWrapper-H LocalNavigation__H",
+        "role": ""
+      },
+      {
+        "depth": 5,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1)",
+        "tag": "ul",
+        "classRaw": "prc-UnderlineNav-ItemsList-oj8gN prc-components-UnderlineItemList-xKlKC",
+        "classNorm": "prc-UnderlineNav-ItemsList-H prc-components-UnderlineItemList-H",
+        "role": "list"
+      },
+      {
+        "depth": 6,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(1)",
+        "tag": "li",
+        "classRaw": "prc-UnderlineNav-WrapSpacer--aLgz",
+        "classNorm": "prc-UnderlineNav-WrapSpacer-H",
+        "role": "presentation"
+      },
+      {
+        "depth": 6,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(2)",
+        "tag": "li",
+        "classRaw": "prc-UnderlineNav-UnderlineNavItem-syRjR",
+        "classNorm": "prc-UnderlineNav-UnderlineNavItem-H",
+        "role": ""
+      },
+      {
+        "depth": 7,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(2) > a:nth-of-type(1)",
+        "tag": "a",
+        "classRaw": "prc-components-UnderlineItem-7fP-n",
+        "classNorm": "prc-components-UnderlineItem-H",
+        "role": ""
+      },
+      {
+        "depth": 8,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(2) > a:nth-of-type(1) > span:nth-of-type(1)",
+        "tag": "span",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 9,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(2) > a:nth-of-type(1) > span:nth-of-type(1) > svg:nth-of-type(1)",
+        "tag": "svg",
+        "classRaw": "octicon octicon-code",
+        "classNorm": "octicon octicon-code",
+        "role": ""
+      },
+      {
+        "depth": 10,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(2) > a:nth-of-type(1) > span:nth-of-type(1) > svg:nth-of-type(1) > path:nth-of-type(1)",
+        "tag": "path",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 8,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(2) > a:nth-of-type(1) > span:nth-of-type(2)",
+        "tag": "span",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 6,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(3)",
+        "tag": "li",
+        "classRaw": "prc-UnderlineNav-UnderlineNavItem-syRjR",
+        "classNorm": "prc-UnderlineNav-UnderlineNavItem-H",
+        "role": ""
+      },
+      {
+        "depth": 7,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(3) > a:nth-of-type(1)",
+        "tag": "a",
+        "classRaw": "prc-components-UnderlineItem-7fP-n",
+        "classNorm": "prc-components-UnderlineItem-H",
+        "role": ""
+      },
+      {
+        "depth": 8,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(3) > a:nth-of-type(1) > span:nth-of-type(1)",
+        "tag": "span",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 9,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(3) > a:nth-of-type(1) > span:nth-of-type(1) > svg:nth-of-type(1)",
+        "tag": "svg",
+        "classRaw": "octicon octicon-issue-opened",
+        "classNorm": "octicon octicon-issue-opened",
+        "role": ""
+      },
+      {
+        "depth": 10,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(3) > a:nth-of-type(1) > span:nth-of-type(1) > svg:nth-of-type(1) > path:nth-of-type(1)",
+        "tag": "path",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 10,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(3) > a:nth-of-type(1) > span:nth-of-type(1) > svg:nth-of-type(1) > path:nth-of-type(2)",
+        "tag": "path",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 8,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(3) > a:nth-of-type(1) > span:nth-of-type(2)",
+        "tag": "span",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 8,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(3) > a:nth-of-type(1) > span:nth-of-type(3)",
+        "tag": "span",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 9,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(3) > a:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(1)",
+        "tag": "span",
+        "classRaw": "prc-CounterLabel-CounterLabel-X-kRU",
+        "classNorm": "prc-CounterLabel-CounterLabel-H",
+        "role": ""
+      },
+      {
+        "depth": 9,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(3) > a:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(2)",
+        "tag": "span",
+        "classRaw": "prc-VisuallyHidden-VisuallyHidden-Q0qSB",
+        "classNorm": "prc-VisuallyHidden-VisuallyHidden-H",
+        "role": ""
+      },
+      {
+        "depth": 6,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(4)",
+        "tag": "li",
+        "classRaw": "prc-UnderlineNav-UnderlineNavItem-syRjR",
+        "classNorm": "prc-UnderlineNav-UnderlineNavItem-H",
+        "role": ""
+      },
+      {
+        "depth": 7,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(4) > a:nth-of-type(1)",
+        "tag": "a",
+        "classRaw": "prc-components-UnderlineItem-7fP-n",
+        "classNorm": "prc-components-UnderlineItem-H",
+        "role": ""
+      },
+      {
+        "depth": 8,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(4) > a:nth-of-type(1) > span:nth-of-type(1)",
+        "tag": "span",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 9,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(4) > a:nth-of-type(1) > span:nth-of-type(1) > svg:nth-of-type(1)",
+        "tag": "svg",
+        "classRaw": "octicon octicon-git-pull-request",
+        "classNorm": "octicon octicon-git-pull-request",
+        "role": ""
+      },
+      {
+        "depth": 10,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(4) > a:nth-of-type(1) > span:nth-of-type(1) > svg:nth-of-type(1) > path:nth-of-type(1)",
+        "tag": "path",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 8,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(4) > a:nth-of-type(1) > span:nth-of-type(2)",
+        "tag": "span",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 6,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(5)",
+        "tag": "li",
+        "classRaw": "prc-UnderlineNav-UnderlineNavItem-syRjR",
+        "classNorm": "prc-UnderlineNav-UnderlineNavItem-H",
+        "role": ""
+      },
+      {
+        "depth": 7,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(5) > a:nth-of-type(1)",
+        "tag": "a",
+        "classRaw": "prc-components-UnderlineItem-7fP-n",
+        "classNorm": "prc-components-UnderlineItem-H",
+        "role": ""
+      },
+      {
+        "depth": 8,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(5) > a:nth-of-type(1) > span:nth-of-type(1)",
+        "tag": "span",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 9,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(5) > a:nth-of-type(1) > span:nth-of-type(1) > svg:nth-of-type(1)",
+        "tag": "svg",
+        "classRaw": "octicon octicon-play",
+        "classNorm": "octicon octicon-play",
+        "role": ""
+      },
+      {
+        "depth": 10,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(5) > a:nth-of-type(1) > span:nth-of-type(1) > svg:nth-of-type(1) > path:nth-of-type(1)",
+        "tag": "path",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 8,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(5) > a:nth-of-type(1) > span:nth-of-type(2)",
+        "tag": "span",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 6,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(6)",
+        "tag": "li",
+        "classRaw": "prc-UnderlineNav-UnderlineNavItem-syRjR",
+        "classNorm": "prc-UnderlineNav-UnderlineNavItem-H",
+        "role": ""
+      },
+      {
+        "depth": 7,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(6) > a:nth-of-type(1)",
+        "tag": "a",
+        "classRaw": "prc-components-UnderlineItem-7fP-n",
+        "classNorm": "prc-components-UnderlineItem-H",
+        "role": ""
+      },
+      {
+        "depth": 8,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(6) > a:nth-of-type(1) > span:nth-of-type(1)",
+        "tag": "span",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 9,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(6) > a:nth-of-type(1) > span:nth-of-type(1) > svg:nth-of-type(1)",
+        "tag": "svg",
+        "classRaw": "octicon octicon-table",
+        "classNorm": "octicon octicon-table",
+        "role": ""
+      },
+      {
+        "depth": 10,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(6) > a:nth-of-type(1) > span:nth-of-type(1) > svg:nth-of-type(1) > path:nth-of-type(1)",
+        "tag": "path",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 8,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(6) > a:nth-of-type(1) > span:nth-of-type(2)",
+        "tag": "span",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 6,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(7)",
+        "tag": "li",
+        "classRaw": "prc-UnderlineNav-UnderlineNavItem-syRjR",
+        "classNorm": "prc-UnderlineNav-UnderlineNavItem-H",
+        "role": ""
+      },
+      {
+        "depth": 7,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(7) > a:nth-of-type(1)",
+        "tag": "a",
+        "classRaw": "prc-components-UnderlineItem-7fP-n",
+        "classNorm": "prc-components-UnderlineItem-H",
+        "role": ""
+      },
+      {
+        "depth": 8,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(7) > a:nth-of-type(1) > span:nth-of-type(1)",
+        "tag": "span",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 9,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(7) > a:nth-of-type(1) > span:nth-of-type(1) > svg:nth-of-type(1)",
+        "tag": "svg",
+        "classRaw": "octicon octicon-shield",
+        "classNorm": "octicon octicon-shield",
+        "role": ""
+      },
+      {
+        "depth": 10,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(7) > a:nth-of-type(1) > span:nth-of-type(1) > svg:nth-of-type(1) > path:nth-of-type(1)",
+        "tag": "path",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 8,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(7) > a:nth-of-type(1) > span:nth-of-type(2)",
+        "tag": "span",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 6,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(8)",
+        "tag": "li",
+        "classRaw": "prc-UnderlineNav-UnderlineNavItem-syRjR",
+        "classNorm": "prc-UnderlineNav-UnderlineNavItem-H",
+        "role": ""
+      },
+      {
+        "depth": 7,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(8) > a:nth-of-type(1)",
+        "tag": "a",
+        "classRaw": "prc-components-UnderlineItem-7fP-n",
+        "classNorm": "prc-components-UnderlineItem-H",
+        "role": ""
+      },
+      {
+        "depth": 8,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(8) > a:nth-of-type(1) > span:nth-of-type(1)",
+        "tag": "span",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 9,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(8) > a:nth-of-type(1) > span:nth-of-type(1) > svg:nth-of-type(1)",
+        "tag": "svg",
+        "classRaw": "octicon octicon-graph",
+        "classNorm": "octicon octicon-graph",
+        "role": ""
+      },
+      {
+        "depth": 10,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(8) > a:nth-of-type(1) > span:nth-of-type(1) > svg:nth-of-type(1) > path:nth-of-type(1)",
+        "tag": "path",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 8,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(8) > a:nth-of-type(1) > span:nth-of-type(2)",
+        "tag": "span",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 5,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "prc-UnderlineNav-MoreButtonContainer-Dnrq6",
+        "classNorm": "prc-UnderlineNav-MoreButtonContainer-H",
+        "role": ""
+      },
+      {
+        "depth": 6,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "prc-UnderlineNav-MoreButtonDivider-dN0a-",
+        "classNorm": "prc-UnderlineNav-MoreButtonDivider-H",
+        "role": ""
+      },
+      {
+        "depth": 6,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
+        "tag": "button",
+        "classRaw": "prc-Button-ButtonBase-9n-Xk prc-UnderlineNav-MoreButton-Y8soj",
+        "classNorm": "prc-Button-ButtonBase-H prc-UnderlineNav-MoreButton-H",
+        "role": ""
+      },
+      {
+        "depth": 7,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1) > span:nth-of-type(1)",
+        "tag": "span",
+        "classRaw": "prc-Button-ButtonContent-Iohp5",
+        "classNorm": "prc-Button-ButtonContent-H",
+        "role": ""
+      },
+      {
+        "depth": 8,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(1)",
+        "tag": "span",
+        "classRaw": "prc-Button-Label-FWkx3",
+        "classNorm": "prc-Button-Label-H",
+        "role": ""
+      },
+      {
+        "depth": 9,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(1)",
+        "tag": "span",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 10,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(1)",
+        "tag": "span",
+        "classRaw": "prc-src-InternalVisuallyHidden-2YaI6",
+        "classNorm": "prc-src-InternalVisuallyHidden-H",
+        "role": ""
+      },
+      {
+        "depth": 7,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1) > span:nth-of-type(2)",
+        "tag": "span",
+        "classRaw": "prc-Button-Visual-YNt2F prc-Button-VisualWrap-E4cnq",
+        "classNorm": "prc-Button-Visual-H prc-Button-VisualWrap-H",
+        "role": ""
+      },
+      {
+        "depth": 8,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1) > span:nth-of-type(2) > svg:nth-of-type(1)",
+        "tag": "svg",
+        "classRaw": "octicon octicon-triangle-down",
+        "classNorm": "octicon octicon-triangle-down",
+        "role": ""
+      },
+      {
+        "depth": 9,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1) > span:nth-of-type(2) > svg:nth-of-type(1) > path:nth-of-type(1)",
+        "tag": "path",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 4,
+        "path": "main > react-partial:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > div:nth-of-type(2)",
+        "tag": "div",
+        "classRaw": "d-none",
+        "classNorm": "d-none",
+        "role": ""
+      },
+      {
+        "depth": 1,
+        "path": "main > turbo-frame:nth-of-type(1)",
+        "tag": "turbo-frame",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 2,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "repository-content ",
+        "classNorm": "repository-content",
+        "role": ""
+      },
+      {
+        "depth": 3,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1)",
+        "tag": "react-app",
+        "classRaw": "loaded",
+        "classNorm": "loaded",
+        "role": ""
+      },
+      {
+        "depth": 4,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > script:nth-of-type(1)",
+        "tag": "script",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 4,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 5,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > meta:nth-of-type(1)",
+        "tag": "meta",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 5,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+        "tag": "a",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 5,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "d-none",
+        "classNorm": "d-none",
+        "role": ""
+      },
+      {
+        "depth": 5,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2)",
+        "tag": "div",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 6,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "prc-PageLayout-PageLayoutRoot--KH-d",
+        "classNorm": "prc-PageLayout-PageLayoutRoot-H",
+        "role": ""
+      },
+      {
+        "depth": 7,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "prc-PageLayout-SidebarWrapper-kLG4B SidePanel__RGvnRQ HiddenSidePanel__B93C-7",
+        "classNorm": "prc-PageLayout-SidebarWrapper-H SidePanel__H HiddenSidePanel__H",
+        "role": ""
+      },
+      {
+        "depth": 8,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "prc-PageLayout-VerticalDivider-9QRmK prc-PageLayout-SidebarVerticalDivider-0Rl0V",
+        "classNorm": "prc-PageLayout-VerticalDivider-H prc-PageLayout-SidebarVerticalDivider-H",
+        "role": ""
+      },
+      {
+        "depth": 9,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "prc-PageLayout-DraggableHandle-9s6B4",
+        "classNorm": "prc-PageLayout-DraggableHandle-H",
+        "role": "slider"
+      },
+      {
+        "depth": 8,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2)",
+        "tag": "div",
+        "classRaw": "prc-PageLayout-Sidebar-iciWg",
+        "classNorm": "prc-PageLayout-Sidebar-H",
+        "role": ""
+      },
+      {
+        "depth": 9,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "height-full",
+        "classNorm": "height-full",
+        "role": ""
+      },
+      {
+        "depth": 10,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "height-full",
+        "classNorm": "height-full",
+        "role": ""
+      },
+      {
+        "depth": 7,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2)",
+        "tag": "div",
+        "classRaw": "prc-PageLayout-PageLayoutWrapper-2BhU2",
+        "classNorm": "prc-PageLayout-PageLayoutWrapper-H",
+        "role": ""
+      },
+      {
+        "depth": 8,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "prc-PageLayout-PageLayoutContent-BneH9",
+        "classNorm": "prc-PageLayout-PageLayoutContent-H",
+        "role": ""
+      },
+      {
+        "depth": 9,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "sidebar__UTbGEu",
+        "classNorm": "sidebar__H",
+        "role": ""
+      },
+      {
+        "depth": 10,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "prc-PageLayout-PaneWrapper-pHPop Pane__nWEixw HidePane__uwpyMP",
+        "classNorm": "prc-PageLayout-PaneWrapper-H Pane__H HidePane__H",
+        "role": ""
+      },
+      {
+        "depth": 11,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "prc-PageLayout-HorizontalDivider-JLVqp prc-PageLayout-PaneHorizontalDivider-9tbnE",
+        "classNorm": "prc-PageLayout-HorizontalDivider-H prc-PageLayout-PaneHorizontalDivider-H",
+        "role": ""
+      },
+      {
+        "depth": 11,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2)",
+        "tag": "div",
+        "classRaw": "prc-PageLayout-Pane-AyzHK",
+        "classNorm": "prc-PageLayout-Pane-H",
+        "role": ""
+      },
+      {
+        "depth": 12,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "",
+        "classNorm": "",
+        "role": ""
+      },
+      {
+        "depth": 11,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3)",
+        "tag": "div",
+        "classRaw": "prc-PageLayout-VerticalDivider-9QRmK prc-PageLayout-PaneVerticalDivider-le57g",
+        "classNorm": "prc-PageLayout-VerticalDivider-H prc-PageLayout-PaneVerticalDivider-H",
+        "role": ""
+      },
+      {
+        "depth": 12,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "prc-PageLayout-DraggableHandle-9s6B4",
+        "classNorm": "prc-PageLayout-DraggableHandle-H",
+        "role": "slider"
+      },
+      {
+        "depth": 9,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2)",
+        "tag": "div",
+        "classRaw": "prc-PageLayout-ContentWrapper-gR9eG",
+        "classNorm": "prc-PageLayout-ContentWrapper-H",
+        "role": ""
+      },
+      {
+        "depth": 10,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "prc-PageLayout-Content-xWL-A",
+        "classNorm": "prc-PageLayout-Content-H",
+        "role": ""
+      },
+      {
+        "depth": 11,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "content__cw9d2I",
+        "classNorm": "content__H",
+        "role": ""
+      },
+      {
+        "depth": 12,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "tag": "div",
+        "classRaw": "m-3",
+        "classNorm": "m-3",
+        "role": ""
+      },
+      {
+        "depth": 6,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+        "tag": "div",
+        "classRaw": "scrollMarksContainer__STmjRv",
+        "classNorm": "scrollMarksContainer__H",
+        "role": ""
+      },
+      {
+        "depth": 6,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3)",
+        "tag": "div",
+        "classRaw": "d-none",
+        "classNorm": "d-none",
+        "role": ""
+      },
+      {
+        "depth": 6,
+        "path": "main > turbo-frame:nth-of-type(1) > div:nth-of-type(1) > react-app:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4)",
+        "tag": "div",
+        "classRaw": "d-none",
+        "classNorm": "d-none",
+        "role": ""
+      }
+    ]
+  },
+  "compareKeyAlgorithm": "sha256(method|machine|chromeVersion|url|revid|wikitextSha256); buildCommit and buildId are excluded on purpose",
+  "compareKeyInput": "chrome-unpacked-extension-main-world|freezePageJs=false|waitAfterOverlayMs=6000|category=all|darwin 27.2.0 arm64 Mac15,7|159.0.8154.6|https://github.com/ruanyf/weekly/blob/master/docs/issue-999.md||",
+  "compareKey": "6d72064caf353b614f3f06d2b1f0d7563dddb2aa2cafd29fa230ab894b31279f",
+  "units": {
+    "bodyCharsInnerText": "document.body.innerText, whitespace-normalized; the diagnostic口径 behind the block counts",
+    "bodyCharsBlocksNormalized": "TreeWalker blocks joined and whitespace-normalized; fallback only",
+    "readerCharsShadowText": "reader shadow root textContent, whitespace-normalized",
+    "pageMathCharsTextContent": "sum of math.textContent.length over every <math> in the page (whole-page口径)",
+    "articleMathCharsTextContent": "sum of math.textContent.length over <math> inside the reader overlay (extracted-article口径)",
+    "note": "page-* is the whole-page口径, article-* is the extracted-article口径. They are not interchangeable, and neither is comparable to the fixture chain (textContent over the extracted article)."
+  },
+  "summary": {
+    "bodyCharsInnerText": 391,
+    "bodyWordsInnerText": 58,
+    "bodyCharsInnerTextStatus": "measured",
+    "bodyCharsBlocksNormalized": 2280,
+    "bodyBlocks": 110,
+    "readerCharsShadowText": 195,
+    "readerWordsShadowText": 35,
+    "pageMathCharsTextContent": 0,
+    "pageMathElements": 0,
+    "articleMathCharsTextContent": 0,
+    "articleMathElements": 0,
+    "coverageRatioReaderWordsOverBodyInnerText": 0.6034,
+    "totals": {
+      "originalBlocks": 110,
+      "uniqueBlocks": 104,
+      "uniquePresent": 8,
+      "missingVisible": 0,
+      "missingMetadata": 74,
+      "missingPartial": 0,
+      "missingNoscript": 0,
+      "missingHidden": 16,
+      "missingUnclassified": 0,
+      "verifiedMissing": 0,
+      "inferredMissing": 90,
+      "duplicateGroups": 6
+    },
+    "verdictGroups": {
+      "verified": {
+        "blocks": 0,
+        "chars": 0
+      },
+      "inferred": {
+        "blocks": 90,
+        "chars": 1879
+      }
+    },
+    "mathDroppedCharsTotal": 0,
+    "mathDroppedBlocks": 0,
+    "unclassifiedShare": {
+      "byBlocks": 0,
+      "byChars": 0,
+      "cap": 0.05,
+      "inconclusive": false
+    },
+    "categoryCounts": {
+      "present": 8,
+      "元数据": 85,
+      "隐藏": 17
+    }
+  },
+  "blockAccounting": {
+    "listLength": 5,
+    "uniqueCount": 5,
+    "duplicateCount": 0,
+    "note": "The five blocks previously counted as body text; all five are navigation now."
+  },
+  "blocks": [
+    {
+      "id": "gh404-030",
+      "index": 30,
+      "categoryKey": "metadata",
+      "category": "元数据",
+      "duplicate": false,
+      "occurrences": 1,
+      "blockTag": "<li>",
+      "charsNormalized": 111,
+      "sentenceCount": 1,
+      "textStart40": "ChangelogYour source for the latest feat",
+      "text": "ChangelogYour source for the latest features, improvements, and fixes across GitHub products, all in one place.",
+      "selectorPath": "li > ul.LinkList__vQ9yLT.IconList__WlH-sM > div.Group__brYvQ7 > li.GroupCell__3rf5gs.featured__8zdr8E > ul.Groups__weN4wF > div.Panel__x1katk > div#_R_17d_.Dropdown__mIjZVL > div.Container__emC4mW > li > ul.List__Rak7Mk > nav.Nav__rJ6HZw > div.menuWrapper__Vmk5KX > div.menu__2EHTkB > div.bar__cF4m1O > header.root__q6pgdo.HeaderMktg.header-logged-out.fullWidth__R5BAbe > div > div > react-partial.loaded > div.position-relative.header-wrapper.js-header-wrapper > div.logged-out.env-production.page-responsive > body.logged-out.env-production.page-responsive.reader-mode-active",
+      "ancestorChain": [
+        "li",
+        "ul.LinkList__vQ9yLT.IconList__WlH-sM",
+        "div.Group__brYvQ7",
+        "li.GroupCell__3rf5gs.featured__8zdr8E",
+        "ul.Groups__weN4wF",
+        "div.Panel__x1katk",
+        "div#_R_17d_.Dropdown__mIjZVL",
+        "div.Container__emC4mW",
+        "li",
+        "ul.List__Rak7Mk",
+        "nav.Nav__rJ6HZw",
+        "div.menuWrapper__Vmk5KX",
+        "div.menu__2EHTkB",
+        "div.bar__cF4m1O",
+        "header.root__q6pgdo.HeaderMktg.header-logged-out.fullWidth__R5BAbe",
+        "div",
+        "div",
+        "react-partial.loaded",
+        "div.position-relative.header-wrapper.js-header-wrapper",
+        "div.logged-out.env-production.page-responsive",
+        "body.logged-out.env-production.page-responsive.reader-mode-active"
+      ],
+      "verdict": "inferred",
+      "reason": "疑似元数据/导航（在 <nav class=\"Nav__rJ6HZw\"> 内），不计入正文缺失",
+      "layout": {
+        "offsetHeight": 250,
+        "clientRects": 1,
+        "visible": true
+      }
+    },
+    {
+      "id": "gh404-070",
+      "index": 70,
+      "categoryKey": "metadata",
+      "category": "元数据",
+      "duplicate": false,
+      "occurrences": 1,
+      "blockTag": "<li>",
+      "charsNormalized": 102,
+      "sentenceCount": 1,
+      "textStart40": "GitHub UniverseThe event for developers,",
+      "text": "GitHub UniverseThe event for developers, by developers — talks, workshops, and what’s next for GitHub.",
+      "selectorPath": "li > ul.LinkList__vQ9yLT.IconList__WlH-sM > div.Group__brYvQ7 > li.GroupCell__3rf5gs.featured__8zdr8E > ul.Groups__weN4wF > div.Panel__x1katk > div#_R_27d_.Dropdown__mIjZVL > div.Container__emC4mW > li > ul.List__Rak7Mk > nav.Nav__rJ6HZw > div.menuWrapper__Vmk5KX > div.menu__2EHTkB > div.bar__cF4m1O > header.root__q6pgdo.HeaderMktg.header-logged-out.fullWidth__R5BAbe > div > div > react-partial.loaded > div.position-relative.header-wrapper.js-header-wrapper > div.logged-out.env-production.page-responsive > body.logged-out.env-production.page-responsive.reader-mode-active",
+      "ancestorChain": [
+        "li",
+        "ul.LinkList__vQ9yLT.IconList__WlH-sM",
+        "div.Group__brYvQ7",
+        "li.GroupCell__3rf5gs.featured__8zdr8E",
+        "ul.Groups__weN4wF",
+        "div.Panel__x1katk",
+        "div#_R_27d_.Dropdown__mIjZVL",
+        "div.Container__emC4mW",
+        "li",
+        "ul.List__Rak7Mk",
+        "nav.Nav__rJ6HZw",
+        "div.menuWrapper__Vmk5KX",
+        "div.menu__2EHTkB",
+        "div.bar__cF4m1O",
+        "header.root__q6pgdo.HeaderMktg.header-logged-out.fullWidth__R5BAbe",
+        "div",
+        "div",
+        "react-partial.loaded",
+        "div.position-relative.header-wrapper.js-header-wrapper",
+        "div.logged-out.env-production.page-responsive",
+        "body.logged-out.env-production.page-responsive.reader-mode-active"
+      ],
+      "verdict": "inferred",
+      "reason": "疑似元数据/导航（在 <nav class=\"Nav__rJ6HZw\"> 内），不计入正文缺失",
+      "layout": {
+        "offsetHeight": 250,
+        "clientRects": 1,
+        "visible": true
+      }
+    },
+    {
+      "id": "gh404-088",
+      "index": 88,
+      "categoryKey": "metadata",
+      "category": "元数据",
+      "duplicate": false,
+      "occurrences": 1,
+      "blockTag": "<h2 class=\"Heading__GnjjJL prc-Heading-Heading-MtWFE\">",
+      "charsNormalized": 18,
+      "sentenceCount": 0,
+      "textStart40": "Collapse file tree",
+      "text": "Collapse file tree",
+      "selectorPath": "h2.Heading__GnjjJL.prc-Heading-Heading-MtWFE > div.d-flex.width-full.tmp-mb-3.flex-items-center > div.Box_1__STfAGr > div#repos-file-tree.PaneContents__e_OmfA > div > div.prc-PageLayout-Pane-AyzHK > div.prc-PageLayout-PaneWrapper-pHPop.Pane__nWEixw.HidePane__uwpyMP > div#repos-file-tree-sidebar.sidebar__UTbGEu > div.prc-PageLayout-PageLayoutContent-BneH9 > div.prc-PageLayout-PageLayoutWrapper-2BhU2 > div.prc-PageLayout-PageLayoutRoot--KH-d > div > div > react-app.loaded > div#repo-content-pjax-container.repository-content > turbo-frame#repo-content-turbo-frame > main#js-repo-pjax-container > div > div.application-main > div.logged-out.env-production.page-responsive > body.logged-out.env-production.page-responsive.reader-mode-active",
+      "ancestorChain": [
+        "h2.Heading__GnjjJL.prc-Heading-Heading-MtWFE",
+        "div.d-flex.width-full.tmp-mb-3.flex-items-center",
+        "div.Box_1__STfAGr",
+        "div#repos-file-tree.PaneContents__e_OmfA",
+        "div",
+        "div.prc-PageLayout-Pane-AyzHK",
+        "div.prc-PageLayout-PaneWrapper-pHPop.Pane__nWEixw.HidePane__uwpyMP",
+        "div#repos-file-tree-sidebar.sidebar__UTbGEu",
+        "div.prc-PageLayout-PageLayoutContent-BneH9",
+        "div.prc-PageLayout-PageLayoutWrapper-2BhU2",
+        "div.prc-PageLayout-PageLayoutRoot--KH-d",
+        "div",
+        "div",
+        "react-app.loaded",
+        "div#repo-content-pjax-container.repository-content",
+        "turbo-frame#repo-content-turbo-frame",
+        "main#js-repo-pjax-container",
+        "div",
+        "div.application-main",
+        "div.logged-out.env-production.page-responsive",
+        "body.logged-out.env-production.page-responsive.reader-mode-active"
+      ],
+      "verdict": "inferred",
+      "reason": "疑似元数据/导航（在 <div id=\"repos-file-tree\" class=\"PaneContents__e_OmfA\"> 内），不计入正文缺失",
+      "layout": {
+        "offsetHeight": 32,
+        "clientRects": 1,
+        "visible": true
+      }
+    },
+    {
+      "id": "gh404-089",
+      "index": 89,
+      "categoryKey": "metadata",
+      "category": "元数据",
+      "duplicate": false,
+      "occurrences": 1,
+      "blockTag": "<h2 class=\"heading__HIQ3k9\">",
+      "charsNormalized": 5,
+      "sentenceCount": 0,
+      "textStart40": "Files",
+      "text": "Files",
+      "selectorPath": "h2.heading__HIQ3k9 > div.d-flex.width-full.tmp-mb-3.flex-items-center > div.Box_1__STfAGr > div#repos-file-tree.PaneContents__e_OmfA > div > div.prc-PageLayout-Pane-AyzHK > div.prc-PageLayout-PaneWrapper-pHPop.Pane__nWEixw.HidePane__uwpyMP > div#repos-file-tree-sidebar.sidebar__UTbGEu > div.prc-PageLayout-PageLayoutContent-BneH9 > div.prc-PageLayout-PageLayoutWrapper-2BhU2 > div.prc-PageLayout-PageLayoutRoot--KH-d > div > div > react-app.loaded > div#repo-content-pjax-container.repository-content > turbo-frame#repo-content-turbo-frame > main#js-repo-pjax-container > div > div.application-main > div.logged-out.env-production.page-responsive > body.logged-out.env-production.page-responsive.reader-mode-active",
+      "ancestorChain": [
+        "h2.heading__HIQ3k9",
+        "div.d-flex.width-full.tmp-mb-3.flex-items-center",
+        "div.Box_1__STfAGr",
+        "div#repos-file-tree.PaneContents__e_OmfA",
+        "div",
+        "div.prc-PageLayout-Pane-AyzHK",
+        "div.prc-PageLayout-PaneWrapper-pHPop.Pane__nWEixw.HidePane__uwpyMP",
+        "div#repos-file-tree-sidebar.sidebar__UTbGEu",
+        "div.prc-PageLayout-PageLayoutContent-BneH9",
+        "div.prc-PageLayout-PageLayoutWrapper-2BhU2",
+        "div.prc-PageLayout-PageLayoutRoot--KH-d",
+        "div",
+        "div",
+        "react-app.loaded",
+        "div#repo-content-pjax-container.repository-content",
+        "turbo-frame#repo-content-turbo-frame",
+        "main#js-repo-pjax-container",
+        "div",
+        "div.application-main",
+        "div.logged-out.env-production.page-responsive",
+        "body.logged-out.env-production.page-responsive.reader-mode-active"
+      ],
+      "verdict": "inferred",
+      "reason": "疑似元数据/导航（在 <div id=\"repos-file-tree\" class=\"PaneContents__e_OmfA\"> 内），不计入正文缺失",
+      "layout": {
+        "offsetHeight": 24,
+        "clientRects": 1,
+        "visible": true
+      }
+    },
+    {
+      "id": "gh404-091",
+      "index": 91,
+      "categoryKey": "metadata",
+      "category": "元数据",
+      "duplicate": false,
+      "occurrences": 1,
+      "blockTag": "<div class=\"Box_4__muqCFK\">",
+      "charsNormalized": 51,
+      "sentenceCount": 0,
+      "textStart40": "Search this repository(forward slash)for",
+      "text": "Search this repository(forward slash)forward slash/",
+      "selectorPath": "div.Box_4__muqCFK > div.Box_2__DYmuUS > div.Box_1__STfAGr > div#repos-file-tree.PaneContents__e_OmfA > div > div.prc-PageLayout-Pane-AyzHK > div.prc-PageLayout-PaneWrapper-pHPop.Pane__nWEixw.HidePane__uwpyMP > div#repos-file-tree-sidebar.sidebar__UTbGEu > div.prc-PageLayout-PageLayoutContent-BneH9 > div.prc-PageLayout-PageLayoutWrapper-2BhU2 > div.prc-PageLayout-PageLayoutRoot--KH-d > div > div > react-app.loaded > div#repo-content-pjax-container.repository-content > turbo-frame#repo-content-turbo-frame > main#js-repo-pjax-container > div > div.application-main > div.logged-out.env-production.page-responsive > body.logged-out.env-production.page-responsive.reader-mode-active",
+      "ancestorChain": [
+        "div.Box_4__muqCFK",
+        "div.Box_2__DYmuUS",
+        "div.Box_1__STfAGr",
+        "div#repos-file-tree.PaneContents__e_OmfA",
+        "div",
+        "div.prc-PageLayout-Pane-AyzHK",
+        "div.prc-PageLayout-PaneWrapper-pHPop.Pane__nWEixw.HidePane__uwpyMP",
+        "div#repos-file-tree-sidebar.sidebar__UTbGEu",
+        "div.prc-PageLayout-PageLayoutContent-BneH9",
+        "div.prc-PageLayout-PageLayoutWrapper-2BhU2",
+        "div.prc-PageLayout-PageLayoutRoot--KH-d",
+        "div",
+        "div",
+        "react-app.loaded",
+        "div#repo-content-pjax-container.repository-content",
+        "turbo-frame#repo-content-turbo-frame",
+        "main#js-repo-pjax-container",
+        "div",
+        "div.application-main",
+        "div.logged-out.env-production.page-responsive",
+        "body.logged-out.env-production.page-responsive.reader-mode-active"
+      ],
+      "verdict": "inferred",
+      "reason": "疑似元数据/导航（在 <div id=\"repos-file-tree\" class=\"PaneContents__e_OmfA\"> 内），不计入正文缺失",
+      "layout": {
+        "offsetHeight": 32,
+        "clientRects": 1,
+        "visible": true
+      }
+    }
+  ],
+  "note": "GitHub \"File not found\" 页：五个原先被算作正文缺失的块，分类器修正后全部落 navigation 桶，正文缺失 0。保留完整文本供核对。"
+}

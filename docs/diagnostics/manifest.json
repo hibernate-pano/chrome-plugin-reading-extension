@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "kind": "folio-extraction-snapshot-manifest",
+  "note": "sha256 of every artifact and README.md, recomputed from the final bytes.",
+  "artifacts": [
+    {
+      "path": "snapshot-navier-stokes-1388797352.json",
+      "sha256": "4652c1d17752979157a93ff092d226e6762effcbb1fe155abb7dbfc479c41ccc",
+      "role": "before",
+      "buildCommit": "0aee5bfd2989162814361e98f97a0cd6257c97ae",
+      "buildId": "dd97366f65638821b50dde512da6b172876d8bc8b88c212b07309655abaf4ee8",
+      "scriptSha256": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
+      "compareKey": "ddd458afe55e199bda2db2d106a126af4271a47e67ad3ea428b6139a138c8218",
+      "measuredAt": "2026-12-02T03:11:49.220Z",
+      "page": {
+        "url": "https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations?oldid=1388797352",
+        "title": "Navier–Stokes equations - Wikipedia",
+        "revid": 1388797352,
+        "wikitextSha256": "2298b02d5e1ecadf57f86c98aca64f9aa7292eaf8fc2b54600c3d89efb6d2376"
+      },
+      "bodyCharsInnerText": 71283,
+      "bodyMissingVisibleUnique": 127
+    },
+    {
+      "path": "github-404-navigation-blocks.json",
+      "sha256": "5f8aea0adf45d635be102525c10188fd1640ccfe12892d42ec1d3de3cd1ac713",
+      "role": "supporting",
+      "buildCommit": "0aee5bfd2989162814361e98f97a0cd6257c97ae",
+      "buildId": "dd97366f65638821b50dde512da6b172876d8bc8b88c212b07309655abaf4ee8",
+      "scriptSha256": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
+      "compareKey": "6d72064caf353b614f3f06d2b1f0d7563dddb2aa2cafd29fa230ab894b31279f",
+      "measuredAt": "2026-12-02T03:12:01.497Z",
+      "page": {
+        "url": "https://github.com/ruanyf/weekly/blob/master/docs/issue-999.md",
+        "title": "File not found · GitHub",
+        "revid": null,
+        "wikitextSha256": null
+      },
+      "bodyCharsInnerText": 391,
+      "bodyMissingVisibleUnique": 0
+    }
+  ],
+  "readmeSha256": "2c7ec1c76dd2f37979c919fff8e3357776f5882d48e6d5cdf9b07699d4a9c107"
+}
