@@ -85,5 +85,5 @@
       "compareKeyAlgorithm": "sha256(method|machine|chromeVersion|harnessSha256|url|revid|wikitextSha256); buildCommit and buildId are excluded on purpose"
     }
   ],
-  "readmeSha256": "82561c6cb7ee8f9d553f5e361cb42e2091bae39230516207ae021df69087e56a"
+  "readmeSha256": "1d3313c48f84b7569eeaa1f2639bfe10c45f52a92295e9f9bbac76d1277139c3"
 }
