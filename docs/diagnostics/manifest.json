@@ -86,7 +86,7 @@
     },
     {
       "path": "after-navier-stokes-1388797352-4090a4c.json",
-      "sha256": "74c2e00fc54d8e0acd2e11fcf3e84be1530c11fdf59b43477e04505e0efdf740",
+      "sha256": "f2787d0e6299fc896bf77242c21f62ce0ad65aabdeadde06c00a58a868fd10c4",
       "role": "after",
       "buildCommit": "4090a4c4f681999b32e919608285c48f27a1714e",
       "buildId": "41687c4d754d30f90ffc6b45155781ed84e0eeea0b7356dcb99993871518d933",
@@ -102,8 +102,9 @@
       },
       "bodyCharsInnerText": 71283,
       "bodyMissingVisibleUnique": 57,
-      "harnessSha256": "85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241"
+      "harnessSha256": "85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241",
+      "exceptionNote": "GitHub 404 gh404-002 (<form id=search>, verified sanitizer deletion) is a narrow accepted exception: missingVisible=1 recorded, not counted as metadata/nav pass; lowering requires classifier change that breaks gate 1 scriptSha comparability (Zela decision)."
     }
   ],
-  "readmeSha256": "1d3313c48f84b7569eeaa1f2639bfe10c45f52a92295e9f9bbac76d1277139c3"
+  "readmeSha256": "c826a9cb241e262313a2ee3f4d9059557519eae2c0e09afd91da8fa3b042f915"
 }

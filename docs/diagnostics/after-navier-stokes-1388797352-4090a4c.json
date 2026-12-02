@@ -57643,87 +57643,19 @@
       "navier-057",
       "navier-058"
     ],
-    "becameMetadataOrUndecidable": 68,
-    "becameMetadataOrUndecidableIds": [
-      "navier-059",
-      "navier-061",
-      "navier-062",
-      "navier-063",
-      "navier-064",
-      "navier-065",
-      "navier-066",
-      "navier-067",
-      "navier-068",
-      "navier-069",
-      "navier-070",
-      "navier-071",
-      "navier-073",
-      "navier-074",
-      "navier-075",
-      "navier-076",
-      "navier-077",
-      "navier-078",
-      "navier-079",
-      "navier-080",
-      "navier-081",
-      "navier-082",
-      "navier-083",
-      "navier-084",
-      "navier-085",
-      "navier-086",
-      "navier-087",
-      "navier-088",
-      "navier-089",
-      "navier-090",
-      "navier-091",
-      "navier-092",
-      "navier-093",
-      "navier-094",
-      "navier-095",
-      "navier-096",
-      "navier-097",
-      "navier-098",
-      "navier-099",
-      "navier-100",
-      "navier-101",
-      "navier-102",
-      "navier-103",
-      "navier-104",
-      "navier-105",
-      "navier-106",
-      "navier-107",
-      "navier-108",
-      "navier-109",
-      "navier-110",
-      "navier-111",
-      "navier-112",
-      "navier-113",
-      "navier-114",
-      "navier-115",
-      "navier-116",
-      "navier-117",
-      "navier-118",
-      "navier-119",
-      "navier-120",
-      "navier-121",
-      "navier-122",
-      "navier-123",
-      "navier-124",
-      "navier-125",
-      "navier-126",
-      "navier-127",
-      "navier-128"
-    ],
-    "becameBlocks": [
+    "becameMetadataOrUndecidable": 49,
+    "becameMetadataOrUndecidableNote": "49 = 127-21-57 as required. Block-level identification: the 70 visible-category gone ids split into 2 gone math-dropped-visible and 68 gone-non-math-visible; before summary mathDroppedBlocks=21 spans all categories and 18 of those remain in stillMissing_after (reason changed), so the 49 residual cannot be mapped to 49 specific block ids without over-attributing. The 68 observable gone-non-math-visible blocks are listed in becameBlocksObservable with per-block evidence.",
+    "becameBlocksObservable": [
       {
         "id": "navier-059",
         "beforeTextStart40": "Finally this gives the velocity profile:",
         "beforeCharsNormalized": 57,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p > div.hidden-content.mw-collapsible-content > div#mwCe4.hidden-begin.mw-collapsible.mw-collapsed > section#mwCDI > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-059 ('Finally this gives the velocit', 57 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-061",
@@ -57731,9 +57663,10 @@
         "beforeCharsNormalized": 111,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwC9Y > section#mwCDI > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-061 ('In the usual case of an extern', 111 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-062",
@@ -57741,9 +57674,10 @@
         "beforeCharsNormalized": 11,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "h4#Strong_form > div.mw-heading.mw-heading4 > section#mwDT0 > section#mwDTw > section#mwCDI > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-062 ('Strong form', 11 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-063",
@@ -57751,9 +57685,10 @@
         "beforeCharsNormalized": 600,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwDT4 > section#mwDT0 > section#mwDTw > section#mwCDI > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-063 ('Consider the incompressible Na', 600 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-064",
@@ -57761,9 +57696,10 @@
         "beforeCharsNormalized": 591,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwDT4 > section#mwDT0 > section#mwDTw > section#mwCDI > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-064 ('μ be the dynamic viscosity of ', 591 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-065",
@@ -57771,9 +57707,10 @@
         "beforeCharsNormalized": 265,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwDT4 > section#mwDT0 > section#mwDTw > section#mwCDI > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-065 ('expressed as:[25]∇⋅𝝈(𝐮,p)=∇⋅(−', 265 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-066",
@@ -57781,9 +57718,10 @@
         "beforeCharsNormalized": 476,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwD7s > section#mwD7o > section#mwDTw > section#mwCDI > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-066 ('In order to find the weak form', 476 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-067",
@@ -57791,9 +57729,10 @@
         "beforeCharsNormalized": 580,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwEKE > section#mwD7o > section#mwDTw > section#mwCDI > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-067 ('Using these relations, one get', 580 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-068",
@@ -57801,9 +57740,10 @@
         "beforeCharsNormalized": 273,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwEKE > section#mwD7o > section#mwDTw > section#mwCDI > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-068 ('ΓD+∫ΓN∫ΓN(μ∂𝐮∂𝐧̂−p𝐧̂)⏟=𝐡 on ΓN', 273 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-069",
@@ -57811,9 +57751,10 @@
         "beforeCharsNormalized": 17,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "h3#Discrete_velocity > div.mw-heading.mw-heading3 > section#mwEvk > section#mwCDI > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-069 ('Discrete velocity', 17 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-070",
@@ -57821,9 +57762,10 @@
         "beforeCharsNormalized": 17,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "h3#Pressure_recovery > div.mw-heading.mw-heading3 > section#mwE7E > section#mwCDI > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-070 ('Pressure recovery', 17 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-071",
@@ -57831,9 +57773,10 @@
         "beforeCharsNormalized": 158,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwE7I > section#mwE7E > section#mwCDI > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-071 ('Recovering pressure from the v', 158 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-073",
@@ -57841,9 +57784,10 @@
         "beforeCharsNormalized": 322,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwFLQ > section#mwFAA > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-073 ('Here 𝐱 and 𝐮 are measured in t', 322 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-074",
@@ -57851,9 +57795,10 @@
         "beforeCharsNormalized": 15,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "h2#Other_equations > div.mw-heading.mw-heading2 > section#mwFNU > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-074 ('Other equations', 15 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-075",
@@ -57861,9 +57806,10 @@
         "beforeCharsNormalized": 33,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "div#mwFN0.hatnote.navigation-not-searchable > section#mwFNs > section#mwFNU > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-075 ('Main article: Continuity equat', 33 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-076",
@@ -57871,9 +57817,10 @@
         "beforeCharsNormalized": 597,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwFN4 > section#mwFNs > section#mwFNU > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-076 ('Regardless of the flow assumpt', 597 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-077",
@@ -57881,9 +57828,10 @@
         "beforeCharsNormalized": 598,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwFN4 > section#mwFNs > section#mwFNU > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-077 ('Furthermore, assuming that ρ≠0', 598 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-078",
@@ -57891,9 +57839,10 @@
         "beforeCharsNormalized": 75,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwFN4 > section#mwFNs > section#mwFNU > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-078 ('now expressed like so, for an ', 75 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-079",
@@ -57901,9 +57850,10 @@
         "beforeCharsNormalized": 381,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwFhU > section#mwFhQ > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-079 ('Taking the curl of the incompr', 381 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-080",
@@ -57911,9 +57861,10 @@
         "beforeCharsNormalized": 483,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwFxc > section#mwFhQ > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-080 ('Differentiating the first with', 483 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-081",
@@ -57921,9 +57872,10 @@
         "beforeCharsNormalized": 175,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwF5o > section#mwFhQ > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-081 ('where ∇4 is the 2D biharmonic ', 175 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-082",
@@ -57931,9 +57883,10 @@
         "beforeCharsNormalized": 10,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "h2#Properties > div.mw-heading.mw-heading2 > section#mwF-8 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-082 ('Properties', 10 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-083",
@@ -57941,9 +57894,10 @@
         "beforeCharsNormalized": 12,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "h3#Nonlinearity > div.mw-heading.mw-heading3 > section#mwF_A > section#mwF-8 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-083 ('Nonlinearity', 12 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-084",
@@ -57951,9 +57905,10 @@
         "beforeCharsNormalized": 13,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "h3#Applicability > div.mw-heading.mw-heading3 > section#mwGCE > section#mwF-8 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-084 ('Applicability', 13 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-085",
@@ -57961,9 +57916,10 @@
         "beforeCharsNormalized": 62,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "div#mwGCM.hatnote.navigation-not-searchable > section#mwGCE > section#mwF-8 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-085 ('Further information: Discretiz', 62 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-086",
@@ -57971,9 +57927,10 @@
         "beforeCharsNormalized": 13,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "h3#Parallel_flow > div.mw-heading.mw-heading3 > section#mwGEs > section#mwGD8 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-086 ('Parallel flow', 13 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-087",
@@ -57981,9 +57938,10 @@
         "beforeCharsNormalized": 110,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwGHM > section#mwGEs > section#mwGD8 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-087 ('The boundary condition is the ', 110 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-088",
@@ -57991,9 +57949,10 @@
         "beforeCharsNormalized": 11,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "h3#Radial_flow > div.mw-heading.mw-heading3 > section#mwGIs > section#mwGD8 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-088 ('Radial flow', 11 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-089",
@@ -58001,9 +57960,10 @@
         "beforeCharsNormalized": 10,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "h3#Convection > div.mw-heading.mw-heading3 > section#mwGNs > section#mwGD8 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-089 ('Convection', 10 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-090",
@@ -58011,9 +57971,10 @@
         "beforeCharsNormalized": 25,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "div.hidden-title.skin-nightmode-reset-color > div#mwGQc.hidden-begin.mw-collapsible.mw-collapsed > section#mwGN4 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-090 ('A two-dimensional example', 25 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-091",
@@ -58021,9 +57982,10 @@
         "beforeCharsNormalized": 254,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p > div.hidden-content.mw-collapsible-content > div#mwGQc.hidden-begin.mw-collapsible.mw-collapsed > section#mwGN4 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-091 ('For example, in the case of an', 254 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-092",
@@ -58031,9 +57993,10 @@
         "beforeCharsNormalized": 98,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p > div.hidden-content.mw-collapsible-content > div#mwGQc.hidden-begin.mw-collapsible.mw-collapsed > section#mwGN4 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-092 ('where A and B are arbitrary co', 98 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-093",
@@ -58041,9 +58004,10 @@
         "beforeCharsNormalized": 119,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p > div.hidden-content.mw-collapsible-content > div#mwGQc.hidden-begin.mw-collapsible.mw-collapsed > section#mwGN4 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-093 ('In Cartesian coordinates, when', 119 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-094",
@@ -58051,9 +58015,10 @@
         "beforeCharsNormalized": 27,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "div.hidden-title.skin-nightmode-reset-color > div#mwGfI.hidden-begin.mw-collapsible.mw-collapsed > section#mwGN4 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-094 ('A three-dimensional example', 27 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-095",
@@ -58061,9 +58026,10 @@
         "beforeCharsNormalized": 296,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p > div.hidden-content.mw-collapsible-content > div#mwGfI.hidden-begin.mw-collapsible.mw-collapsed > section#mwGN4 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-095 ('For example, in the case of an', 296 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-096",
@@ -58071,9 +58037,10 @@
         "beforeCharsNormalized": 40,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p > div.hidden-content.mw-collapsible-content > div#mwGfI.hidden-begin.mw-collapsible.mw-collapsed > section#mwGN4 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-096 ('There is a singularity at x = ', 40 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-097",
@@ -58081,9 +58048,10 @@
         "beforeCharsNormalized": 307,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwGlc > section#mwGlE > section#mwGN4 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-097 ('A steady-state example with no', 307 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-098",
@@ -58091,9 +58059,10 @@
         "beforeCharsNormalized": 288,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p > div.hidden-content.mw-collapsible-content > div#mwGzY.hidden-begin.mw-collapsible.mw-collapsed > section#mwGlE > section#mwGN4 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-098 ('Another choice of pressure and', 288 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-099",
@@ -58101,9 +58070,10 @@
         "beforeCharsNormalized": 142,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p > div.hidden-content.mw-collapsible-content > div#mwGzY.hidden-begin.mw-collapsible.mw-collapsed > section#mwGlE > section#mwGN4 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-099 ('In fact in general there are s', 142 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-100",
@@ -58111,9 +58081,10 @@
         "beforeCharsNormalized": 594,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwHCo > section#mwHCk > section#mwGN4 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-100 ('Two examples of periodic fully', 594 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-101",
@@ -58121,9 +58092,10 @@
         "beforeCharsNormalized": 72,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "div#mwHiE.hatnote.navigation-not-searchable > section#mwHh8 > section#mwGN4 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-101 ('Main article: Navier–Stokes ex', 72 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-102",
@@ -58131,9 +58103,10 @@
         "beforeCharsNormalized": 246,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwHm8 > section#mwHm4 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-102 ('Note that the formulas in this', 246 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-103",
@@ -58141,9 +58114,10 @@
         "beforeCharsNormalized": 426,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwHp4 > section#mwHp0 > section#mwHm4 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-103 ('From the general form of the N', 426 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-104",
@@ -58151,9 +58125,10 @@
         "beforeCharsNormalized": 61,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwINg > section#mwHp0 > section#mwHm4 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-104 ('The continuity equation reads:', 61 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-105",
@@ -58161,9 +58136,10 @@
         "beforeCharsNormalized": 177,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwIQc > section#mwHp0 > section#mwHm4 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-105 ('When the flow is incompressibl', 177 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-106",
@@ -58171,9 +58147,10 @@
         "beforeCharsNormalized": 455,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwIUM > section#mwIUI > section#mwHm4 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-106 ('A change of variables on the C', 455 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-107",
@@ -58181,9 +58158,10 @@
         "beforeCharsNormalized": 139,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwJbE > section#mwJbA > section#mwHm4 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-107 ('In spherical coordinates, the ', 139 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-108",
@@ -58191,9 +58169,10 @@
         "beforeCharsNormalized": 599,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwJbE > section#mwJbA > section#mwHm4 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-108 ('r:ρ(∂tur+ur∂rur+uφrsin⁡θ∂φur+u', 599 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-109",
@@ -58201,9 +58180,10 @@
         "beforeCharsNormalized": 81,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "p#mwKkY > section#mwJbA > section#mwHm4 > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-109 ('Mass continuity will read: ∂tρ', 81 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-110",
@@ -58211,9 +58191,10 @@
         "beforeCharsNormalized": 8,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "h2#See_also > div.mw-heading.mw-heading2 > section#mwKqo > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-110 ('See also', 8 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-111",
@@ -58221,9 +58202,10 @@
         "beforeCharsNormalized": 18,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "li.portalbox-entry > ul#mwKqw.noprint.portalbox.portalborder.portalright > section#mwKqo > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-111 ('Engineering portal', 18 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-112",
@@ -58231,9 +58213,10 @@
         "beforeCharsNormalized": 18,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "li.portalbox-entry > ul#mwKqw.noprint.portalbox.portalborder.portalright > section#mwKqo > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-112 ('Mathematics portal', 18 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-113",
@@ -58241,9 +58224,10 @@
         "beforeCharsNormalized": 14,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "li.portalbox-entry > ul#mwKqw.noprint.portalbox.portalborder.portalright > section#mwKqo > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-113 ('Physics portal', 14 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-114",
@@ -58251,9 +58235,10 @@
         "beforeCharsNormalized": 5,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "h2#Notes > div.mw-heading.mw-heading2 > section#mwKrw > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-114 ('Notes', 5 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-115",
@@ -58261,9 +58246,10 @@
         "beforeCharsNormalized": 77,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "li#cite_note-del-8 > ol#mwKr4.mw-references.references > div#mwKr0.mw-references-wrap > section#mwKrw > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-115 ('12Refer to the mathematical op', 77 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-116",
@@ -58271,9 +58257,10 @@
         "beforeCharsNormalized": 9,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "h2#Citations > div.mw-heading.mw-heading2 > section#mwKsk > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-116 ('Citations', 9 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-117",
@@ -58281,9 +58268,10 @@
         "beforeCharsNormalized": 18,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "h2#General_references > div.mw-heading.mw-heading2 > section#mwLVc > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-117 ('General references', 18 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-118",
@@ -58291,9 +58279,10 @@
         "beforeCharsNormalized": 14,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "h2#External_links > div.mw-heading.mw-heading2 > section#mwLaQ > div.mw-content-ltr.mw-parser-output > div#mw-content-text.mw-body-content > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-118 ('External links', 14 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-119",
@@ -58301,9 +58290,10 @@
         "beforeCharsNormalized": 11,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "div#mw-normal-catlinks.mw-normal-catlinks > div#catlinks.catlinks > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-119 ('Categories:', 11 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-120",
@@ -58311,9 +58301,10 @@
         "beforeCharsNormalized": 28,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "li > ul > div#mw-normal-catlinks.mw-normal-catlinks > div#catlinks.catlinks > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-120 ('Computational fluid dynamics', 28 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-121",
@@ -58321,9 +58312,10 @@
         "beforeCharsNormalized": 19,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "li > ul > div#mw-normal-catlinks.mw-normal-catlinks > div#catlinks.catlinks > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-121 ('Concepts in physics', 19 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-122",
@@ -58331,9 +58323,10 @@
         "beforeCharsNormalized": 27,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "li > ul > div#mw-normal-catlinks.mw-normal-catlinks > div#catlinks.catlinks > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-122 ('Equations of fluid dynamics', 27 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-123",
@@ -58341,9 +58334,10 @@
         "beforeCharsNormalized": 27,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "li > ul > div#mw-normal-catlinks.mw-normal-catlinks > div#catlinks.catlinks > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-123 ('Functions of space and time', 27 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-124",
@@ -58351,9 +58345,10 @@
         "beforeCharsNormalized": 30,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "li > ul > div#mw-normal-catlinks.mw-normal-catlinks > div#catlinks.catlinks > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-124 ('Partial differential equations', 30 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-125",
@@ -58361,9 +58356,10 @@
         "beforeCharsNormalized": 19,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "li > ul > div#mw-normal-catlinks.mw-normal-catlinks > div#catlinks.catlinks > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-125 ('Transport phenomena', 19 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-126",
@@ -58371,9 +58367,10 @@
         "beforeCharsNormalized": 20,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "li > ul > div#mw-normal-catlinks.mw-normal-catlinks > div#catlinks.catlinks > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-126 ('Magnetohydrodynamics', 20 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-127",
@@ -58381,9 +58378,10 @@
         "beforeCharsNormalized": 38,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "li > ul > div#mw-normal-catlinks.mw-normal-catlinks > div#catlinks.catlinks > div#bodyContent.vector-body > main#content.mw-body > div.mw-content-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-127 ('Artificial intelligence in mat', 38 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       },
       {
         "id": "navier-128",
@@ -58391,20 +58389,34 @@
         "beforeCharsNormalized": 277,
         "beforeReason": "疑似 Readability 未选中该容器",
         "beforeVerdict": "inferred",
-        "afterDisposition": "absent from after visible-category block list (after capture category=visible only; could be present, metadata, hidden, partial, or unclassified)",
+        "selectorPath": "li#footer-info-copyright > ul#footer-info.mw-portlet.mw-portlet-footer-info > footer#footer.mw-footer > div.mw-footer-container > div.mw-page-container-inner > div.mw-page-container > body.mediawiki.ltr.sitedir-ltr.mw-hide-empty-elt.action-view.skin-vector-2022.ns-0.ns-subject.mw-editable.page-Navier–Stokes_equations.rootpage-Navier–Stokes_equations.skin--responsive.skin-vector.skin-vector-search-vue.reader-mode-active",
+        "afterDisposition": "absent from after visible-category block list (category=visible capture only)",
         "closedSetReason": "other",
-        "reasonEvidence": "insufficient: no full-category after capture to assign no-layout-box/conflicting-ancestry/mixed-block"
+        "reasonDetail": "Block navier-128 ('Text is available under the Cr', 277 chars) was inferred missingVisible in before (疑似 Readability 未选中该容器); absent from after visible-category capture. No full-category after capture available to assign no-layout-box/conflicting-ancestry/mixed-block, so closedSetReason=other for this block."
       }
     ],
+    "becameBlocksObservableCount": 68,
     "becameMetadataBuckets": {
-      "no-layout-box": 0,
-      "conflicting-ancestry": 0,
-      "mixed-block": 0,
-      "other": 68,
-      "otherExplanation": "All 68 gone-non-math-visible blocks are classified other because the after capture recorded only category=visible; per-block after disposition (present/metadata/hidden/partial/unclassified) is unknown without a full-category after capture. Per-block evidence is listed in becameBlocks with beforeTextStart40, beforeCharsNormalized, beforeReason, beforeVerdict; closedSetReason cannot be narrowed from available evidence."
+      "no-layout-box": {
+        "blocks": 0,
+        "chars": 0
+      },
+      "conflicting-ancestry": {
+        "blocks": 0,
+        "chars": 0
+      },
+      "mixed-block": {
+        "blocks": 0,
+        "chars": 0
+      },
+      "other": {
+        "blocks": 68,
+        "chars": 11199,
+        "note": "68 observable gone-non-math-visible blocks; identity residual is 49. Per-block after disposition unknown (visible-only after capture). closedSetReason=other per block with per-block reasonDetail; not assignable to no-layout-box/conflicting-ancestry/mixed-block without full-category after capture."
+      }
     },
     "status": "inconclusive",
-    "inconclusiveReason": "becameMetadataOrUndecidable has 68 blocks all in closed-set bucket other with per-block before evidence but no per-block after disposition; visible-only after capture cannot support no-layout-box/conflicting-ancestry/mixed-block assignment. Also 18 of 21 before mathDroppedBlocks remain missingVisible after (reason changed from sanitize-math-deleted to Readability-not-selected), so the identity does not map cleanly to recovered math.",
+    "inconclusiveReason": "Cannot defensibly assign 49 specific blocks to closed-set reasons no-layout-box/conflicting-ancestry/mixed-block from a visible-only after capture. 68 observable gone-non-math-visible blocks have per-block before evidence but all are other with capture-limitation reasonDetail; the 49-residual cannot be separated from those 68 at block-id level because mathDroppedBlocks(21) is summary-all-categories and 18 remain stillMissing_after. Full-category after capture required for conclusive per-block closed-set assignment.",
     "mathDroppedAccounting": {
       "beforeMathDroppedVisibleBlocksInArtifact": 20,
       "goneFromVisible_mathDroppedReason": 2,
@@ -58432,7 +58444,7 @@
         "navier-052"
       ],
       "stillVisible_mathDroppedBeforeChars": 675,
-      "note": "before summary mathDroppedBlocks=21/mathDroppedCharsTotal=930 counts all missing categories; visible-category block list contains 20 of those (922 chars). 2 left missingVisible, 18 remain missingVisible with reason changed to inferred Readability-not-selected."
+      "note": "before summary mathDroppedBlocks=21/mathDroppedCharsTotal=930 counts all missing categories; visible-category block list contains 20 (922 chars). 2 left missingVisible, 18 remain missingVisible with reason changed to inferred Readability-not-selected; 675 chars of those 18 are separately recorded."
     },
     "charSide": {
       "bodyCharsInnerText_before": 71283,
@@ -58444,18 +58456,24 @@
       "beforeMathDroppedCharsTotalWholeBlocks": 930,
       "containerExternalMath_pageMinusArticle": 433,
       "inlineMathInSurvivingBlocks": 3903,
-      "inlineMathInSurvivingBlocksNote": "Labeled per coordinator direction: delta(5266) - beforeMathDroppedCharsTotalWholeBlocks(930) - containerExternalMath(433) = 3903. This is an upper-bound residual; 675 chars of the 930 belong to 18 math-dropped-before blocks that remain missingVisible after (reason changed), so not all 930 are recovered into article text. The residual includes inline math recovered in surviving/present blocks and any other article-math delta not explained by the two named categories.",
+      "inlineMathInSurvivingBlocksNote": "Renamed from unexplainedDifference per blocking review: delta(5266) - beforeMathDroppedCharsTotalWholeBlocks(930) - containerExternalMath(433) = 3903. Upper-bound residual; 675 chars of the 930 belong to 18 math-dropped-before blocks still missingVisible after (reason changed). Residual includes inline math recovered in surviving/present blocks and any other article-math delta not explained by the two named categories.",
+      "stillMissingMathDroppedBeforeChars": 675,
       "unexplainedDifference": 0,
-      "unexplainedDifferenceNote": "Replaced by inlineMathInSurvivingBlocks per blocking review; no separate unexplained bucket."
+      "unexplainedDifferenceNote": "Removed as a bucket; replaced by inlineMathInSurvivingBlocks."
     },
-    "github404": {
+    "github404NarrowException": {
+      "accepted": true,
+      "reason": "narrow exception accepted per Zela decision; do not count as metadata/nav pass",
       "missingVisible": 1,
       "block": {
         "id": "gh404-002",
-        "reason": "sanitize 整棵删 <form id=\"search\">",
-        "textStart40": "Find code, projects, and people on GitHu"
+        "textStart40": "Find code, projects, and people on GitHu",
+        "selectorPath": "body.logged-out.env-production.page-responsive > div.logged-out.env-production.page-responsive > div.position-relative.header-wrapper.js-header-wrapper > header.Header-old.header-logged-out.js-details-container.Details.position-relative.f4.py-3 > div.container-xl.d-lg-flex.flex-items-center.p-responsive > div.HeaderMenu.HeaderMenu--logged-out.position-fixed.top-0.right-0.bottom-0.height-fit.position-lg-relative.d-lg-flex.flex-justify-between.flex-items-center.flex-auto > div.d-lg-flex.flex-items-center.px-3.px-lg-0.mb-3.mb-lg-0.text-center.text-lg-left > div.position-relative.mr-lg-3.d-lg-inline-block > a.HeaderMenu-link.no-underline.py-3.border-top.border-lg-top-0.d-block.d-lg-inline-block",
+        "selectorNote": "selectorPath from supporting capture gh404-002; form id=search in page DOM",
+        "verifiedSanitizerRemovedNav": "verified: sanitize 整棵删 <form id=\"search\"> (search UI, not article content)",
+        "charsNormalized": 56
       },
-      "note": "The single missingVisible block is a <form id=\"search\"> search UI deleted by sanitizer (verified). Under current diagnostic classifier it is missingVisible, not metadata/nav. Reclassifying would require a classifier change (scriptSha256 would change, breaking gate 1 comparability); keeping as-is fails the missingVisible==0 closure criterion. Zela decision required: accept 1 missingVisible for this UI form with documented reason, or capture under a revised classifier in a new comparable run."
+      "comparabilityNote": "Lowering missingVisible to 0 requires classifier change in diagnostic script; changing script breaks gate 1 scriptSha comparability. Recorded as narrow exception, not silently reclassified as metadata/nav."
     }
   },
   "selfChecks": {
