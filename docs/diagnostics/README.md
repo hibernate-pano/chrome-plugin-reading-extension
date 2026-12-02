@@ -188,16 +188,54 @@ the page simply moved on.
 
 ## Files
 
-- `snapshot-navier-stokes-1388797352.json` — before side, 127 unique body-missing
-  blocks (128 list entries, one duplicate).
+- `snapshot-navier-stokes-1388797352.json` — before side, measured on the
+  `#17` merge commit `7618cc8`; 127 unique body-missing blocks (128 list entries,
+  one duplicate).
+- `process-navier-stokes-1388797352-0aee5bfd.json` — process record measured at
+  the PR-head commit before the merge; superseded by the `7618cc8` baseline, kept
+  for audit only.
 - `github-404-navigation-blocks.json` — the five GitHub 404 blocks that used to
   be counted as body text; all five now classify as navigation, body-missing = 0.
-- `manifest.json` — sha256 of both artifacts and of this README.
+- `manifest.json` — sha256 of every artifact above and of this README.
 - `tests/content/diagnoseExtraction.knownAnswer.test.ts` — fixture scope: asserts
   only the classifier's decision on the given blocks; it does not cover DOM
   traversal or extraction.
 - `tests/content/diagnosticsManifest.test.ts` — recomputes every sha256 in the
   manifest and fails on any mismatch.
+
+## Interval criteria for the after run
+
+The after measurement must run on the **merge commit of the math PR** (not on a
+later `main`), and the interval must contain only the fix. The after artifact
+carries two separate columns — do not merge them into one paragraph:
+
+**Measured-validity column** (four items): `compareKey` equal to the before file;
+`scriptSha256` equal to the before file; `renderFingerprint.sha256` equal to the
+before file; `buildId` different from the before file (same `buildCommit` is an
+anomaly: no fix was measured).
+
+**Interval column** (four checks):
+
+1. Protected paths — a diff that touches any of these invalidates the interval:
+   `package.json`, `pnpm-lock.yaml`, `vite.config.ts`, `vite.content.config.ts`,
+   `vite.print.config.ts`, `public/manifest.json`, `tsconfig*.json`,
+   `vitest.config.ts`, `.github/workflows/`, and any `*.config.ts` /
+   `*.config.js` / `*.config.mjs`.
+2. Use `git diff --name-status -M <before>..<after>`, not `--name-only`:
+   deletions and renames matter. Both the old and the new path of every entry
+   are checked against the protected list.
+3. Prefix matching is on **path prefixes**, not substrings: `src/content/`
+   matches `src/content/foo.ts`, not `src/my-content-notes.md`.
+4. The interval's file union must equal the union of the math PR's two commits
+   (`7a87097`, `931a6e9`):
+   - equal ⇒ pass;
+   - a strict superset whose extras are all outside the protected list ⇒ the
+     tolerance window may be applied (with the extras listed);
+   - anything else (missing files, any protected path) ⇒ interval void.
+
+The tolerance window serves the **interval check only**; it never relaxes the
+measured-validity column. Both columns are written into the after artifact and
+the after PR body, not just here.
 
 ## Ordering checks
 
