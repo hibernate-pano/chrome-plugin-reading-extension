@@ -29,6 +29,101 @@ import { mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { join, relative, resolve, sep } from 'node:path';
 
+
+/**
+ * Article-container render fingerprint. Algorithm is spec'd in
+ * docs/diagnostics/README.md; both sides must use the same version.
+ *
+ * Scope: the article container (main#content / main / article / #mw-content-text
+ * / #content / body), depth <= 12. Each element contributes only
+ * `tag|class|role`; text, id, style and data-* are excluded because they carry
+ * dates, editor names and framework-generated ids. CSS Modules hash suffixes
+ * are normalized (GroupCell__3rf5gs -> GroupCell__H).
+ */
+const FINGERPRINT_SOURCE = `(() => {
+  const HASH_SUFFIX = /^(.+?)(__|_|-)([A-Za-z0-9_-]{5,8})$/;
+  const looksHashed = (token) => {
+    const match = token.match(HASH_SUFFIX);
+    if (!match) return null;
+    const [, prefix, separator, suffix] = match;
+    if (!prefix) return null;
+    if (!/[A-Z0-9]/.test(suffix)) return null;
+    return { prefix, separator, suffix };
+  };
+  const normalizeClass = (raw) => {
+    if (!raw) return '';
+    return raw.trim().split(/\\s+/).filter(Boolean).map((token) => {
+      const hashed = looksHashed(token);
+      return hashed ? hashed.prefix + hashed.separator + 'H' : token;
+    }).join(' ');
+  };
+  const candidates = ['main#content', 'main', 'article', '#mw-content-text', '#content'];
+  let scope = null;
+  let scopeName = 'body';
+  for (const candidate of candidates) {
+    const found = document.querySelector(candidate);
+    if (found) { scope = found; scopeName = candidate; break; }
+  }
+  if (!scope) scope = document.body;
+  const rows = [];
+  let maxDepth = 0;
+  const walk = (element, depth, path) => {
+    if (!element || depth > 12) return;
+    maxDepth = Math.max(maxDepth, depth);
+    rows.push({
+      depth,
+      path,
+      tag: element.tagName.toLowerCase(),
+      classRaw: element.getAttribute('class') || '',
+      classNorm: normalizeClass(element.getAttribute('class') || ''),
+      role: element.getAttribute('role') || '',
+    });
+    const counts = new Map();
+    for (const child of Array.from(element.children)) {
+      const tag = child.tagName.toLowerCase();
+      const n = (counts.get(tag) || 0) + 1;
+      counts.set(tag, n);
+      walk(child, depth + 1, path + ' > ' + tag + ':nth-of-type(' + n + ')');
+    }
+  };
+  walk(scope, 0, scopeName);
+  const payload = rows.map((row) => row.tag + '|' + row.classNorm + '|' + row.role).join('\\n');
+  return { scopeName, rows, payload, elementCount: rows.length, maxDepth };
+})()`;
+
+/** First differing fingerprint row, for --fingerprint-only. */
+function firstFingerprintDifference(beforeRows, afterRows) {
+  const length = Math.max(beforeRows.length, afterRows.length);
+  for (let i = 0; i < length; i += 1) {
+    const before = beforeRows[i];
+    const after = afterRows[i];
+    if (!before || !after) {
+      return {
+        index: i,
+        path: (before || after).path,
+        before: before ? `${before.tag}|${before.classNorm}|${before.role}` : '(missing)',
+        after: after ? `${after.tag}|${after.classNorm}|${after.role}` : '(missing)',
+        classOnly: false,
+        hashSuspect: false,
+      };
+    }
+    if (before.tag !== after.tag || before.classNorm !== after.classNorm || before.role !== after.role) {
+      const classOnly = before.tag === after.tag && before.role === after.role;
+      return {
+        index: i,
+        path: after.path,
+        before: `${before.tag}|${before.classNorm}|${before.role}`,
+        after: `${after.tag}|${after.classNorm}|${after.role}`,
+        beforeClassRaw: before.classRaw,
+        afterClassRaw: after.classRaw,
+        classOnly,
+        hashSuspect: classOnly && /[A-Z0-9]/.test(before.classNorm.replace(/\\bH\\b/g, '')),
+      };
+    }
+  }
+  return null;
+}
+
 const DEFAULTS = {
   chrome: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   port: 9333,
@@ -55,7 +150,12 @@ function parseArgs(argv) {
       args.fullText = true;
       continue;
     }
-    if (name === 'no-freeze-js') {
+    if (name === 'fingerprint-only') {
+    args.fingerprintOnly = value;
+    i += 1;
+    continue;
+  }
+  if (name === 'no-freeze-js') {
       args.freezePageJs = false;
       continue;
     }
@@ -337,6 +437,70 @@ async function main() {
   const pinned = await pinWikipediaPage(args.url);
   process.stderr.write(`[snapshot] measuring ${pinned.url}\n`);
 
+  // --fingerprint-only: re-fetch the same revision, compute the article
+  // container fingerprint, and diff it against the snapshot's. No extraction,
+  // no reading mode — this answers "did the DOM wrapper change?" only.
+  if (args.fingerprintOnly) {
+    const before = JSON.parse(readFileSync(resolve(args.fingerprintOnly), 'utf8')).renderFingerprint;
+    if (!before) throw new Error(`${args.fingerprintOnly} has no renderFingerprint`);
+    const chrome = await launchChrome(args);
+    let client;
+    try {
+      const page = await waitFor(
+        async () => {
+          const list = await httpJson(args.port, '/json/list');
+          return list.find((target) => target.type === 'page' && target.webSocketDebuggerUrl) || null;
+        },
+        20000,
+        'page target'
+      );
+      client = await connect(page.webSocketDebuggerUrl);
+      await client.send('Page.enable');
+      await client.send('Runtime.enable');
+      if (args.freezePageJs) {
+        await client.send('Emulation.setScriptExecutionDisabled', { value: true });
+      }
+      await client.send('Page.navigate', { url: pinned.url });
+      await waitFor(
+        async () => {
+          const state = await client.evaluate('document.readyState + "|" + location.href');
+          return state && state.startsWith('complete|') && !state.includes('about:blank') ? state : null;
+        },
+        30000,
+        'page load'
+      );
+      await new Promise((resolvePromise) => setTimeout(resolvePromise, 500));
+      await client.send('Emulation.setScriptExecutionDisabled', { value: false });
+      const after = JSON.parse(await client.evaluate(FINGERPRINT_SOURCE));
+      const afterSha = sha256(after.payload);
+      const diff = firstFingerprintDifference(before.rows || [], after.rows || []);
+      const equal = afterSha === before.sha256;
+      process.stdout.write(
+        JSON.stringify(
+          {
+            equal,
+            beforeSha256: before.sha256,
+            afterSha256: afterSha,
+            beforeElementCount: before.elementCount,
+            afterElementCount: after.elementCount,
+            beforeMaxDepth: before.maxDepth,
+            afterMaxDepth: after.maxDepth,
+            firstDifference: diff,
+            verdict: equal
+              ? 'fingerprint 相同：选择器可比，块缺失可判为「真的没了」'
+              : '渲染变化，选择器不可比；不能据此说块不存在',
+          },
+          null,
+          2
+        ) + '\n'
+      );
+    } finally {
+      if (client) client.close();
+      chrome.child.kill('SIGTERM');
+    }
+    return;
+  }
+
   const chrome = await launchChrome(args);
   let pageClient;
   let workerClient;
@@ -480,6 +644,11 @@ async function main() {
         (sum, element) => sum + (element.textContent || '').length,
         0
       );
+
+const fingerprint = globalThis.__folioFingerprint();
+  return { scopeName, rows, payload, elementCount: rows.length, maxDepth };
+})();
+
       const entries = result.blocks.map((entry, index) => {
         const element = blocks[index] && blocks[index].element;
         const chain = element ? pathOf(element) : [];
@@ -505,6 +674,13 @@ async function main() {
         original: result.original,
         reader: { available: result.reader.available, chars: result.reader.chars, words: result.reader.words },
         coverage: result.coverage,
+        fingerprint: {
+          scope: fingerprint.scopeName,
+          payload: fingerprint.payload,
+          elementCount: fingerprint.elementCount,
+          maxDepth: fingerprint.maxDepth,
+          rows: fingerprint.rows,
+        },
         math: {
           pageCharsTextContent: pageMathCharsTextContent,
           pageElements: pageMathElements.length,
@@ -536,8 +712,15 @@ async function main() {
       );
     }
 
+    const methodId =
+      'chrome-unpacked-extension-main-world' +
+      '|freezePageJs=' + args.freezePageJs +
+      '|waitAfterOverlayMs=' + args.waitAfterOverlayMs +
+      '|category=' + args.category;
+    const fingerprint = measured.fingerprint;
+    const fingerprintSha256 = sha256(fingerprint.payload);
     const compareKeyInput = [
-      'chrome-unpacked-extension-main-world',
+      methodId,
       machineDescription(),
       chromeVersion,
       pinned.url,
@@ -548,7 +731,7 @@ async function main() {
     const output = {
       schemaVersion: 1,
       kind: 'folio-extraction-snapshot',
-      method: 'chrome-unpacked-extension-main-world',
+      method: methodId,
       methodDetail: {
         description:
           'Load the unpacked dist/ build into a fresh Chrome profile, activate reading mode through the real extension service worker, then run scripts/diagnose-extraction.js in the page main world.',
@@ -591,6 +774,16 @@ async function main() {
         wikitextSha256: pinned.wikitextSha256,
       },
       measuredAt: new Date().toISOString(),
+      renderFingerprint: {
+        fingerprintAlgorithm:
+          'sha256(join("\\n", "tag|normalizedClass|role")) over the article container, document order, depth <= 12',
+        fingerprintScope: fingerprint.scope,
+        classNormalization: 'strip-hash-suffix-v1',
+        sha256: fingerprintSha256,
+        elementCount: fingerprint.elementCount,
+        maxDepth: fingerprint.maxDepth,
+        rows: fingerprint.rows,
+      },
       compareKeyAlgorithm:
         'sha256(method|machine|chromeVersion|url|revid|wikitextSha256); buildCommit and buildId are excluded on purpose',
       compareKeyInput,

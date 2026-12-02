@@ -392,18 +392,29 @@
   }
 
   /**
-   * The concrete metadata/navigation features, applied in this order:
+   * Classification is a three-value decision: body / navigation / unclassified.
+   * It never uses the ancestor chain alone — that would turn Wikipedia's
+   * `<aside>` references, `<h2>` section titles and `<li>` prose into
+   * "navigation" and make the missing count look better while being wrong.
    *
-   *   1. reverse feature — ends with . 。 ? ？ ! ！ and is longer than 80
-   *      characters: almost certainly body text, even inside a table cell.
-   *   2. navigation — under nav/aside/header/footer.
-   *   3. forward feature — in td/th, shorter than 80 characters, no sentence
-   *      period: metadata (arXiv abs pages are the model).
+   * Navigation needs position AND shape AND no prose features:
+   *   position — an ancestor is <nav>, <aside>, <header>, <footer>, or a known
+   *              repository UI panel (#repos-file-tree, *file-tree*, …)
+   *   shape    — shorter than 80 characters, no sentence-ending punctuation,
+   *              and no comma-joined long sentence
+   *   prose    — fewer than two sentences and fewer than two commas
    *
-   * The reverse feature wins over the forward one on purpose: long explanatory
-   * sentences inside tables are exactly the text worth recovering, and a rule
-   * that downgrades everything in a cell would throw them away.
+   * Two exceptions:
+   *   - <nav> and known UI panels are explicit navigation landmarks, so they
+   *     win over the prose heuristic unless the block is paragraph-scale
+   *     (>= 2 sentences and >= 200 characters) — that case is reported as
+   *     `conflicting-ancestry` instead of being guessed either way.
+   *   - the reverse feature (ends with . 。 ! ！ ? ？ and > 80 characters) still
+   *     makes a block body text inside a table cell; only <nav>/UI panels
+   *     override it.
    */
+  var UI_PANEL_RE = /(repos-file-tree|file-tree|filetree|repo-content|repository-content|PaneContents)/i;
+
   /** A period that ends a sentence, not the dot in `1706.03762`. */
   function hasSentencePunctuation(text) {
     return /[。!！?？]|\.(?=\s|$)/.test(text);
@@ -415,29 +426,91 @@
     return /[.。!！?？]$/.test(trimmed);
   }
 
-  function detectMetadata(element, text, body) {
-    // Prose wins even inside a table cell.
-    if (endsLikeProse(text)) return null;
+  function sentenceCount(text) {
+    // Only count punctuation that ends a sentence, not the dot in 1706.03762.
+    var matches = String(text).match(/[.!?。！？]+(?=\s|$)/g);
+    return matches ? matches.length : 0;
+  }
+
+  function commaCount(text) {
+    var matches = String(text).match(/[,，]/g);
+    return matches ? matches.length : 0;
+  }
+
+  function hasProseFeatures(text) {
+    return sentenceCount(text) >= 2 || commaCount(text) >= 2;
+  }
+
+  /** Explicit navigation landmarks: <nav> or a known repository UI panel. */
+  function findNavigationLandmark(element, body) {
+    var current = element;
+    while (current && current !== body) {
+      var tag = tagOf(current);
+      if (tag === 'NAV') return { kind: 'nav', element: current };
+      var id = current.id || '';
+      var className =
+        current.getAttribute && typeof current.getAttribute('class') === 'string'
+          ? current.getAttribute('class')
+          : '';
+      if (UI_PANEL_RE.test(id) || UI_PANEL_RE.test(className)) {
+        return { kind: 'ui-panel', element: current };
+      }
+      current = current.parentElement;
+    }
+    return null;
+  }
+
+  /**
+   * Classify a missing block.
+   *
+   * Returns `{ kind: 'navigation' | 'unclassified', reasonCode?, detail }` or
+   * `null` for body text.
+   */
+  function classifyMissingBlock(element, text, body, context) {
+    var trimmed = String(text).trim();
+    var length = trimmed.length;
+    var landmark = findNavigationLandmark(element, body);
+    var prose = endsLikeProse(trimmed);
+    var proseFeatures = hasProseFeatures(trimmed);
+
+    if (landmark) {
+      // Paragraph-scale prose inside a nav landmark is a contradiction the
+      // classifier must not resolve on its own.
+      if (sentenceCount(trimmed) >= 2 && length >= 200) {
+        return {
+          kind: 'unclassified',
+          reasonCode: 'conflicting-ancestry',
+          detail: '在 ' + describeElement(landmark.element) + ' 内，但整块是段落级正文',
+        };
+      }
+      return { kind: 'navigation', detail: '在 ' + describeElement(landmark.element) + ' 内' };
+    }
 
     var boilerplate = findBoilerplateAncestor(element, body);
     if (boilerplate) {
-      return { kind: 'navigation', detail: '在 ' + describeElement(boilerplate) + ' 内' };
+      if (prose) return null;
+      if (length < 80 && !hasSentencePunctuation(trimmed) && !proseFeatures) {
+        return { kind: 'navigation', detail: '在 ' + describeElement(boilerplate) + ' 内' };
+      }
+      return null;
     }
 
     var cell = findTableCellAncestor(element, body);
-    if (cell && text.length < 80 && !hasSentencePunctuation(text)) {
+    if (cell && length < 80 && !hasSentencePunctuation(trimmed) && !proseFeatures) {
       return {
-        kind: 'table',
+        kind: 'navigation',
         detail:
-          '在 ' +
-          describeElement(cell) +
-          ' 内，长度 ' +
-          text.length +
-          ' < 80，不含句号',
+          '在 ' + describeElement(cell) + ' 内，长度 ' + length + ' < 80，不含句号',
       };
     }
 
     return null;
+  }
+
+  /** The old boolean API, kept for the report wording. */
+  function detectMetadata(element, text, body) {
+    var decision = classifyMissingBlock(element, text, body, {});
+    return decision && decision.kind === 'navigation' ? decision : null;
   }
 
   /** Ancestor chain, nearest first, capped so the JSON stays pasteable. */
@@ -671,6 +744,15 @@
       }
       detail =
         '推断：整块没有完整出现，但大部分片段仍能匹配，说明容器还在，丢的是块内的一部分，不是整块被排除。';
+    } else if (context.unclassified) {
+      verdict = context.dangerous ? 'verified' : 'inferred';
+      reason =
+        '无法判定（' +
+        (context.unclassified.reasonCode || 'other') +
+        '）：' +
+        (context.unclassified.detail || '没有足够特征把它判成正文或导航');
+      detail =
+        '推断：该块既没有明确的正文特征，也没有明确的导航特征；单列 unclassified 桶，不并入任何一边。';
     } else if (context.metadata) {
       verdict = context.dangerous ? 'verified' : 'inferred';
       reason = '疑似元数据/导航（' + context.metadata.detail + '），不计入正文缺失';
@@ -785,7 +867,9 @@
       //   visible      — deleted text the user could have seen (defect candidate)
       var noscriptElement = present === false ? findNoscriptAncestor(block.element, doc.body) : null;
       var noscriptInfo = noscriptElement ? noscriptFacts(noscriptElement) : null;
+      var decision = null;
       var metadata = null;
+      var unclassified = null;
       var partial = null;
       var layout = null;
       var hiding = null;
@@ -799,7 +883,9 @@
           if (!layout.visible) {
             hiding = findHidingAncestor(block.element, doc.body);
           }
-          metadata = detectMetadata(block.element, block.text, doc.body);
+          decision = classifyMissingBlock(block.element, block.text, doc.body, {});
+          metadata = decision && decision.kind === 'navigation' ? decision : null;
+          unclassified = decision && decision.kind === 'unclassified' ? decision : null;
           // A long block whose chunks mostly survived is a partly-dropped
           // block (inline math, a lost child), not a container that was
           // skipped — reporting it as fully missing would overstate the loss.
@@ -811,7 +897,7 @@
           if (hiding) category = 'hidden';
           else if (metadata) category = 'metadata';
           else if (partial !== null) category = 'partial';
-          else if (!layout.visible) category = 'unmeasurable';
+          else if (!layout.visible) category = 'unclassified';
           else category = 'visible';
         }
       }
@@ -832,6 +918,11 @@
         layout: layout,
         hidingAncestor: hiding ? describeElement(hiding.element) + '（' + hiding.kind + '）' : '',
         metadata: metadata ? metadata.detail : '',
+        reasonCode: unclassified
+          ? (unclassified.reasonCode || 'other')
+          : !layout || layout.visible
+            ? ''
+            : 'no-layout-box',
         matchedRatio: partial === null ? null : Math.round(partial * 100) / 100,
         noscript: noscriptInfo,
         verdict: present === true ? 'present' : present === null ? 'unknown' : 'missing',
@@ -847,6 +938,7 @@
           layout: layout,
           hiding: hiding,
           metadata: metadata,
+          unclassified: unclassified,
           partial: partial,
           noscript: noscriptInfo,
         };
@@ -873,7 +965,7 @@
     var partialBlocks = [];
     var noscriptBlocks = [];
     var hiddenBlocks = [];
-    var unmeasurableBlocks = [];
+    var unclassifiedBlocks = [];
     var duplicateBlocks = [];
 
     keyCounts.forEach(function (count, key) {
@@ -901,7 +993,7 @@
       else if (sample.category === 'partial') partialBlocks.push(sample);
       else if (sample.category === 'noscript') noscriptBlocks.push(sample);
       else if (sample.category === 'hidden') hiddenBlocks.push(sample);
-      else if (sample.category === 'unmeasurable') unmeasurableBlocks.push(sample);
+      else if (sample.category === 'unclassified') unclassifiedBlocks.push(sample);
       else missingVisible.push(sample);
     });
 
@@ -910,11 +1002,37 @@
       partialBlocks,
       noscriptBlocks,
       hiddenBlocks,
-      unmeasurableBlocks
+      unclassifiedBlocks
     );
     var verifiedMissing = allMissing.filter(function (entry) {
       return entry.verdict === 'verified';
     }).length;
+
+    // Arithmetic side: group every missing block by verdict and sum its
+    // characters. mathDroppedCharsTotal is the part sanitize deleted because
+    // the block is (or is inside) a <math> subtree — the number the after run
+    // must recover in articleMathCharsTextContent.
+    var verdictGroups = { verified: { blocks: 0, chars: 0 }, inferred: { blocks: 0, chars: 0 } };
+    var mathDroppedCharsTotal = 0;
+    var mathDroppedBlocks = 0;
+    var unclassifiedChars = 0;
+    for (var m = 0; m < allMissing.length; m += 1) {
+      var missingEntry = allMissing[m];
+      var group = verdictGroups[missingEntry.verdict] || verdictGroups.inferred;
+      group.blocks += 1;
+      group.chars += missingEntry.chars;
+      if (missingEntry.category === 'unclassified') unclassifiedChars += missingEntry.chars;
+      if (/sanitize 整棵删 <math/i.test(missingEntry.reason)) {
+        mathDroppedCharsTotal += missingEntry.chars;
+        mathDroppedBlocks += 1;
+      }
+    }
+    var visibleChars = 0;
+    for (var v = 0; v < missingVisible.length; v += 1) visibleChars += missingVisible[v].chars;
+    var bodyOrUnclassified = missingVisible.length + unclassifiedBlocks.length;
+    var unclassifiedShareBlocks =
+      bodyOrUnclassified > 0 ? unclassifiedBlocks.length / bodyOrUnclassified : 0;
+    var missingCharsAll = visibleChars + unclassifiedChars;
 
     return {
       tool: 'folio-extraction-diagnostic',
@@ -953,17 +1071,29 @@
         missingPartial: partialBlocks.length,
         missingNoscript: noscriptBlocks.length,
         missingHidden: hiddenBlocks.length,
-        missingUnmeasurable: unmeasurableBlocks.length,
+        missingUnclassified: unclassifiedBlocks.length,
         verifiedMissing: verifiedMissing,
         inferredMissing: allMissing.length - verifiedMissing,
         duplicateGroups: duplicateBlocks.length,
+      },
+      verdictGroups: verdictGroups,
+      mathDroppedCharsTotal: mathDroppedCharsTotal,
+      mathDroppedBlocks: mathDroppedBlocks,
+      unclassifiedShare: {
+        byBlocks: Math.round(unclassifiedShareBlocks * 10000) / 10000,
+        byChars:
+          missingCharsAll > 0 ? Math.round((unclassifiedChars / missingCharsAll) * 10000) / 10000 : 0,
+        cap: 0.05,
+        inconclusive:
+          unclassifiedShareBlocks > 0.05 ||
+          (missingCharsAll > 0 && unclassifiedChars / missingCharsAll > 0.05),
       },
       missingBlocks: missingVisible,
       metadataBlocks: metadataBlocks,
       partialBlocks: partialBlocks,
       noscriptBlocks: noscriptBlocks,
       hiddenBlocks: hiddenBlocks,
-      unmeasurableBlocks: unmeasurableBlocks,
+      unclassifiedBlocks: unclassifiedBlocks,
       duplicateBlocks: duplicateBlocks,
       blocks: annotated,
     };
@@ -1055,12 +1185,13 @@
           result.totals.missingNoscript +
           ' / 原页面隐藏 ' +
           result.totals.missingHidden +
-          '） / 量不了 ' +
-          result.totals.missingUnmeasurable
+          '） / 无法判定 ' +
+          result.totals.missingUnclassified
       );
       lines.push(
-        '分类顺序：先判反向特征「以句号/问号/感叹号结尾且 >80 字符」→ 正文（在表格里也一样）；' +
-          '否则 td/th 内、短于 80 字符、不含句号 → 元数据/导航；再看原页面是否隐藏、是否有布局盒。'
+        '分类顺序：反向特征（句末标点且 >80 字符）优先判正文；' +
+          'nav/仓库 UI 面板或 td/th 的短块（<80 字符、无句末标点、无逗号长句）判元数据/导航；' +
+          '其余有布局的判正文缺失；无布局且无隐藏规则的判无法判定。'
       );
       lines.push(
         '已核（DANGEROUS_TAGS 命中，sanitize 必然整棵删除）：' +
@@ -1112,8 +1243,8 @@
       );
       appendBlockSection(
         lines,
-        '量不了布局的缺失块（没有布局盒，祖先链也看不到隐藏规则；可能是懒加载未渲染：量不了）',
-        result.unmeasurableBlocks
+        '无法判定的缺失块（既无正文特征也无导航特征；按 reasonCode 闭集单列）',
+        result.unclassifiedBlocks
       );
 
       if (result.duplicateBlocks.length > 0) {
@@ -1157,6 +1288,7 @@
     findSemanticAncestor: findSemanticAncestor,
     findDangerousAncestor: findDangerousAncestor,
     findBoilerplateAncestor: findBoilerplateAncestor,
+    classifyMissingBlock: classifyMissingBlock,
     collectOriginalBlocks: collectOriginalBlocks,
     collectReaderText: collectReaderText,
     diagnose: diagnose,
