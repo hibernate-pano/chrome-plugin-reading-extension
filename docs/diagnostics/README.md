@@ -9,11 +9,19 @@ browser version, over the same page revision.
 
 - This chain — `scripts/diagnose-extraction.js`, the snapshot, and the after
   file — reports **`bodyCharsInnerText`**: `document.body.innerText`, whitespace
-  normalized. The “128 blocks missing” reading came from this口径.
+  normalized. The block counts in the snapshot come from this口径.
 - The known-answer fixture (`tests/content/diagnoseExtraction.knownAnswer.test.ts`)
   uses **textContent** (`math.textContent.length` summed) because jsdom has no
   layout. Its `mathCharsTextContent` numbers are not comparable to
   `bodyCharsInnerText`; never interchange the two.
+- Within the snapshot chain, `page*` is the whole-page口径 (every `<math>` in the
+  page, including nav/sidebar formulas) and `article*` is the extracted-article
+  口径 (`<math>` inside the reader overlay). On the pinned revision the page has
+  **270 `<math>` elements / 5,699 characters**, while the extracted article
+  contains **0** — the sanitizer drops `<math>` entirely, which is exactly what
+  the 20 `sanitize 整棵删 <math …>` blocks in the snapshot show. The fixture's
+  252 elements / 5,266 characters are a third口径 (extracted article measured
+  before the sanitizer); none of the three are interchangeable.
 - If `body.innerText` is empty or unavailable, the snapshot records
   `bodyCharsInnerTextStatus: "empty-or-unavailable"` and `bodyCharsInnerText:
 null`. It does **not** silently substitute the block sum; the block sum is a
@@ -29,8 +37,10 @@ bodyCharsBlocksNormalized
 bodyBlocks
 readerCharsShadowText
 readerWordsShadowText
-mathCharsTextContent
-mathElements
+pageMathCharsTextContent
+pageMathElements
+articleMathCharsTextContent
+articleMathElements
 coverageRatioReaderWordsOverBodyInnerText
 ```
 
@@ -128,6 +138,30 @@ the raw wikitext (`action=raw&oldid=<revid>`, sha256 of the response bytes),
 then navigates to the URL with `?oldid=<revid>`. The page revision is therefore
 fixed and auditable.
 
+### Why the page's scripts must be frozen
+
+`--freeze-page-js` (the default) disables page script execution before the
+navigation, so the DOM under measurement is exactly the server-rendered HTML.
+Wikipedia's own scripts rewrite the page after load, and that moved the whole
+baseline between two runs of the _same_ commit and the _same_ script:
+
+| run      | page scripts | bodyBlocks | bodyCharsInnerText | missingVisible | missingHidden | missingMetadata |
+| -------- | ------------ | ---------: | -----------------: | -------------: | ------------: | --------------: |
+| unfrozen | running      |        824 |             67,052 |            128 |            84 |             168 |
+| frozen   | disabled     |        795 |             71,283 |            127 |            17 |             221 |
+
+The unfrozen run also timed out on the DOM-stability check on a later attempt
+(`DOM did not stabilize: 14164|91530|complete`), i.e. the page kept mutating
+while being sampled. Frozen runs are byte-identical in the block list across
+repeats, which is what makes the snapshot a fixed artifact.
+
+**Consequence for the block count.** The “128 blocks” figure that circulated
+before this snapshot came from the _unfrozen_ run (129 entries in the list, one
+of them a duplicate → 128 unique). The frozen baseline is **127 unique**
+body-missing blocks; the snapshot's `blocks` array holds 128 entries because it
+keeps the one block whose text occurs twice in the page. `blockAccounting`
+states both numbers. Any later comparison must use the frozen baseline.
+
 ### DOM stability
 
 After load and again after the reader overlay appears, the harness waits for
@@ -162,8 +196,32 @@ environment and present the numbers as a comparison.
 
 ## Files
 
-- `snapshot-navier-stokes-<revid>.json` — before side, 128 visible body-missing
-  blocks (the file also records the unique/duplicate reconciliation).
-- `github-404-visible-missing.json` — supporting capture: the six visible
-  body-missing blocks on GitHub's 404 page, with full text.
+- `snapshot-navier-stokes-1388797352.json` — before side. 127 unique
+  body-missing blocks (128 list entries, one duplicate), pinned to Wikipedia
+  revision 1388797352.
+- `github-404-visible-missing.json` — supporting capture: the body-missing
+  blocks on GitHub's "File not found" page, with full text. That page is
+  client-rendered, so it was captured with `--no-freeze-js
+--wait-after-overlay-ms 6000`; its own environment header records that.
 - `manifest.json` — sha256 of each artifact above and of this README.
+
+## Reading the block list
+
+Each entry carries:
+
+- `id` — `navier-001` … (sequential within the capture).
+- `textStart40` — first 40 characters of the block, whitespace-normalized.
+- `selectorPath` — the block's element chain up to `<body>`, `tag#id.class`.
+- `ancestorChain` — the same chain as an array.
+- `category` — `正文缺失` / `部分缺失` / `元数据` / `隐藏` / `noscript` / `量不了`.
+- `categoryKey` — the same value as the script's internal key (`visible`,
+  `partial`, `metadata`, `hidden`, `noscript`, `unmeasurable`).
+- `verdict` — `verified` (a DANGEROUS_TAGS ancestor or in-block subtree
+  explains the loss) or `inferred` (only the ancestor chain is evidence).
+- `reason` — the sentence printed in the report.
+- `layout` — `offsetHeight` / `clientRects` / `visible` measured on the live page.
+- `duplicate` / `occurrences` — whether the same text occurs more than once.
+
+On the pinned revision, 20 of the 127 blocks are `sanitize 整棵删 <math …>`:
+the formulas are dropped by the sanitizer, and the reader renders none of them
+(`articleMathElements` is 0).
