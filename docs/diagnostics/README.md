@@ -1,7 +1,7 @@
 # Extraction snapshots (`docs/diagnostics`)
 
 Fixed artifacts for comparing the reader's extraction output before and after the
-math fix. The snapshot is the **before** side; `after-<page>-<revid>.json` is the
+math fix. The snapshot is the **before** side; `after-<page>-<revid>-<buildCommit12>.json` is the
 **after** side. Both are produced by the same harness, on the same machine, with
 the same browser version and the same page revision. The snapshot commit must be
 an ancestor of the math merge commit.
@@ -63,7 +63,7 @@ git worktree add --detach /tmp/folio-before <commit>
 node scripts/capture-extraction-snapshot.mjs \
   --worktree /tmp/folio-before \
   --url 'https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations' \
-  --out docs/diagnostics/snapshot-navier-stokes-<revid>.json \
+  --out docs/diagnostics/before-navier-stokes-<revid>-<buildCommit12>.json \
   --id-prefix navier \
   --chrome "$HOME/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
 ```
@@ -82,18 +82,49 @@ buildId = sha256(payload)
 It proves the build changed. It does **not** prove reproducible builds — the same
 commit rebuilt elsewhere may differ (paths, sourcemap timestamps).
 
+### `compareKey` versions
+
+There are exactly two algorithms, and each role is bound to one:
+
+- `v1` (`process` records only):
+  `sha256(method|machine|chromeVersion|url|revid|wikitextSha256); buildCommit and buildId are excluded on purpose`
+- `v2` (`before`, `after`, `supporting`):
+  `sha256(method|machine|chromeVersion|harnessSha256|url|revid|wikitextSha256); buildCommit and buildId are excluded on purpose`
+
+The validator recomputes each artifact's `compareKey` with the formula its own
+`compareKeyAlgorithm` names; a missing or unknown string fails. `before`/`after`
+and `process` compareKeys are **incomparable** — the validator errors rather
+than skipping. Same-method evidence for a process record comes from
+`selfChecks.methodInputEqualsPrevious`, never from comparing hashes.
+
 ### `compareKey`
 
 ```
-compareKeyInput = [method, machine, chromeVersion, url, revid, wikitextSha256].join("|")
+compareKeyInput = [method, machine, chromeVersion, harnessSha256, url, revid, wikitextSha256].join("|")
 compareKey      = sha256(compareKeyInput)
 ```
 
+`harnessSha256` is the byte hash of `scripts/capture-extraction-snapshot.mjs`.
+The harness is part of the measurement method, so both sides must record the
+same value; a different value means the method changed and the comparison is
+invalid. The harness used for both sides is the file as of commit `7618cc8`:
+
+```
+85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241  (33320 bytes)
+```
+
+That harness predates the `harnessSha256` field, so the field and the
+`compareKey` recomputation are stamped afterwards by
+`scripts/stamp-snapshot-header.mjs` (deterministic: same artifact + same harness
+in, same bytes out). The raw measurement is still a fresh run; only the header
+is stamped.
+
 `buildCommit` and `buildId` are excluded on purpose: they are the variable being
 tested. Both sides must have equal `compareKey`, both `dirty` empty, both
-`scriptSha256` equal, and `buildId` different. If `buildCommit` matches, no fix
-was measured. If script shas differ, re-measure **both** sides with one shared
-script; never mix runs. The raw input is stored in each file for recomputation.
+`scriptSha256` equal, both `harnessSha256` equal, and `buildId` different. If
+`buildCommit` matches, no fix was measured. If script shas differ, re-measure
+**both** sides with one shared script; never mix runs. The raw input is stored in
+each file for recomputation.
 
 ### Script identity and console path
 
@@ -188,16 +219,154 @@ the page simply moved on.
 
 ## Files
 
-- `snapshot-navier-stokes-1388797352.json` — before side, 127 unique body-missing
-  blocks (128 list entries, one duplicate).
-- `github-404-navigation-blocks.json` — the five GitHub 404 blocks that used to
-  be counted as body text; all five now classify as navigation, body-missing = 0.
-- `manifest.json` — sha256 of both artifacts and of this README.
+Cite a file as `filename [sha256:<first 12 hex>]`; the same filename can refer to
+different bytes over time (the before file was re-measured when the compareKey
+formula gained `harnessSha256`), so the filename alone is not an identifier. The
+manifest entry's sha256 is the short reference.
+
+- `before-navier-stokes-1388797352-7618cc88b7f2.json` — before side, measured on
+  the `#17` merge commit `7618cc8` with harness
+  `85b6d3e2…`; 127 unique body-missing blocks (128 list entries, one duplicate).
+- `process-navier-stokes-1388797352-0aee5bfd2989.json` [sha256:4652c1d17752] —
+  the original pre-#18 snapshot, renamed only and never edited; its sha256 is
+  the original's, which is the evidence that no byte changed. It uses `v1` and
+  has no `harnessSha256`; its `compareKey` must not be compared with
+  before/after. The before
+  manifest entry carries
+  `supersedes: "process-navier-stokes-1388797352-0aee5bfd2989.json"`.
+- `supporting-github-404-nogit-0aee5bfd2989.json` [sha256:<12-hex>] — the five GitHub 404 blocks
+  that used to be counted as body text; all five now classify as navigation,
+  body-missing = 0. `nogit` is the revid slot (that page has no pinned revision);
+  the trailing 12 characters are the build commit it was captured on.
+- `before-…json` also carries `selfChecks` (`harnessSha256EqualsFrozen`,
+  `scriptShaEqualsPrevious`, `buildIdEqualsPrevious`, `fingerprintEqualsPrevious`,
+  `methodInputEqualsPrevious`, `methodInputDifferences`, `blockIdSetsEqual`,
+  `missingIdsGone`, `missingIdsAdded`). Every value is recomputed from the file
+  fields and the process record by the validator test; a hard-coded `true` fails.
+- `manifest.json` — sha256, harnessSha256, buildCommit and compareKey of every
+  artifact above, plus the README hash.
+- `scripts/stamp-snapshot-header.mjs` — adds `harnessSha256` and recomputes
+  `compareKey`; deterministic, run after each capture.
 - `tests/content/diagnoseExtraction.knownAnswer.test.ts` — fixture scope: asserts
   only the classifier's decision on the given blocks; it does not cover DOM
   traversal or extraction.
 - `tests/content/diagnosticsManifest.test.ts` — recomputes every sha256 in the
   manifest and fails on any mismatch.
+
+## Interval criteria for the after run
+
+The after measurement must run on the **merge commit of the math PR** (not on a
+later `main`), and the interval must contain only the fix. The after artifact
+carries two separate columns — do not merge them into one paragraph:
+
+**Measured-validity column** (four items): `compareKey` equal to the before file;
+`scriptSha256` equal to the before file; `renderFingerprint.sha256` equal to the
+before file; `buildId` different from the before file (same `buildCommit` is an
+anomaly: no fix was measured).
+
+**Interval column** (four checks):
+
+1. Protected paths — a diff that touches any of these invalidates the interval:
+   `package.json`, `pnpm-lock.yaml`, `vite.config.ts`, `vite.content.config.ts`,
+   `vite.print.config.ts`, `public/manifest.json`, `tsconfig*.json`,
+   `vitest.config.ts`, `.github/workflows/`, and any `*.config.ts` /
+   `*.config.js` / `*.config.mjs`.
+2. Use `git diff --name-status -M <before>..<after>`, not `--name-only`:
+   deletions and renames matter. Both the old and the new path of every entry
+   are checked against the protected list.
+3. Prefix matching is on **path prefixes**, not substrings: `src/content/`
+   matches `src/content/foo.ts`, not `src/my-content-notes.md`.
+4. The interval's file union must equal the union of the math PR's two commits
+   (`7a87097`, `931a6e9`):
+   - equal ⇒ pass;
+   - a strict superset whose extras are all outside the protected list ⇒ the
+     tolerance window may be applied (with the extras listed);
+   - anything else (missing files, any protected path) ⇒ interval void.
+
+The tolerance window serves the **interval check only**; it never relaxes the
+measured-validity column. Both columns are written into the after artifact and
+the after PR body, not just here.
+
+## File naming
+
+```
+<role>-<page>-<revid|nogit>-<buildCommit前12位>.json
+```
+
+- `role`: `before` / `after` / `process` / `supporting`.
+- `revid`: the pinned Wikipedia revision, or `nogit` when the page has none.
+- `buildCommit前12位`: first 12 characters of the commit the artifact was
+  measured on.
+- If two artifacts of the same role/page share the same 12-character prefix,
+  extend the prefix (13, 14, …) until unique. Do **not** add a suffix: `-runN`
+  already means "same commit, re-run", and two meanings in one slot cannot be
+  told apart later.
+
+The manifest is the authority for role/buildCommit/compareKey; the filename is an
+index only.
+
+### Process records
+
+A `role: process` artifact is the _original bytes_ of a superseded snapshot,
+renamed only. It is never edited: its `compareKey` keeps the formula it was
+measured under (before `harnessSha256` existed) and is therefore **not
+comparable** to before/after. Same-method evidence comes from
+`selfChecks.methodInputEqualsPrevious`, which compares `method`, `machine`,
+`chromeVersion`, `page.url`, `page.revid` and `page.wikitextSha256` field by
+field; `methodInputDifferences` lists any mismatch. Process records are exempt
+from the retired-name scan because they are records, not references.
+
+### Retired names
+
+`manifest.retiredNames` is append-only. Each entry records its provenance:
+
+```json
+{ "name": "old-file.json", "retiredInCommit": "<sha>", "supersededBy": "new-file.json" }
+```
+
+Two assertions keep this honest:
+
+- every `supersedes` target **exists** and is registered in `artifacts[]`;
+- every `retiredNames[].name` **does not exist** in the tree (retired means
+  gone). The two directions together close the loop.
+- every entry records `supersededSha256`, the bytes it had at retirement. The
+  original of `snapshot-navier-stokes-1388797352.json` is `4652c1d1…`; the // legacy-name-ok
+  original of `github-404-navigation-blocks.json` is `5f8aea0a…`. The validator // legacy-name-ok
+  checks the 64-hex shape and the two known constants. It does not demand
+  `git show <retiredInCommit>^:<name>` because some of these were replaced in an
+  earlier commit (the snapshot was re-baselined before the rename), which makes
+  the parent-commit rule wrong here.
+
+Matching is a substring test on the **file-name stem** (`.json` removed), not
+equality: docs commonly abbreviate an old name with `*`, which equality would
+wave through. To keep prose from matching ordinary words, the pattern is the
+first **20 characters** of the stem; stems shorter than 20 characters fall back
+to the full name, and such short names must be written out in full in
+`retiredNames` with a note. Exemptions are line-scoped, never file-scoped:
+
+1. `supersedes` lists retained replacements; the manifest itself is the record
+   and is not scanned.
+2. any other line that must quote an old name ends with `legacy-name-ok`.
+
+### Hash references in docs
+
+Any citation of an artifact uses `filename [sha256:<hex>]`, where the bracket
+holds the first 8–12 lowercase hex digits of the artifact's sha256. The 12
+characters in the filename are the build-commit prefix, the bracket value is the
+content hash — never mix them. Do not join them with `@`.
+
+Example (format only; the actual values live in `manifest.json` so this README
+does not go stale when an artifact is re-measured):
+
+```
+before-<page>-<revid>-<buildCommit12>.json [sha256:<12-hex>]
+```
+
+The validator scans every text file under `docs/` for `\[sha256:([0-9a-f]{8,12})\]`
+and fails unless the value prefixes some artifact's sha256. The README's own
+sha256 is not in the accepted set (it would be self-referential). A template
+with `<12-hex>` or `xxxxxxxxxxxx` does not match the regex and needs no
+exemption.
 
 ## Ordering checks
 

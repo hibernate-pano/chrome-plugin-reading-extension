@@ -306,7 +306,7 @@ describe('known-answer fixture', () => {
  */
 describe('127-block offline regression', () => {
   const snapshot = JSON.parse(
-    readFileSync(resolve(process.cwd(), 'docs/diagnostics/snapshot-navier-stokes-1388797352.json'), 'utf8')
+    readFileSync(resolve(process.cwd(), 'docs/diagnostics/before-navier-stokes-1388797352-7618cc88b7f2.json'), 'utf8')
   ) as {
     blocks: {
       id: string;
@@ -368,7 +368,7 @@ describe('127-block offline regression', () => {
     // Scope: this fixture only asserts the classifier's decision on the given
     // blocks. It does not cover DOM traversal or the extraction pipeline.
     const gh = JSON.parse(
-      readFileSync(resolve(process.cwd(), 'docs/diagnostics/github-404-navigation-blocks.json'), 'utf8')
+      readFileSync(resolve(process.cwd(), 'docs/diagnostics/supporting-github-404-nogit-0aee5bfd2989.json'), 'utf8')
     ) as { blocks: { id: string; textStart40: string; ancestorChain: string[] }[] };
 
     const results = gh.blocks.map((block) => {
