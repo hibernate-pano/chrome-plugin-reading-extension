@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "kind": "folio-extraction-snapshot-manifest",
-  "note": "sha256 of every artifact and of README.md, recomputed from the final bytes.",
+  "note": "sha256 of every artifact and README.md, recomputed from the final bytes.",
   "artifacts": [
     {
       "path": "snapshot-navier-stokes-1388797352.json",
-      "sha256": "dd4393d66c04ff755081a39102c4c5b7cdeb1991057598735e5c6cf38d67aea9",
+      "sha256": "4652c1d17752979157a93ff092d226e6762effcbb1fe155abb7dbfc479c41ccc",
       "role": "before",
-      "buildCommit": "98e25bdf2848c8060fc006948006a4d21196a915",
+      "buildCommit": "0aee5bfd2989162814361e98f97a0cd6257c97ae",
       "buildId": "dd97366f65638821b50dde512da6b172876d8bc8b88c212b07309655abaf4ee8",
-      "scriptSha256": "c69d6ab92d374677e00297fa6dfca216f083d6e9a6149c575d046b19cef82be3",
+      "scriptSha256": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
       "compareKey": "ddd458afe55e199bda2db2d106a126af4271a47e67ad3ea428b6139a138c8218",
-      "measuredAt": "2026-12-02T03:09:22.466Z",
+      "measuredAt": "2026-12-02T03:11:49.220Z",
       "page": {
         "url": "https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations?oldid=1388797352",
         "title": "Navier–Stokes equations - Wikipedia",
@@ -23,13 +23,13 @@
     },
     {
       "path": "github-404-navigation-blocks.json",
-      "sha256": "8f9880247e224d36f7054c688da4093711e51076689b78cfc8c08f48bf62e0a0",
+      "sha256": "5f8aea0adf45d635be102525c10188fd1640ccfe12892d42ec1d3de3cd1ac713",
       "role": "supporting",
-      "buildCommit": "98e25bdf2848c8060fc006948006a4d21196a915",
+      "buildCommit": "0aee5bfd2989162814361e98f97a0cd6257c97ae",
       "buildId": "dd97366f65638821b50dde512da6b172876d8bc8b88c212b07309655abaf4ee8",
-      "scriptSha256": "c69d6ab92d374677e00297fa6dfca216f083d6e9a6149c575d046b19cef82be3",
+      "scriptSha256": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
       "compareKey": "6d72064caf353b614f3f06d2b1f0d7563dddb2aa2cafd29fa230ab894b31279f",
-      "measuredAt": "2026-12-02T03:09:37.093Z",
+      "measuredAt": "2026-12-02T03:12:01.497Z",
       "page": {
         "url": "https://github.com/ruanyf/weekly/blob/master/docs/issue-999.md",
         "title": "File not found · GitHub",
@@ -40,5 +40,5 @@
       "bodyMissingVisibleUnique": 0
     }
   ],
-  "readmeSha256": "f5c4cf4e2504a590e733225a0e4d3768236e2336dcd8a66875f20f35507a8004"
+  "readmeSha256": "2c7ec1c76dd2f37979c919fff8e3357776f5882d48e6d5cdf9b07699d4a9c107"
 }

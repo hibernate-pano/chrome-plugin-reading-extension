@@ -5,18 +5,12 @@
   "methodDetail": {
     "description": "Load the unpacked dist/ build into a fresh Chrome profile, activate reading mode through the real extension service worker, then run scripts/diagnose-extraction.js in the page main world.",
     "commands": [
-      "git worktree add --detach /tmp/folio-before 98e25bdf2848c8060fc006948006a4d21196a915",
+      "git worktree add --detach /tmp/folio-before 0aee5bfd2989162814361e98f97a0cd6257c97ae",
       "cd /tmp/folio-before",
       "pnpm install --frozen-lockfile",
       "# dirty is sampled here, before the build",
       "pnpm run build",
-      "node scripts/capture-extraction-snapshot.mjs \\",
-      "  --worktree /tmp/folio-before \\",
-      "  --url 'https://github.com/ruanyf/weekly/blob/master/docs/issue-999.md' \\",
-      "  --out docs/diagnostics/github-404-navigation-blocks.json \\",
-      "  --id-prefix gh404 --category all --full-text --no-freeze-js \\",
-      "  --wait-after-overlay-ms 6000 --port 9379 \\",
-      "  --chrome \"$HOME/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing\""
+      "node scripts/capture-extraction-snapshot.mjs --worktree /tmp/folio-before --url 'https://github.com/ruanyf/weekly/blob/master/docs/issue-999.md' --out docs/diagnostics/github-404-navigation-blocks.json --id-prefix gh404 --category all --full-text --no-freeze-js --wait-after-overlay-ms 6000 --port 9381 --chrome \"$HOME/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing\""
     ],
     "installCommand": "pnpm install --frozen-lockfile",
     "buildCommand": "pnpm run build",
@@ -27,28 +21,28 @@
     "viewport": "1440x900",
     "chromeBinary": "/Users/panbo/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
     "diagnosticScript": "scripts/diagnose-extraction.js",
-    "scriptSha256Pre": "c69d6ab92d374677e00297fa6dfca216f083d6e9a6149c575d046b19cef82be3",
-    "scriptSha256Post": "c69d6ab92d374677e00297fa6dfca216f083d6e9a6149c575d046b19cef82be3"
+    "scriptSha256Pre": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
+    "scriptSha256Post": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86"
   },
   "machine": "darwin 27.2.0 arm64 Mac15,7",
   "nodeVersion": "v22.23.2",
   "pnpmVersion": "12.25.1",
   "lockfileSha256": "3817d631e603054101fd9247e81584c6d1ff29c67a809429f0304df005833f68",
   "chromeVersion": "159.0.8154.6",
-  "buildCommit": "98e25bdf2848c8060fc006948006a4d21196a915",
+  "buildCommit": "0aee5bfd2989162814361e98f97a0cd6257c97ae",
   "buildId": "dd97366f65638821b50dde512da6b172876d8bc8b88c212b07309655abaf4ee8",
   "dirty": "",
   "scriptPath": "scripts/diagnose-extraction.js",
-  "scriptSha256": "c69d6ab92d374677e00297fa6dfca216f083d6e9a6149c575d046b19cef82be3",
-  "scriptSha256Pre": "c69d6ab92d374677e00297fa6dfca216f083d6e9a6149c575d046b19cef82be3",
-  "scriptSha256Post": "c69d6ab92d374677e00297fa6dfca216f083d6e9a6149c575d046b19cef82be3",
+  "scriptSha256": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
+  "scriptSha256Pre": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
+  "scriptSha256Post": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
   "page": {
     "url": "https://github.com/ruanyf/weekly/blob/master/docs/issue-999.md",
     "title": "File not found · GitHub",
     "revid": null,
     "wikitextSha256": null
   },
-  "measuredAt": "2026-12-02T03:09:37.093Z",
+  "measuredAt": "2026-12-02T03:12:01.497Z",
   "renderFingerprint": {
     "fingerprintAlgorithm": "sha256(join(\"\\n\", \"tag|normalizedClass|role\")) over the article container, document order, depth <= 12",
     "fingerprintScope": "main",
@@ -1085,7 +1079,7 @@
     "listLength": 5,
     "uniqueCount": 5,
     "duplicateCount": 0,
-    "note": "The five blocks that were previously counted as body text on this page; all five now classify as navigation."
+    "note": "The five blocks previously counted as body text; all five are navigation now."
   },
   "blocks": [
     {
@@ -1309,5 +1303,5 @@
       }
     }
   ],
-  "note": "Supporting capture of GitHub's \"File not found\" page. After the classifier fix its body-missing count is 0: the five blocks that used to be counted as body text (Changelog, GitHub Universe, Collapse file tree, Files, Search this repository) are now in the navigation bucket. Full text is kept for audit."
+  "note": "GitHub \"File not found\" 页：五个原先被算作正文缺失的块，分类器修正后全部落 navigation 桶，正文缺失 0。保留完整文本供核对。"
 }

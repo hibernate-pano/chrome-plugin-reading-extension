@@ -5,17 +5,12 @@
   "methodDetail": {
     "description": "Load the unpacked dist/ build into a fresh Chrome profile, activate reading mode through the real extension service worker, then run scripts/diagnose-extraction.js in the page main world.",
     "commands": [
-      "git worktree add --detach /tmp/folio-before 98e25bdf2848c8060fc006948006a4d21196a915",
+      "git worktree add --detach /tmp/folio-before 0aee5bfd2989162814361e98f97a0cd6257c97ae",
       "cd /tmp/folio-before",
       "pnpm install --frozen-lockfile",
       "# dirty is sampled here, before the build",
       "pnpm run build",
-      "node scripts/capture-extraction-snapshot.mjs \\",
-      "  --worktree /tmp/folio-before \\",
-      "  --url 'https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations' \\",
-      "  --out docs/diagnostics/snapshot-navier-stokes-<revid>.json \\",
-      "  --id-prefix navier --port 9378 \\",
-      "  --chrome \"$HOME/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing\""
+      "node scripts/capture-extraction-snapshot.mjs --worktree /tmp/folio-before --url 'https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations' --out docs/diagnostics/snapshot-navier-stokes-<revid>.json --id-prefix navier --port 9380 --chrome \"$HOME/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing\""
     ],
     "installCommand": "pnpm install --frozen-lockfile",
     "buildCommand": "pnpm run build",
@@ -26,28 +21,28 @@
     "viewport": "1440x900",
     "chromeBinary": "/Users/panbo/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
     "diagnosticScript": "scripts/diagnose-extraction.js",
-    "scriptSha256Pre": "c69d6ab92d374677e00297fa6dfca216f083d6e9a6149c575d046b19cef82be3",
-    "scriptSha256Post": "c69d6ab92d374677e00297fa6dfca216f083d6e9a6149c575d046b19cef82be3"
+    "scriptSha256Pre": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
+    "scriptSha256Post": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86"
   },
   "machine": "darwin 27.2.0 arm64 Mac15,7",
   "nodeVersion": "v22.23.2",
   "pnpmVersion": "12.25.1",
   "lockfileSha256": "3817d631e603054101fd9247e81584c6d1ff29c67a809429f0304df005833f68",
   "chromeVersion": "159.0.8154.6",
-  "buildCommit": "98e25bdf2848c8060fc006948006a4d21196a915",
+  "buildCommit": "0aee5bfd2989162814361e98f97a0cd6257c97ae",
   "buildId": "dd97366f65638821b50dde512da6b172876d8bc8b88c212b07309655abaf4ee8",
   "dirty": "",
   "scriptPath": "scripts/diagnose-extraction.js",
-  "scriptSha256": "c69d6ab92d374677e00297fa6dfca216f083d6e9a6149c575d046b19cef82be3",
-  "scriptSha256Pre": "c69d6ab92d374677e00297fa6dfca216f083d6e9a6149c575d046b19cef82be3",
-  "scriptSha256Post": "c69d6ab92d374677e00297fa6dfca216f083d6e9a6149c575d046b19cef82be3",
+  "scriptSha256": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
+  "scriptSha256Pre": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
+  "scriptSha256Post": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
   "page": {
     "url": "https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations?oldid=1388797352",
     "title": "Navier–Stokes equations - Wikipedia",
     "revid": 1388797352,
     "wikitextSha256": "2298b02d5e1ecadf57f86c98aca64f9aa7292eaf8fc2b54600c3d89efb6d2376"
   },
-  "measuredAt": "2026-12-02T03:09:22.466Z",
+  "measuredAt": "2026-12-02T03:11:49.220Z",
   "renderFingerprint": {
     "fingerprintAlgorithm": "sha256(join(\"\\n\", \"tag|normalizedClass|role\")) over the article container, document order, depth <= 12",
     "fingerprintScope": "main#content",
