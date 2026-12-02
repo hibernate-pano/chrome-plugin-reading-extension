@@ -59,6 +59,11 @@ function parseArgs(argv) {
       args.freezePageJs = false;
       continue;
     }
+    if (name === 'wait-after-overlay-ms') {
+      args.waitAfterOverlayMs = Number(value);
+      i += 1;
+      continue;
+    }
     if (value === undefined || value.startsWith('--')) throw new Error(`${key} needs a value`);
     const camel = name.replace(/-([a-z])/g, (_match, letter) => letter.toUpperCase());
     args[camel] = value;
@@ -67,6 +72,7 @@ function parseArgs(argv) {
   if (args.prepare === undefined) args.prepare = true;
   if (args.headless === undefined) args.headless = true;
   if (args.freezePageJs === undefined) args.freezePageJs = true;
+  if (args.waitAfterOverlayMs === undefined) args.waitAfterOverlayMs = 0;
   if (!args.worktree) throw new Error('--worktree is required');
   if (!args.url) throw new Error('--url is required');
   if (!args.out) throw new Error('--out is required');
@@ -425,7 +431,14 @@ async function main() {
       60000,
       'reader overlay'
     );
-    await waitForStableDom(pageClient, 20000);
+    if (args.waitAfterOverlayMs > 0) {
+      // For client-rendered pages (GitHub's SPA) the overlay appears before the
+      // app has finished painting; a fixed wait keeps the sample honest.
+      await new Promise((resolvePromise) => setTimeout(resolvePromise, args.waitAfterOverlayMs));
+    }
+    if (!args.freezePageJs) {
+      await waitForStableDom(pageClient, 20000);
+    }
 
     const enrichment = `(() => {
       const result = globalThis.__folioDiag.run(document);
@@ -508,7 +521,10 @@ async function main() {
       )
     );
 
-    const entries = measured.entries.filter((entry) => entry.categoryKey === args.category);
+    const entries =
+      args.category === 'all'
+        ? measured.entries
+        : measured.entries.filter((entry) => entry.categoryKey === args.category);
     const versionInfo = await httpJson(args.port, '/json/version');
     const chromeVersion = String(versionInfo.Browser || '').replace(/^Chrome\//, '').split(' ')[0];
     const pageTitle = await pageClient.evaluate('document.title');
@@ -549,6 +565,7 @@ async function main() {
         activation: 'service worker: chrome.tabs.sendMessage(tabId, {type:"ENABLE_READING_MODE"})',
         headless: args.headless,
         freezePageJs: args.freezePageJs,
+        waitAfterOverlayMs: args.waitAfterOverlayMs,
         viewport: args.viewport,
         chromeBinary: args.chrome,
         diagnosticScript: diagnosticPath,
