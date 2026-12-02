@@ -86,7 +86,7 @@
     },
     {
       "path": "after-navier-stokes-1388797352-4090a4c.json",
-      "sha256": "f2787d0e6299fc896bf77242c21f62ce0ad65aabdeadde06c00a58a868fd10c4",
+      "sha256": "71647b03d6e1cb0614ded9989aa91069ec60be14199a4838f80511ebde33587b",
       "role": "after",
       "buildCommit": "4090a4c4f681999b32e919608285c48f27a1714e",
       "buildId": "41687c4d754d30f90ffc6b45155781ed84e0eeea0b7356dcb99993871518d933",
@@ -106,5 +106,5 @@
       "exceptionNote": "GitHub 404 gh404-002 (<form id=search>, verified sanitizer deletion) is a narrow accepted exception: missingVisible=1 recorded, not counted as metadata/nav pass; lowering requires classifier change that breaks gate 1 scriptSha comparability (Zela decision)."
     }
   ],
-  "readmeSha256": "c826a9cb241e262313a2ee3f4d9059557519eae2c0e09afd91da8fa3b042f915"
+  "readmeSha256": "15d507d411a0f5cf347f769f0826eee2b0ed60a7ec0236217f90e427b8445304"
 }

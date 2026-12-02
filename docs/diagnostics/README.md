@@ -238,7 +238,7 @@ manifest entry's sha256 is the short reference.
   that used to be counted as body text; all five now classify as navigation,
   body-missing = 0. `nogit` is the revid slot (that page has no pinned revision);
   the trailing 12 characters are the build commit it was captured on.
-- `after-navier-stokes-1388797352-4090a4c.json` [sha256:f2787d0e6299] — after side,
+- `after-navier-stokes-1388797352-4090a4c.json` [sha256:71647b03d6e1] — after side,
   measured at math-merge `4090a4c` with the same frozen harness
   `85b6d3e2…`. Arithmetic status is `inconclusive` (visible-only after capture
   cannot assign per-block closed-set disposition for the 49-residual / 68
