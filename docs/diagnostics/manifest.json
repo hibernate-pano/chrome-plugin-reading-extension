@@ -42,6 +42,6 @@
       "blockListLength": 5
     }
   ],
-  "readmeSha256": "e0df944f8d16635cd4328a87ef51ad25991d8844be890e4e3ea77edf99d6c7da",
-  "readmeNote": "readmeSha256 covers README.md as of this commit; re-compute it if the README changes."
+  "readmeSha256": "9bbab59fda90b78849a349b25b5baf453021b35cc42ef9827a05ce781bcf69f3",
+  "readmeNote": "sha256 of README.md at this commit. It was corrected in this commit: the previous value was computed before the last README edit and matched no committed version."
 }
