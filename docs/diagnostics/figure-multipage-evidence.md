@@ -91,13 +91,42 @@ between lines. Nothing is copied — nodes are moved.
 
 Artifacts:
 
-- `figure-multipage-after.pdf` — sha256 `c5be634d9579f55ac3281332c999ba632375ad907dd37db52e496f83df9fe7c3`
+- `figure-multipage-after.pdf` — sha256 `2b5bf7ef740e9dba462c7c5be7cd78f7db86c223f8fff260c39d9858daaf0348`
 - `figure-multipage-after.txt` — sha256 `134d7ced6373c4c63db7ae8b48e85cf3378d8ef7cee78e7c700629fb5aada873`
 - `figure-multipage-after.png` — sha256 `666124c1c923e4402a889db240b99c2f8cecb64fd2146c7af5d9f00098b3b90a`
 
 Preview and print still agree: the printed pages are the same `.p-sheet`
 elements. What changed is where the break is allowed to fall — between the
 caption's lines instead of through one.
+
+## Element conservation (not just text)
+
+Text-only conservation cannot see `<video>`, `<audio>`, `<canvas>`, `<hr>`,
+`<img>` or `<picture>`: they have no text. The split therefore has an explicit
+element list — `img`, `video`, `audio`, `canvas`, `picture`, `iframe`, `hr`,
+`table` — and compares counts against **`buildDocument`'s own input** (the
+sanitized string), not the raw payload. `iframe` is dropped by the shared
+sanitizer before this pass, so it is 0 on both sides; counting it as a figure
+loss would charge upstream behavior to this change.
+
+Three constructions are pinned: a video outside a figure (1), a video inside a
+one-image figure, which is not split (1), and a video inside a multi-image
+figure, which is split (1). On 47e6c74 only the last one is red: the old loop
+moved `img` and `figcaption` and dropped every other child with the replaced
+figure.
+
+The pre-change red run of `tests/print/figureMultipage.test.ts` on 47e6c74 is
+3 failed / 8 passed, with `video: expected length 1 but got 0`; the fixed run is
+11 passed. That red output is quoted in PR #21 and the assertion carries a
+permanent comment pointing at it.
+
+## Caption threshold
+
+`INLINE_CAPTION_MAX_CHARS = 160`. At the default 11pt caption size this is about
+three lines of the 174mm column; at the toolbar maximum (13pt / 1.9 line
+height) about four. A 160-character caption stays inside its figure; a
+161-character one becomes a separate `p.p-caption`, so it may continue on the
+next page while the picture stays whole. Reading order is unchanged either way.
 
 ## Test assertions
 
@@ -107,12 +136,36 @@ caption's lines instead of through one.
    — fails if a future edit re-packs several images into one atomic `figure`,
    putting a picture back at risk of being cut across sheets.
 2. `conserves every character when it splits the figure` — fails if the split
-   duplicates or drops caption text; a duplicate prints the caption twice, a
-   loss prints half a sentence that looks like the article's own words.
-3. `never leaves a page start inside an image figure in a layout-less test` —
-   fails if the builder emits a pagination unit that forces a cut inside a
-   picture. jsdom has no layout engine, so the test feeds `paginate` the
-   geometry the stylesheet guarantees (each figure holds one image capped at
-   150mm; caption paragraphs are splittable) and asserts no page start falls
-   inside a picture block. The DOM assertions before it are what make that
-   synthetic layout a faithful model.
+   duplicates or drops caption text.
+3. `leaves a figure that carries prose between its pictures untouched` — fails
+   if prose between pictures is moved after the pictures, silently reordering
+   the article.
+4. `keeps a link around its picture when it splits a figure` — fails if the
+   split emits a bare `<img>` and the source link disappears.
+5. `keeps a 160-character caption inline and promotes a 161-character one` —
+   fails if the structural bound crosses over the wrong side.
+6. `splits a figure whose pictures are separated only by whitespace` — fails if
+   layout newlines are mistaken for prose and every real figure stays unsplit.
+7. `flattens a nested figure instead of leaving a figure inside one` — fails if
+   nested figure content is dropped or a figure-in-figure is emitted.
+8. `keeps non-picture rendered nodes outside, inside one-image and multi-image
+figures` — the three-way control; only the multi-image case is red before
+   the fix.
+9. `conserves rendered elements, not just characters, when it splits a figure`
+   — counts the explicit rendered-element list against the sanitized input and
+   pins their order.
+10. `keeps rendered nodes nested in a wrapper next to a picture` — fails if the
+    split descends only one level and drops media inside a wrapper.
+11. `never leaves a page start inside an image figure in a layout-less test` —
+    fails if the builder emits a pagination unit that forces a cut inside a
+    picture. jsdom has no layout engine, so the test feeds `paginate` the
+    geometry the stylesheet guarantees (each figure holds one image capped at
+    150mm; caption paragraphs are splittable) and asserts no page start falls
+    inside a picture block.
+
+## Artifact size
+
+The two PDFs, two PNGs and two text extracts total about 560KB. They are
+committed because the page numbers, per-page `X` counts and sha256 in this
+document are only reproducible from the exact PDFs the readings came from; a
+recipe alone would let the numbers drift silently.
