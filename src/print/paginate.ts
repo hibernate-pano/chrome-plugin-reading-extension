@@ -139,6 +139,29 @@ const HEADING_SELECTOR = 'h1, h2, h3, h4, h5, h6';
  */
 const MIN_LINES_EACH_SIDE = 2;
 
+/**
+ * Smallest distance a new page must start beyond the previous one.
+ *
+ * A page start that lands within half a pixel of the previous start produces a
+ * zero-height sheet: `renderSheets` computes its slice as `nextStart - start`,
+ * so the paper carries an invisible page while the content it was supposed to
+ * advance past is reprinted on the following one. That is not hypothetical —
+ * removing this guard from `paginate` turns the measured
+ * `[0, 1000, 1500, 2500]` into `[0, 0.2, 1000.2, 1500, 2500]` for a candidate
+ * 0.2px past the page start.
+ *
+ * Half a pixel is the rounding width of `getBoundingClientRect`, which is where
+ * every candidate offset comes from. It is not a typographic minimum: a real
+ * break position is always further than this from the previous one, so the
+ * guard only ever rejects sub-pixel noise.
+ *
+ * The geometry predicate in `tests/print/rowspanGeometry.test.ts` uses the same
+ * half-pixel magnitude for a different job — excluding boundary noise from a
+ * hit test — and deliberately keeps its own constant, because the two would
+ * have to move for different reasons.
+ */
+const MIN_PAGE_ADVANCE_PX = 0.5;
+
 /** An upper bound on pages, so a pathological layout cannot spin forever. */
 const MAX_PAGES = 2000;
 
@@ -190,7 +213,7 @@ export function paginate(
     // with nothing on it, so the next legal one past the limit is taken instead.
     if (chosen !== -1) {
       const picked = candidates[chosen];
-      if (picked !== undefined && picked.offset > pageStart + 0.5) {
+      if (picked !== undefined && picked.offset > pageStart + MIN_PAGE_ADVANCE_PX) {
         starts.push(picked.offset);
         // Resume the scan past the break just taken. Everything at or before it
         // belongs to a page that is already placed.
@@ -210,7 +233,7 @@ export function paginate(
       if (candidate.rowspanCells) cells.push(...candidate.rowspanCells);
     }
     const covering = coveringCellOwner(cells, limit);
-    if (covering !== undefined && covering > pageStart + 0.5) {
+    if (covering !== undefined && covering > pageStart + MIN_PAGE_ADVANCE_PX) {
       starts.push(covering);
       while (index < candidates.length) {
         const candidate = candidates[index];

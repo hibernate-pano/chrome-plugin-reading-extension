@@ -69,6 +69,51 @@ describe('coveringCellOwner', () => {
   });
 });
 
+/**
+ * The page-advance guard, pinned by output rather than by its value.
+ *
+ * Removing `MIN_PAGE_ADVANCE_PX` from `paginate` does not change the constant's
+ * value or type; it changes what the paginator emits. These cases state that
+ * difference in numbers so the guard cannot be deleted, or widened into "any
+ * positive advance", without a test going red.
+ */
+describe('page advance guard', () => {
+  it('does not start a page 0.2px after the previous one', () => {
+    // MEASURED, both directions. Current guard: [0, 1000, 1500, 2500].
+    // Guard replaced by `> pageStart`: [0, 0.2, 1000.2, 1500, 2500] — a
+    // 0.2px first sheet and content from 0.2..1000.2 reprinted on the next.
+    const candidates: BreakCandidate[] = [
+      { offset: 0, breakable: true },
+      { offset: 0.2, breakable: true },
+      { offset: 600, breakable: false },
+      { offset: 1500, breakable: true },
+    ];
+    const starts = paginate(candidates, H, 3000);
+    expect(starts).toEqual([0, 1000, 1500, 2500]);
+    // The first sheet would be 0.2px tall without the guard; it must be a real
+    // page instead.
+    expect((starts[1] as number) - (starts[0] as number)).toBeGreaterThan(1);
+    assertStrictlyIncreasing(starts, 'sub-pixel candidate is not a page start');
+  });
+
+  it('does not snap to a rowspan owner 0.2px after the page start', () => {
+    // Same guard on the rowspan snap. Current: [0, 1000, 2000]. Without it:
+    // [0, 0.2, 1000.2, 2000.2] — zero-height first page and reprinted content.
+    const candidates: BreakCandidate[] = [
+      { offset: 0, breakable: true },
+      {
+        offset: 500,
+        breakable: false,
+        rowspanCells: [{ top: 0.2, bottom: 2000, ownerTop: 0.2 }],
+      },
+    ];
+    const starts = paginate(candidates, H, 3000);
+    expect(starts).toEqual([0, 1000, 2000]);
+    expect((starts[1] as number) - (starts[0] as number)).toBeGreaterThan(1);
+    assertStrictlyIncreasing(starts, 'snap target must advance the page');
+  });
+});
+
 describe('assertStrictlyIncreasing', () => {
   it('reports the index and both values for a non-increasing pair', () => {
     expect(() => assertStrictlyIncreasing([0, 10, 10], 'counterexample')).toThrow(
