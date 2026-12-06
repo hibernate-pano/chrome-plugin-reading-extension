@@ -569,8 +569,14 @@ function tableRowCandidates(wrap: HTMLElement, containerTop: number): BreakCandi
       ...(coveredByRowspan ? { coveredByRowspan: true } : {}),
     });
 
-    // The fallback is safe only for a row that no cell spans; line boxes in a
-    // covered row still belong to the spanning cell and would cut it.
+    // A covered row's line boxes belong to the spanning cell, so breaking
+    // between them cuts the same box a row boundary would; those rows get no
+    // interior candidates. The *owning* row is different only in that the cell
+    // starts there: if the owner row alone is taller than a page, the cell is
+    // taller than a page and no position can keep it whole. The fallback then
+    // picks a readable line boundary instead of an arbitrary pixel, which is
+    // the same trade an oversized unspanned row makes. `owner-row taller than
+    // one page` pins that behaviour.
     if (!coveredByRowspan && rect.height > PAGE_CONTENT_HEIGHT_PX) {
       candidates.push(...lineCandidates(row, containerTop));
     }
