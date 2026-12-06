@@ -12,14 +12,15 @@ fixture; two builds on either side of the fix, plus a real-page sample.
 | `after-rowspan-pagination-87fde7fa9eb0.json`  | after the fix    | `87fde7fa9eb0`              | `ca381ecbf090974fb38e2ef13584669b9fd998a660370f421134d97ba5aff83f` |
 | `real-pages-oversized-rows.json`              | real-page sample | n/a (page revisions inside) | `9e849ebf7ac388e1069e0ab7be1e3a57ff9f295a560e8aae26a29249129cee7c` |
 
-The hashes are of the **committed** file, after the pre-commit hook has run
-Prettier on it. The harness writes plain `JSON.stringify(…, 2)`; the hook
-reformats short arrays, so hashing the script's output before committing gives a
-different value. Compute with `shasum -a 256 <committed file>` and never copy a
-hash from a pre-commit run. `tests/content/rowspanDiagnostics.test.ts` fails if
-this table and the files disagree.
+Hashes in this README are computed after the pre-commit Prettier pass rewrites
+these JSON files. Recompute — and run the guard test — after any edit; a hash
+taken before commit will not match the committed bytes. The harness writes plain
+`JSON.stringify(…, 2)`; the hook reformats short arrays. Compute with
+`shasum -a 256 <committed file>` and never copy a hash from a pre-commit run.
+`tests/content/rowspanDiagnostics.test.ts` checks both the JSON artifacts and the
+harness, requires the full 64-hex form, and fails when either disagrees.
 
-Harness: `scripts/measure-rowspan-pagination.mjs` [sha256:`8644c2c00ed1`].
+Harness: `scripts/measure-rowspan-pagination.mjs` [sha256:`b466a5ef057a21b2ddd08b66b76e660ebb3a7328cb02c5278902708c82489c58`].
 
 ## Fixture
 

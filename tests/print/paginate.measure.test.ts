@@ -793,6 +793,7 @@ describe('measureDocument', () => {
     expect(interiorLines.length, 'the oversized owner row still emits line candidates').toBeGreaterThan(0);
 
     const starts = paginate(layout.candidates, PAGE_CONTENT_HEIGHT_PX, layout.height);
+    expectStrictlyIncreasing(starts, 'rowspan cell on the normal path');
     // The page starts at the cell top, which is the legal cut, and never at a
     // line box inside the cell.
     expect(starts[1]).toBe(ownerTop);
@@ -814,8 +815,61 @@ describe('measureDocument', () => {
     const layout = measureDocument(table.doc);
     const rowTop = table.rowTops[1] as number;
     const starts = paginate(layout.candidates, PAGE_CONTENT_HEIGHT_PX, layout.height);
+    expectStrictlyIncreasing(starts, 'unspanned oversized row');
     expect(starts[1], 'the line fallback is still usable').toBeGreaterThan(rowTop);
     expect(starts[1]).toBeLessThan(rowTop + 1200);
+  });
+
+  it('page starts inside a cell taller than two pages are raw limits, not candidates', () => {
+    // The real oversized cell is 2,512.984375px against a 971.34px page — 2.59
+    // pages. It cannot fit, so it must be cut twice; the guarantee is that each
+    // interior start is the raw page limit, never a candidate advertised as a
+    // legal break inside the cell.
+    const table = buildLongTable({
+      top: 100,
+      rowHeights: [1200, 1200, 112.98, 100],
+      rowspans: { 0: { rows: 3, height: 2512.98 } },
+      docHeight: 5000,
+    });
+    const layout = measureDocument(table.doc);
+    const starts = paginate(layout.candidates, PAGE_CONTENT_HEIGHT_PX, layout.height);
+    expectStrictlyIncreasing(starts, 'cell taller than two pages');
+
+    const cellTop = table.rowTops[0] as number;
+    const cellBottom = cellTop + 2512.98;
+    const inside = starts.filter((start) => start > cellTop && start < cellBottom);
+
+    // Assert the premise first: an empty list would make the loop below pass
+    // without checking anything.
+    expect(inside.length, 'a 2.59-page cell must have interior page starts').toBeGreaterThan(0);
+    for (const start of inside) {
+      // A raw limit is exactly `previous start + PAGE_CONTENT_HEIGHT_PX`;
+      // candidate offsets carry sub-pixel values and cannot satisfy this.
+      const isRawLimit = starts.some(
+        (previous) => Math.abs(previous + PAGE_CONTENT_HEIGHT_PX - start) < 1e-9
+      );
+      expect(isRawLimit, `page start ${start} inside the cell must be a raw limit`).toBe(true);
+    }
+  });
+
+  it('cell that fits in one page leaves no page start inside it', () => {
+    // The counter-case. If every page start inside a cell were accepted as a
+    // "raw limit", a fix could degenerate into always cutting cells. A cell
+    // that fits must stay whole: no start strictly inside its box.
+    const table = buildLongTable({
+      top: 100,
+      rowHeights: [300, 300, 100],
+      rowspans: { 0: { rows: 2, height: 600 } },
+      docHeight: 3000,
+    });
+    const layout = measureDocument(table.doc);
+    const starts = paginate(layout.candidates, PAGE_CONTENT_HEIGHT_PX, layout.height);
+    expectStrictlyIncreasing(starts, 'cell that fits in one page');
+
+    const cellTop = table.rowTops[0] as number;
+    const cellBottom = cellTop + 600;
+    const inside = starts.filter((start) => start > cellTop && start < cellBottom);
+    expect(inside, `no page start may fall inside [${cellTop}, ${cellBottom}]`).toEqual([]);
   });
 
   it('reports a text node with no measurable box as the top of the document', () => {
