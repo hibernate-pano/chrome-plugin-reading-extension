@@ -21,34 +21,67 @@ function even(step: number, length: number): BreakCandidate[] {
 
 const H = 1000;
 
+/** Every paginator result must contain strictly increasing page starts. */
+function assertStrictlyIncreasing(starts: readonly number[], testCase: string): void {
+  for (let i = 1; i < starts.length; i += 1) {
+    const previous = starts[i - 1] as number;
+    const current = starts[i] as number;
+    if (current <= previous) {
+      throw new Error(
+        `${testCase}: starts[${i}] must exceed starts[${i - 1}]; previous=${previous}, current=${current}`
+      );
+    }
+  }
+}
+
+describe('assertStrictlyIncreasing', () => {
+  it('reports the index and both values for a non-increasing pair', () => {
+    expect(() => assertStrictlyIncreasing([0, 10, 10], 'counterexample')).toThrow(
+      'counterexample: starts[2] must exceed starts[1]; previous=10, current=10'
+    );
+  });
+});
+
 describe('paginate', () => {
   it('produces a single page when the content fits', () => {
     // Content 500 tall, page holds 1000. There is nothing to place.
-    expect(paginate(even(100, 500), H, 500)).toEqual([0]);
+    const starts = paginate(even(100, 500), H, 500);
+    assertStrictlyIncreasing(starts, 'produces a single page when the content fits');
+    expect(starts).toEqual([0]);
   });
 
   it('produces a single page when there are no candidates at all', () => {
-    expect(paginate([], H, 400)).toEqual([0]);
+    const starts = paginate([], H, 400);
+    assertStrictlyIncreasing(starts, 'produces a single page when there are no candidates');
+    expect(starts).toEqual([0]);
   });
 
   it('always starts the document at offset 0', () => {
-    expect(paginate([], H, 0)).toEqual([0]);
+    const starts = paginate([], H, 0);
+    assertStrictlyIncreasing(starts, 'always starts the document at offset 0');
+    expect(starts).toEqual([0]);
   });
 
   it('breaks at the last candidate that fits, not at the page limit', () => {
     // Content runs to 2500, so the loop keeps going past 1000. Each break takes
     // the furthest legal candidate at or before the limit.
-    expect(paginate(even(100, 2500), H, 2500)).toEqual([0, 1000, 2000]);
+    const starts = paginate(even(100, 2500), H, 2500);
+    assertStrictlyIncreasing(starts, 'breaks at the last candidate that fits');
+    expect(starts).toEqual([0, 1000, 2000]);
   });
 
   it('skips candidates the policy forbids', () => {
     // 900 is the nearest opportunity but is blocked, so the break falls back
     // to 800. Content continues past it, so this is a genuine second page.
-    expect(paginate([at(400), at(800), blocked(900), at(1500)], H, 1800)).toEqual([0, 800]);
+    const starts = paginate([at(400), at(800), blocked(900), at(1500)], H, 1800);
+    assertStrictlyIncreasing(starts, 'skips candidates the policy forbids');
+    expect(starts).toEqual([0, 800]);
   });
 
   it('uses a later breakable candidate when a closer one is blocked', () => {
-    expect(paginate([blocked(600), at(700), at(900), at(1500)], H, 1800)).toEqual([0, 900]);
+    const starts = paginate([blocked(600), at(700), at(900), at(1500)], H, 1800);
+    assertStrictlyIncreasing(starts, 'uses a later breakable candidate');
+    expect(starts).toEqual([0, 900]);
   });
 
   it('cuts at the page limit when nothing is breakable', () => {
@@ -56,6 +89,7 @@ describe('paginate', () => {
     // content still has to appear, so the engine cuts at the limit rather than
     // stopping — which is the case that used to drop the tail silently.
     const starts = paginate([blocked(2500)], H, 2500);
+    assertStrictlyIncreasing(starts, 'cuts at the page limit when nothing is breakable');
     expect(starts).toEqual([0, 1000, 2000]);
   });
 
@@ -63,6 +97,7 @@ describe('paginate', () => {
     // The forced branch also has to move the scan cursor, or every later page
     // would re-examine the same forbidden candidates from the start.
     const starts = paginate([blocked(400), blocked(800), blocked(1200)], H, 3000);
+    assertStrictlyIncreasing(starts, 'skips past forbidden candidates when forced to cut');
     expect(starts).toEqual([0, 1000, 2000]);
   });
 
@@ -70,16 +105,19 @@ describe('paginate', () => {
     // Candidates stop at 1200 but the document is 2600 tall. Pages must keep
     // being emitted until the height is covered, or the last 1400px vanish.
     const starts = paginate(even(100, 1200), H, 2600);
+    assertStrictlyIncreasing(starts, 'covers content beyond the last candidate');
     expect(starts[starts.length - 1]).toBeGreaterThanOrEqual(2600 - H);
   });
 
   it('never starts a page past the content it has to cover', () => {
     const starts = paginate(even(37, 4000), H, 4000);
+    assertStrictlyIncreasing(starts, 'never starts past content');
     for (const start of starts) expect(start).toBeLessThan(4000);
   });
 
   it('produces pages in ascending order with no duplicates', () => {
     const starts = paginate(even(37, 4000), 900, 4000);
+    assertStrictlyIncreasing(starts, 'produces pages in ascending order');
     expect(starts.length).toBeGreaterThan(2);
     for (let i = 1; i < starts.length; i += 1) {
       expect(starts[i]).toBeGreaterThan(starts[i - 1] as number);
@@ -91,6 +129,7 @@ describe('paginate', () => {
     // final page's height covers the rest of it.
     for (const height of [100, 999, 1000, 1001, 2500, 7300]) {
       const starts = paginate(even(50, height), H, height);
+      assertStrictlyIncreasing(starts, `emits enough pages for content height ${height}`);
       const last = starts[starts.length - 1] as number;
       expect(last + H, `content ${height} tall`).toBeGreaterThanOrEqual(height);
     }
@@ -98,6 +137,7 @@ describe('paginate', () => {
 
   it('does not emit a zero-height page', () => {
     const starts = paginate([at(500), at(500.2), at(600), at(1500)], H, 1800);
+    assertStrictlyIncreasing(starts, 'does not emit a zero-height page');
     for (let i = 1; i < starts.length; i += 1) {
       expect((starts[i] as number) - (starts[i - 1] as number)).toBeGreaterThan(0.5);
     }
@@ -107,16 +147,20 @@ describe('paginate', () => {
     const many: BreakCandidate[] = [];
     for (let i = 1; i <= 50000; i += 1) many.push(at(i));
     const starts = paginate(many, 10, 50000);
+    assertStrictlyIncreasing(starts, 'terminates on a pathological candidate list');
     expect(starts.length).toBeLessThanOrEqual(2001);
   });
 
   it('returns a single page for a non-positive page height', () => {
-    expect(paginate(even(10, 100), 0, 5000)).toEqual([0]);
+    const starts = paginate(even(10, 100), 0, 5000);
+    assertStrictlyIncreasing(starts, 'returns one page for non-positive page height');
+    expect(starts).toEqual([0]);
   });
 
   it('does not loop when the content height is enormous', () => {
     // Guard against a runaway driven purely by the height term.
     const starts = paginate(even(100, 1000), H, 10_000_000);
+    assertStrictlyIncreasing(starts, 'does not loop for enormous content height');
     expect(starts.length).toBeLessThanOrEqual(2001);
   });
 });
