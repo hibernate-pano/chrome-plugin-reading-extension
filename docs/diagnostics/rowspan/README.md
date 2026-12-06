@@ -73,7 +73,7 @@ node scripts/measure-rowspan-pagination.mjs \
   --dist "$PWD/dist" \
   --commit <reviewed-sha> \
   --label after \
-  --out docs/diagnostics/rowspan/after-rowspan-pagination-<sha12>.json
+  --out docs/diagnostics/rowspan/<after-artifact>.json
 
 # the hook reformats JSON; hash the committed file
 npx prettier --write docs/diagnostics/rowspan/*.json
