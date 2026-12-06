@@ -247,6 +247,10 @@ manifest entry's sha256 is the short reference.
   `missingVisible=1` in the after artifact; this is an accepted exception, not
   a metadata/nav pass. Lowering to 0 requires a classifier change that would
   break gate 1 scriptSha comparability (Zela decision).
+- `collapse-style-evidence-navier-stokes-1388797352-4090a4c.md` [sha256:5681c3a1ac7a19] — computed-style evidence only: all 13 `<p>` blocks × full nearest-first ancestor chains, live and script-frozen readings of display, max-height, overflow, height, visibility and position, pinned `oldid=1388797352`.
+- `collapse-evidence-navier-stokes-1388797352-4090a4c.json` [sha256:64a198265bb0] — machine-readable ancestor/style evidence behind that table. It is a read-only supporting measurement, not an extraction snapshot.
+- `collapse-classification-navier-stokes-1388797352-4090a4c.json` [sha256:6cd62cc6f787] — three-bucket result for the 57 unique visible-missing records, with evidence keys, raw ancestor chains, selector paths, rule counts and the 5% unknown caps.
+- `collapse-classification-navier-stokes-1388797352-4090a4c.md` — human-readable classification report, including the per-block detail table.
 - `before-…json` also carries `selfChecks` (`harnessSha256EqualsFrozen`,
   `scriptShaEqualsPrevious`, `buildIdEqualsPrevious`, `fingerprintEqualsPrevious`,
   `methodInputEqualsPrevious`, `methodInputDifferences`, `blockIdSetsEqual`,
