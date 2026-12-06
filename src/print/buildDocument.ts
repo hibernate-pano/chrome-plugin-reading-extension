@@ -273,6 +273,113 @@ function processImage(image: HTMLImageElement): void {
 }
 
 /**
+ * Captions at most this long stay inside their image's figure.
+ *
+ * Longer captions become a paragraph of their own: a figure is atomic to the
+ * paginator, so a caption that can outgrow a page would be cut at the page
+ * limit. This is a structural bound, not a rendered-height guess — the split
+ * happens before layout, so only the caption's own text can be used. A caption
+ * this short is a label; anything longer is prose and belongs in its own
+ * breakable block.
+ */
+const INLINE_CAPTION_MAX_CHARS = 160;
+
+/**
+ * Split a figure whose pictures or captions can outgrow one page into
+ * independently paginatable blocks.
+ *
+ * A figure is atomic to the paginator. One image is bounded to 150mm by the
+ * print stylesheet, but a figure holding several images — or one image and a
+ * long caption — has no such bound and is cut at the page limit. Splitting the
+ * figure here, before measurement, means the paginator never sees an atomic
+ * block that can exceed a page. Nothing is duplicated: every node is moved,
+ * so the article's characters are conserved exactly.
+ *
+ * Figures with prose of their own are left alone. Pulling the pictures out of
+ * one would change the reading order of that prose, which is a worse defect
+ * than the rare tall figure it might leave behind.
+ */
+export function normalizeImageFigures(article: HTMLElement): void {
+  for (const figure of Array.from(article.querySelectorAll('figure'))) {
+    const images = Array.from(figure.querySelectorAll('img'));
+    const captions = Array.from(figure.querySelectorAll('figcaption'));
+
+    if (images.length <= 1 && captions.every((c) => (c.textContent ?? '').length <= INLINE_CAPTION_MAX_CHARS)) {
+      continue;
+    }
+
+    // Prose between pictures is not a caption: moving the pictures out would
+    // silently reorder the article. Only image-and-caption-only figures can be
+    // split without changing what the reader read.
+    const textWalker = document.createTreeWalker(figure, NodeFilter.SHOW_TEXT);
+    let prose = false;
+    for (let node = textWalker.nextNode(); node !== null; node = textWalker.nextNode()) {
+      if ((node.textContent ?? '').trim() === '') continue;
+      if (!(node.parentElement?.closest('figcaption') ?? null)) {
+        prose = true;
+        break;
+      }
+    }
+    if (prose) continue;
+
+    const blocks: HTMLElement[] = [];
+    let lastImageFigure: HTMLElement | null = null;
+
+    // Snapshot before moving nodes: a live TreeWalker would lose its place as
+    // pictures are adopted into their new figures.
+    const elements: HTMLElement[] = [];
+    const walker = document.createTreeWalker(figure, NodeFilter.SHOW_ELEMENT);
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      elements.push(node as HTMLElement);
+    }
+    for (const element of elements) {
+      if (element.tagName === 'IMG') {
+        // Keep a single-picture wrapper (a link, a div the source used for
+        // layout) attached to its picture rather than pulling the bare image
+        // out of it. Only wrappers that hold this one picture qualify.
+        let unit: HTMLElement = element;
+        while (
+          unit.parentElement !== null &&
+          unit.parentElement !== figure &&
+          unit.parentElement.tagName !== 'FIGCAPTION' &&
+          unit.parentElement.querySelectorAll('img').length === 1 &&
+          (unit.parentElement.textContent ?? '').trim() === ''
+        ) {
+          unit = unit.parentElement;
+        }
+        const part = document.createElement('figure');
+        part.className = 'p-figure';
+        part.appendChild(unit);
+        blocks.push(part);
+        lastImageFigure = part;
+        continue;
+      }
+      if (element.tagName !== 'FIGCAPTION') continue;
+
+      const captionText = element.textContent ?? '';
+      if (captionText.length <= INLINE_CAPTION_MAX_CHARS && lastImageFigure !== null) {
+        element.classList.add('p-caption');
+        lastImageFigure.appendChild(element);
+        lastImageFigure = null;
+        continue;
+      }
+
+      // A long caption is prose. A <p> is splittable between its lines, so
+      // pagination can break it without slicing a line in half. The inline
+      // alignment keeps the caption centred where the figure used to do it.
+      const paragraph = document.createElement('p');
+      paragraph.className = 'p-caption';
+      paragraph.style.textAlign = 'center';
+      while (element.firstChild) paragraph.appendChild(element.firstChild);
+      blocks.push(paragraph);
+      lastImageFigure = null;
+    }
+
+    if (blocks.length > 0) figure.replaceWith(...blocks);
+  }
+}
+
+/**
  * Promote wide tables into a scrollable wrapper that is safe to print.
  * A table wider than the text column would otherwise be clipped.
  */
@@ -346,6 +453,7 @@ export function buildDocument(payload: PrintPayload): HTMLElement {
   for (const image of Array.from(article.querySelectorAll('img'))) {
     processImage(image as HTMLImageElement);
   }
+  normalizeImageFigures(article);
   for (const table of Array.from(article.querySelectorAll('table'))) {
     processTable(table as HTMLTableElement);
   }
