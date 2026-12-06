@@ -1,132 +1,118 @@
 import { describe, it, expect } from 'vitest';
 
+import { coveringCellOwner } from '../../src/print/paginate';
+
 /**
- * Rowspan hit detection — a pure geometry predicate.
+ * The frozen rowspan baseline, evaluated with the production predicate.
  *
  * **This layer does not involve layout; the geometry is supplied by the
  * caller.** Nothing here creates a DOM, calls `getBoundingClientRect`, or runs
- * `paginate`. It answers one question about two numbers: does a page start fall
- * inside a `rowspan` cell's vertical range?
+ * `paginate`. It answers one question: does `coveringCellOwner` report a cell
+ * for these page starts?
  *
- * That separation is deliberate. jsdom has no layout engine, so a test that
- * measured real elements here would read 0 for every box and pass without
- * checking anything — the same false green as `canMeasureLayout()` returning
- * false and `measureDocument` reporting an empty layout. The measured geometry
- * lives in `paginate.measure.test.ts` (with a stubbed layout) and in the
- * browser reading recorded on the PR; this file pins the arithmetic those two
- * are interpreted with, and the frozen baseline they were checked against.
+ * It calls the production function rather than re-implementing the range test.
+ * An earlier version of this file defined its own `pageStartCutsCell` with a
+ * half-pixel inset; production has no inset, so the two disagreed on a limit
+ * 0.4px below a cell top — and replacing production's body with `return
+ * undefined` still left this file green. A test that carries its own copy of
+ * the rule checks nothing. Every assertion below therefore goes through
+ * `coveringCellOwner`, and the hit count is the number of cells for which that
+ * function returns an owner.
  *
- * ## Why the range is open, and why 0.5
- *
- * A page start exactly on a cell's top is legal: that is the cell starting a
- * fresh page, which is the whole point of the fix. A start exactly on its
- * bottom is legal too: the cell ended. Only a start strictly inside the range
- * cuts the cell.
- *
- * The 0.5px inset is float tolerance, not a business rule. Production has the
- * same half-pixel magnitude in `MIN_PAGE_ADVANCE_PX`, but for a different job —
- * refusing to emit a page that starts on top of the previous one — so the two
- * constants are kept separate: they would have to move for different reasons.
- * Without the inset here, a start 1e-13 inside the box would be reported as a
- * cut — a false positive no reader could see.
+ * The interval is open at both ends, with no tolerance: a page start exactly
+ * on a cell's top is the legal cut (the cell begins the new page), and exactly
+ * on its bottom is after the cell. Half a pixel below the top is *inside* the
+ * cell, because the sheet clips with `overflow: hidden` and the cell's border
+ * box would be visibly cut. `MIN_PAGE_ADVANCE_PX` is a different quantity: it
+ * guards the pushed page starts against zero-height sheets, not cell hit
+ * testing.
  */
-
-/** Half a CSS pixel of float tolerance. See the note above. */
-const TOLERANCE = 0.5;
 
 interface CellRange {
   /** Top of the cell's border box, in CSS px from the document top. */
   top: number;
   /** Bottom of the cell's border box, in CSS px from the document top. */
   bottom: number;
+  /** Owning row top; equals `top` for a cell that begins on its own row. */
+  ownerTop: number;
 }
 
 /**
- * Whether a page start falls strictly inside a cell's vertical range.
+ * Every cell the production predicate reports for a page start.
  *
- * Open on both ends, inset by half a pixel. A start at or outside `top` /
- * `bottom` leaves the cell whole.
+ * A wrapper over `coveringCellOwner`, not a second rule: it asks the predicate
+ * about one cell at a time so the result can name which cells were hit.
  */
-function pageStartCutsCell(pageStart: number, cell: CellRange): boolean {
-  return cell.top + TOLERANCE < pageStart && pageStart < cell.bottom - TOLERANCE;
+function hitCells(pageStart: number, cells: readonly CellRange[]): CellRange[] {
+  return cells.filter((cell) => coveringCellOwner([cell], pageStart) !== undefined);
 }
 
-/** Every (page start, cell) pair that would cut a cell. */
-function findCuts(
-  pageStarts: readonly number[],
-  cells: readonly CellRange[]
-): { pageStart: number; top: number; bottom: number }[] {
-  const cuts: { pageStart: number; top: number; bottom: number }[] = [];
-  for (const pageStart of pageStarts) {
-    for (const cell of cells) {
-      if (pageStartCutsCell(pageStart, cell)) {
-        cuts.push({ pageStart, top: cell.top, bottom: cell.bottom });
-      }
-    }
-  }
-  return cuts;
-}
-
-describe('pageStartCutsCell', () => {
-  const cell: CellRange = { top: 2785.52, bottom: 2967.39 };
+describe('coveringCellOwner on one cell', () => {
+  const cell: CellRange = { top: 2785.52, bottom: 2967.39, ownerTop: 2785.52 };
 
   it('detects a page start strictly inside the cell', () => {
-    // The frozen pre-fix reading: 2846.14 landed in the cell that spans
-    // [2785.52, 2967.39] and the sheet clipped it.
-    expect(pageStartCutsCell(2846.14, cell)).toBe(true);
+    // The frozen pre-fix reading: 2846.14 landed inside this cell and the sheet
+    // clipped it.
+    expect(coveringCellOwner([cell], 2846.14)).toBe(cell.ownerTop);
   });
 
   it('does not report a page start outside the cell', () => {
-    // Both sides. A predicate that always returned true would pass the
+    // Both sides. A predicate that always returned an owner would pass the
     // detection case above and fail here.
-    expect(pageStartCutsCell(2000, cell)).toBe(false);
-    expect(pageStartCutsCell(3500, cell)).toBe(false);
+    expect(coveringCellOwner([cell], 2000)).toBeUndefined();
+    expect(coveringCellOwner([cell], 3500)).toBeUndefined();
   });
 
   it('does not report a page start on the cell top', () => {
     // The cell starting a fresh page is the fix working, not a cut.
-    expect(pageStartCutsCell(cell.top, cell)).toBe(false);
-    expect(pageStartCutsCell(cell.top + TOLERANCE, cell)).toBe(false);
-    expect(pageStartCutsCell(cell.top + TOLERANCE + 0.01, cell)).toBe(true);
+    expect(coveringCellOwner([cell], cell.top)).toBeUndefined();
+    // No tolerance: production has no inset, so a limit below the top is
+    // inside the cell even by a fraction of a pixel.
+    expect(coveringCellOwner([cell], cell.top + 0.01)).toBe(cell.ownerTop);
+    expect(coveringCellOwner([cell], cell.top + 0.4)).toBe(cell.ownerTop);
   });
 
   it('does not report a page start on the cell bottom', () => {
-    expect(pageStartCutsCell(cell.bottom, cell)).toBe(false);
-    expect(pageStartCutsCell(cell.bottom - TOLERANCE, cell)).toBe(false);
-    expect(pageStartCutsCell(cell.bottom - TOLERANCE - 0.01, cell)).toBe(true);
+    expect(coveringCellOwner([cell], cell.bottom)).toBeUndefined();
+    expect(coveringCellOwner([cell], cell.bottom - 0.01)).toBe(cell.ownerTop);
   });
 });
 
-describe('findCuts', () => {
-  // Frozen baseline, Folio print.css context (11pt root, line-height 1.6,
-  // .p-table 0.9em, 1.6mm/2.2mm cell padding, border-collapse): table
-  // 2468.03px, document 4588.17px, page height 971.34px.
+describe('frozen baseline', () => {
+  // Folio print.css context (11pt root, line-height 1.6, .p-table 0.9em,
+  // 1.6mm/2.2mm cell padding, border-collapse), Chrome for Testing 159:
+  // table 2468.03px, document 4588.17px, page height 971.34px.
+  //
+  // Cell edges are the browser's exact sub-pixel values, not rounded for
+  // display. The page starts are likewise exact.
   const preFixStarts = [0, 949.921875, 1885.734375, 2846.140625, 3816.140625];
+  const postFixStarts = [0, 949.921875, 1885.734375, 2785.515625, 3694.890625];
   const cells: CellRange[] = [
-    { top: 2195.11, bottom: 2376.98 },
-    { top: 2482.39, bottom: 2664.27 },
-    { top: 2785.52, bottom: 2967.39 },
-    { top: 3088.64, bottom: 3270.52 },
-    { top: 3391.77, bottom: 3573.64 },
-    { top: 3694.89, bottom: 3876.77 },
+    { top: 2195.10938, bottom: 2376.98438, ownerTop: 2195.10938 },
+    { top: 2482.39063, bottom: 2664.26563, ownerTop: 2482.39063 },
+    { top: 2785.51563, bottom: 2967.39063, ownerTop: 2785.51563 },
+    { top: 3088.64063, bottom: 3270.51563, ownerTop: 3088.64063 },
+    { top: 3391.76563, bottom: 3573.64063, ownerTop: 3391.76563 },
+    { top: 3694.89063, bottom: 3876.76563, ownerTop: 3694.89063 },
   ];
 
-  it('finds the two cuts the unfixed build produced', () => {
-    expect(findCuts(preFixStarts, cells)).toEqual([
-      { pageStart: 2846.140625, top: 2785.52, bottom: 2967.39 },
-      { pageStart: 3816.140625, top: 3694.89, bottom: 3876.77 },
+  it('finds exactly the two cuts the unfixed build produced', () => {
+    const hits = preFixStarts.flatMap((pageStart) =>
+      hitCells(pageStart, cells).map((cell) => ({ pageStart, top: cell.top, bottom: cell.bottom }))
+    );
+    expect(hits).toEqual([
+      { pageStart: 2846.140625, top: 2785.51563, bottom: 2967.39063 },
+      { pageStart: 3816.140625, top: 3694.89063, bottom: 3876.76563 },
     ]);
   });
 
   it('finds no cuts in the fixed build, whose starts are the owning row tops', () => {
-    // Post-fix reading: both offending starts moved up to the row that owns the
-    // cell, which is exactly the cell's top.
-    const postFixStarts = [0, 949.921875, 1885.734375, 2785.515625, 3694.890625];
-    expect(findCuts(postFixStarts, cells)).toEqual([]);
+    const hits = postFixStarts.flatMap((pageStart) => hitCells(pageStart, cells));
+    expect(hits).toEqual([]);
   });
 
   it('is not vacuous: an empty cell list and a single cell both behave', () => {
-    expect(findCuts(preFixStarts, [])).toEqual([]);
-    expect(findCuts([100], [{ top: 0, bottom: 200 }])).toHaveLength(1);
+    expect(preFixStarts.flatMap((pageStart) => hitCells(pageStart, []))).toEqual([]);
+    expect(hitCells(2846.14, [cells[2] as CellRange])).toHaveLength(1);
   });
 });

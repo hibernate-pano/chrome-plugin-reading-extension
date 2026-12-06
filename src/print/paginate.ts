@@ -155,10 +155,12 @@ const MIN_LINES_EACH_SIDE = 2;
  * break position is always further than this from the previous one, so the
  * guard only ever rejects sub-pixel noise.
  *
- * The geometry predicate in `tests/print/rowspanGeometry.test.ts` uses the same
- * half-pixel magnitude for a different job — excluding boundary noise from a
- * hit test — and deliberately keeps its own constant, because the two would
- * have to move for different reasons.
+ * `MIN_PAGE_ADVANCE_PX` guards the *output* side — a new page must advance past
+ * the previous start. The rowspan hit test in `coveringCellOwner` uses a strict
+ * open interval with no tolerance, because a limit 0.4px inside a cell does cut
+ * it. The two are deliberately different: one rejects sub-pixel noise in page
+ * starts, the other answers a geometric question, and merging them would put a
+ * tolerance on a fact.
  */
 const MIN_PAGE_ADVANCE_PX = 0.5;
 
