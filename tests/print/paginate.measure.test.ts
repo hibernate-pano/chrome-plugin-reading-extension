@@ -772,13 +772,11 @@ describe('measureDocument', () => {
     expect(layout.candidates.find((candidate) => candidate.offset === 200)?.breakable).toBe(true);
   });
 
-  it('owner row taller than one page still offers line cuts, and the cell is cut', () => {
-    // The boundary the fallback comment names. An owner row whose own box
-    // exceeds a page makes its `rowspan` cell taller than a page, so no page
-    // start can keep the cell whole; refusing the line fallback would only move
-    // the cut to an arbitrary pixel. What is pinned here is the trade actually
-    // made — interior line candidates exist, and a start can land inside the
-    // cell — not an invariant that cannot hold.
+  it('refuses a line-box cut inside a rowspan cell on the normal path', () => {
+    // Real shape: a row taller than a page whose `rowspan` cell spans it. The
+    // line fallback still produces candidates, but every one inside the cell
+    // must be rejected — otherwise the normal path cuts the cell while the
+    // fallback path avoids it.
     const table = buildLongTable({
       top: 100,
       rowHeights: [60, 1200, 60, 60],
@@ -788,14 +786,36 @@ describe('measureDocument', () => {
     });
     const layout = measureDocument(table.doc);
     const ownerTop = table.rowTops[1] as number;
-    const interior = layout.candidates.filter(
-      (candidate) => candidate.breakable && candidate.offset > ownerTop && candidate.offset < ownerTop + 1200
-    );
-    expect(interior.length, 'the oversized owner row still offers line cuts').toBeGreaterThan(0);
+    const interiorLines = layout.candidates
+      .filter((candidate) => candidate.breakable)
+      .filter((candidate) => candidate.offset > ownerTop && candidate.offset < ownerTop + 1200)
+      .map((candidate) => candidate.offset);
+    expect(interiorLines.length, 'the oversized owner row still emits line candidates').toBeGreaterThan(0);
 
     const starts = paginate(layout.candidates, PAGE_CONTENT_HEIGHT_PX, layout.height);
-    const inside = starts.filter((start) => start > ownerTop && start < ownerTop + 1260);
-    expect(inside.length, 'an oversized cell cannot be kept whole').toBeGreaterThan(0);
+    // The page starts at the cell top, which is the legal cut, and never at a
+    // line box inside the cell.
+    expect(starts[1]).toBe(ownerTop);
+    for (const line of interiorLines) {
+      expect(starts, `page start ${line} is a line box inside the cell`).not.toContain(line);
+    }
+  });
+
+  it('accepts the same line-box cut when no cell spans the row', () => {
+    // The counter-case. Without the `rowspan`, the oversized row must still be
+    // cut between its lines; a fix that rejected every interior line would
+    // silently turn long rows into page-limit cuts.
+    const table = buildLongTable({
+      top: 100,
+      rowHeights: [60, 1200, 60],
+      linesOf: (index) => (index === 1 ? 60 : 1),
+      docHeight: 4000,
+    });
+    const layout = measureDocument(table.doc);
+    const rowTop = table.rowTops[1] as number;
+    const starts = paginate(layout.candidates, PAGE_CONTENT_HEIGHT_PX, layout.height);
+    expect(starts[1], 'the line fallback is still usable').toBeGreaterThan(rowTop);
+    expect(starts[1]).toBeLessThan(rowTop + 1200);
   });
 
   it('reports a text node with no measurable box as the top of the document', () => {

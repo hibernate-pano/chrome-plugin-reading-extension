@@ -84,10 +84,21 @@ export function coveringCellOwner(
 ): number | undefined {
   let ownerTop: number | undefined;
   for (const cell of cells) {
-    if (!(cell.top < limit && limit < cell.bottom)) continue;
+    if (!cellContains(cell, limit)) continue;
     if (ownerTop === undefined || cell.ownerTop < ownerTop) ownerTop = cell.ownerTop;
   }
   return ownerTop;
+}
+
+/**
+ * Whether a position falls strictly inside a cell's border box.
+ *
+ * The single interval rule: both the break candidate filter and the hard-limit
+ * snap call it. Two copies of this comparison is how the normal path came to
+ * cut cells that the fallback path avoided.
+ */
+function cellContains(cell: { top: number; bottom: number }, offset: number): boolean {
+  return cell.top < offset && offset < cell.bottom;
 }
 
 /** How a block is allowed to be cut. */
@@ -208,7 +219,13 @@ export function paginate(
     for (let j = index; j < candidates.length; j += 1) {
       const candidate = candidates[j];
       if (candidate === undefined || candidate.offset > limit) break;
-      if (candidate.breakable) chosen = j;
+      // A breakable candidate can still sit inside a rowspan cell: the line-box
+      // fallback of an owner row taller than a page produces exactly that. Both
+      // paths must reject the same positions, or the normal path silently cuts
+      // the cell the fallback path avoids.
+      if (!candidate.breakable) continue;
+      if (candidate.rowspanCells?.some((cell) => cellContains(cell, candidate.offset))) continue;
+      chosen = j;
     }
 
     // A break at or before where this page already starts would produce a page
@@ -571,14 +588,18 @@ function tableRowCandidates(wrap: HTMLElement, containerTop: number): BreakCandi
 
     // A covered row's line boxes belong to the spanning cell, so breaking
     // between them cuts the same box a row boundary would; those rows get no
-    // interior candidates. The *owning* row is different only in that the cell
-    // starts there: if the owner row alone is taller than a page, the cell is
-    // taller than a page and no position can keep it whole. The fallback then
-    // picks a readable line boundary instead of an arbitrary pixel, which is
-    // the same trade an oversized unspanned row makes. `owner-row taller than
-    // one page` pins that behaviour.
+    // interior candidates. The *owning* row keeps its line fallback for an
+    // oversized row, but each line carries the cell it may fall inside, and
+    // `paginate` refuses any candidate inside its cells. A cell taller than a
+    // page still has to be cut somewhere; what remains is the raw limit, which
+    // is at least not disguised as a legal break.
     if (!coveredByRowspan && rect.height > PAGE_CONTENT_HEIGHT_PX) {
-      candidates.push(...lineCandidates(row, containerTop));
+      const lines = lineCandidates(row, containerTop);
+      candidates.push(
+        ...(rowspanCells.length === 0
+          ? lines
+          : lines.map((line) => ({ ...line, rowspanCells })))
+      );
     }
   });
 

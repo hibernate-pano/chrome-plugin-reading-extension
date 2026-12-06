@@ -319,6 +319,10 @@ async function measure({ dist, commit, label, out, chrome, port }) {
         geometry,
       };
 
+      // The repository's pre-commit hook runs Prettier on *.json, so the bytes
+      // you commit are not the bytes written here. Hash the committed file
+      // (after `prettier --write`) and record that value; the README hash test
+      // checks the two agree.
       writeFileSync(out, `${JSON.stringify(artifact, null, 2)}\n`);
       console.log(
         JSON.stringify(
