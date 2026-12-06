@@ -1,6 +1,12 @@
 import { describe, it, expect } from 'vitest';
 
-import { paginate, PAGE_CONTENT_HEIGHT_PX, type BreakCandidate } from '../../src/print/paginate';
+import {
+  coveringCellOwner,
+  paginate,
+  PAGE_CONTENT_HEIGHT_PX,
+  type BreakCandidate,
+  type RowspanCell,
+} from '../../src/print/paginate';
 
 /** A breakable candidate at `offset`. */
 function at(offset: number): BreakCandidate {
@@ -33,6 +39,35 @@ function assertStrictlyIncreasing(starts: readonly number[], testCase: string): 
     }
   }
 }
+
+describe('coveringCellOwner', () => {
+  it('snaps when the limit is inside the cell, including a zero-height covered row', () => {
+    // The row's own height is irrelevant: this cell interval comes from the
+    // owning-row top through the cell's border-box bottom.
+    const cells: RowspanCell[] = [{ top: 200, bottom: 500, ownerTop: 200 }];
+    expect(coveringCellOwner(cells, 300)).toBe(200);
+  });
+
+  it('does not snap after the cell ends or before it begins', () => {
+    const cells: RowspanCell[] = [{ top: 200, bottom: 500, ownerTop: 200 }];
+    expect(coveringCellOwner(cells, 1000)).toBeUndefined();
+    expect(coveringCellOwner(cells, 100)).toBeUndefined();
+  });
+
+  it('uses an open interval at the bottom edge', () => {
+    const cells: RowspanCell[] = [{ top: 200, bottom: 500, ownerTop: 200 }];
+    expect(coveringCellOwner(cells, 500)).toBeUndefined();
+    expect(coveringCellOwner(cells, 499.99)).toBe(200);
+  });
+
+  it('chooses the highest owner when cells overlap', () => {
+    const cells: RowspanCell[] = [
+      { top: 200, bottom: 600, ownerTop: 200 },
+      { top: 300, bottom: 600, ownerTop: 300 },
+    ];
+    expect(coveringCellOwner(cells, 400)).toBe(200);
+  });
+});
 
 describe('assertStrictlyIncreasing', () => {
   it('reports the index and both values for a non-increasing pair', () => {
@@ -149,6 +184,47 @@ describe('paginate', () => {
     const starts = paginate(many, 10, 50000);
     assertStrictlyIncreasing(starts, 'terminates on a pathological candidate list');
     expect(starts.length).toBeLessThanOrEqual(2001);
+  });
+
+  it('moves a limit inside a rowspan cell up to the owning row', () => {
+    // The cell interval is [200, 1300), owner 200. The first page has no
+    // breakable candidate before its 1000px limit, so the fallback is entered;
+    // the limit lies inside the cell and must snap to 200.
+    const candidates: BreakCandidate[] = [
+      { offset: 0, breakable: true },
+      { offset: 200, breakable: false, rowspanCells: [{ top: 200, bottom: 1300, ownerTop: 200 }] },
+      { offset: 700, breakable: false, coveredByRowspan: true, rowspanCells: [{ top: 200, bottom: 1300, ownerTop: 200 }] },
+      { offset: 1100, breakable: false, coveredByRowspan: true, rowspanCells: [{ top: 200, bottom: 1300, ownerTop: 200 }] },
+      { offset: 1500, breakable: true },
+    ];
+    const starts = paginate(candidates, H, 3000);
+    expect(starts[1]).toBe(200);
+    assertStrictlyIncreasing(starts, 'snaps a limit inside a cell');
+  });
+
+  it('does not snap when the rowspan cell ended before the limit', () => {
+    // Upstream counterexample: owner 200, cell [200,500], limit 1000. A naive
+    // "covered row was seen" check snaps back to 200 and fills only 20% of the
+    // page, reprinting 200..1000 on the next sheet.
+    const cell: RowspanCell = { top: 200, bottom: 500, ownerTop: 200 };
+    const candidates: BreakCandidate[] = [
+      { offset: 0, breakable: false },
+      { offset: 100, breakable: false },
+      { offset: 200, breakable: false, rowspanCells: [cell] },
+      { offset: 300, breakable: false, coveredByRowspan: true, rowspanCells: [cell] },
+      { offset: 400, breakable: false, coveredByRowspan: true, rowspanCells: [cell] },
+      { offset: 500, breakable: false },
+      { offset: 600, breakable: false },
+      { offset: 700, breakable: false },
+      { offset: 800, breakable: false },
+      { offset: 1200, breakable: true },
+    ];
+    const starts = paginate(candidates, H, 5000);
+    expect(starts[1]).not.toBe(200);
+    expect(starts[1]).toBe(1000);
+    // The first page stays full. This rejects turning snapping off entirely.
+    expect((starts[1] as number) - (starts[0] as number)).toBeGreaterThanOrEqual(H - 200);
+    assertStrictlyIncreasing(starts, 'cell ended before the limit');
   });
 
   it('returns a single page for a non-positive page height', () => {

@@ -4,6 +4,7 @@ import {
   measureDocument,
   paginate,
   PAGE_CONTENT_HEIGHT_PX,
+  rowspanCoverage,
 } from '../../src/print/paginate';
 import {
   renderSheets,
@@ -220,6 +221,8 @@ function buildLongTable(options: {
   /** Line box height, in px. */
   lineHeight?: number;
   docHeight?: number;
+  /** Cell row spans keyed by the owning row index. */
+  rowspans?: Record<number, { rows: number; top?: number; height: number }>;
 }): FakeTable {
   const lineHeight = options.lineHeight ?? 20;
   const doc = document.createElement('article');
@@ -245,10 +248,12 @@ function buildLongTable(options: {
     const row = document.createElement('tr');
     const cell = document.createElement('td');
     cell.textContent = `row ${index}`;
+    const span = options.rowspans?.[index];
+    if (span !== undefined) cell.rowSpan = span.rows;
     row.appendChild(cell);
     body.appendChild(row);
     boxes.set(row, { top, height });
-    boxes.set(cell, { top, height });
+    boxes.set(cell, { top: span?.top ?? top, height: span?.height ?? height });
     rowTops.push(top);
     rows.push(row);
     top += height;
@@ -674,6 +679,81 @@ describe('measureDocument', () => {
     ]);
     const layout = measureDocument(doc);
     expect(layout.candidates.filter((c) => c.offset > 0 && c.offset < 120)).toHaveLength(0);
+  });
+
+  it('measures rowspan coverage from the cell border box even when a covered row has zero height', () => {
+    // In Folio's browser fixture, covered rows were 60.625px tall, not zero;
+    // their cell border-box bottom exactly matched the final covered row's
+    // bottom (difference 0px). This explicit zero-height geometry protects the
+    // other real browser shape: a cell whose content sits on its first row can
+    // leave a later covered row at height 0 while the cell still spans it.
+    const table = buildLongTable({
+      top: 100,
+      rowHeights: [100, 100, 0, 100, 100],
+      rowspans: { 1: { rows: 3, height: 200 } },
+      docHeight: 1000,
+    });
+    const rows = Array.from(table.doc.querySelectorAll('tr')) as HTMLTableRowElement[];
+    const rowTop = table.rowTops[1] as number;
+    const zeroCovered = rows[2] as HTMLTableRowElement;
+    expect(zeroCovered.getBoundingClientRect().height).toBe(0);
+
+    const coverage = rowspanCoverage(rows, 0);
+    expect(coverage).toEqual([
+      { rowIndex: 1, cell: { top: rowTop, bottom: rowTop + 200, ownerTop: rowTop }, covered: false },
+      { rowIndex: 2, cell: { top: rowTop, bottom: rowTop + 200, ownerTop: rowTop }, covered: true },
+      { rowIndex: 3, cell: { top: rowTop, bottom: rowTop + 200, ownerTop: rowTop }, covered: true },
+    ]);
+
+    const layout = measureDocument(table.doc);
+    const coveredCandidate = layout.candidates.find((candidate) => candidate.offset === table.rowTops[2]);
+    expect(coveredCandidate?.breakable).toBe(false);
+    expect(coveredCandidate?.rowspanCells).toEqual([
+      { top: rowTop, bottom: rowTop + 200, ownerTop: rowTop },
+    ]);
+    expect(coveredCandidate?.coveredByRowspan).toBe(true);
+  });
+
+  it('does not carry rowspan coverage across a row group boundary', () => {
+    const doc = document.createElement('article');
+    doc.className = 'p-doc';
+    const content = document.createElement('div');
+    content.className = 'p-content';
+    const wrap = document.createElement('div');
+    wrap.className = 'p-table-wrap';
+    wrap.setAttribute('data-long', 'true');
+    const table = document.createElement('table');
+    const head = document.createElement('thead');
+    const headRow = document.createElement('tr');
+    const headCell = document.createElement('td');
+    headCell.rowSpan = 5;
+    headCell.textContent = 'header';
+    headRow.appendChild(headCell);
+    head.appendChild(headRow);
+    const body = document.createElement('tbody');
+    const bodyRow = document.createElement('tr');
+    const bodyCell = document.createElement('td');
+    bodyCell.textContent = 'body';
+    bodyRow.appendChild(bodyCell);
+    body.appendChild(bodyRow);
+    table.append(head, body);
+    wrap.appendChild(table);
+    content.appendChild(wrap);
+    doc.appendChild(content);
+    document.body.replaceChildren(doc);
+
+    boxes.set(doc, { top: 0, height: 900 });
+    boxes.set(content, { top: 0, height: 900 });
+    boxes.set(wrap, { top: 100, height: 400 });
+    boxes.set(table, { top: 100, height: 400 });
+    boxes.set(headRow, { top: 100, height: 100 });
+    boxes.set(headCell, { top: 100, height: 100 });
+    boxes.set(bodyRow, { top: 200, height: 100 });
+    boxes.set(bodyCell, { top: 200, height: 100 });
+    giveEachTextItsOwnLines(wrap, 20, () => 1);
+
+    const layout = measureDocument(doc);
+    expect(layout.candidates.find((candidate) => candidate.offset === 200)?.breakable).toBe(true);
   });
 
   it('reports a text node with no measurable box as the top of the document', () => {
