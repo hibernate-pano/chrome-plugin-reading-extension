@@ -820,6 +820,37 @@ describe('measureDocument', () => {
     expect(starts[1]).toBeLessThan(rowTop + 1200);
   });
 
+  it('cuts a cell taller than one page exactly at the raw limit', () => {
+    // 1,457px against a 971.34px page is 1.5 pages. A cell taller than one page
+    // must be cut once: the first page starts at the cell top, and the second
+    // can only start at the raw limit, which falls inside the cell. That single
+    // interior start is physical, not a leftover defect.
+    const table = buildLongTable({
+      top: 100,
+      rowHeights: [700, 757, 100],
+      rowspans: { 0: { rows: 2, height: 1457 } },
+      docHeight: 3000,
+    });
+    const layout = measureDocument(table.doc);
+    const starts = paginate(layout.candidates, PAGE_CONTENT_HEIGHT_PX, layout.height);
+    expectStrictlyIncreasing(starts, 'cell taller than one page');
+
+    const cellTop = table.rowTops[0] as number;
+    const cellBottom = cellTop + 1457;
+    const inside = starts.filter((start) => start > cellTop && start < cellBottom);
+
+    // The premise first: 0 would silence the equality check below, 2 would mean
+    // the cell is being cut more than its height requires.
+    expect(inside.length, 'a 1.5-page cell must have exactly one interior start').toBe(1);
+    const [interior] = inside as [number];
+    const isRawLimit = starts.some(
+      (previous) => Math.abs(previous + PAGE_CONTENT_HEIGHT_PX - interior) < 1e-9
+    );
+    expect(isRawLimit, `interior start ${interior} must equal previous + PAGE_CONTENT_HEIGHT_PX`).toBe(
+      true
+    );
+  });
+
   it('page starts inside a cell taller than two pages are raw limits, not candidates', () => {
     // The real oversized cell is 2,512.984375px against a 971.34px page — 2.59
     // pages. It cannot fit, so it must be cut twice; the guarantee is that each
