@@ -307,6 +307,11 @@ const BLOCK_RENDERED_TAGS = new Set([
   'BUTTON',
   'EMBED',
   'OBJECT',
+  // The shared sanitizer removes <svg> today, so this is currently a dead
+  // entry. If it ever allows SVG again, this entry is what keeps a top-level
+  // svg from being dropped with the replaced figure — provided the comparison
+  // tag has been uppercased first (see emitNode); without that it never matches.
+  'SVG',
 ]);
 
 /**
@@ -434,8 +439,15 @@ function normalizeFigure(figure: HTMLElement): void {
   const emitNode = (node: Node): void => {
     if (node.nodeType !== Node.ELEMENT_NODE) return;
     const element = node as HTMLElement;
-    const tag = element.tagName;
+    // HTML elements report an upper-case tagName (`IMG`); SVG keeps the
+    // author's case (`svg`). Normalise before comparing, or the SVG entry in
+    // BLOCK_RENDERED_TAGS can never match. Same reason isBlank() uppercases
+    // before consulting RENDERED_TAGS.
+    const tag = element.tagName.toUpperCase();
 
+    // These equality checks assume the HTML namespace, where tagName is
+    // upper-case. A foreign element with the same local name would not match;
+    // SVG is handled through the BLOCK_RENDERED_TAGS lookup below instead.
     if (tag === 'FIGCAPTION') {
       emitCaption(element);
       return;
