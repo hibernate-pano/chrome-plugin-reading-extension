@@ -9,7 +9,7 @@ fixture; two builds on either side of the fix, plus a real-page sample.
 | File                                          | Role             | Build commit                | sha256                                                             |
 | --------------------------------------------- | ---------------- | --------------------------- | ------------------------------------------------------------------ |
 | `before-rowspan-pagination-530c903833f9.json` | before the fix   | `530c903833`                | `e226c2720a3341b343ca2177f3da9f382285ab73692b0753574694d759bdf7ec` |
-| `after-rowspan-pagination-399494b1f3f5.json`  | after the fix    | `399494b1f3f5`              | `2f243612a60742044bb34959fd77570172e923b885e38411741364b6e9edfd45` |
+| `after-rowspan-pagination-87fde7fa9eb0.json`  | after the fix    | `87fde7fa9eb0`              | `ca381ecbf090974fb38e2ef13584669b9fd998a660370f421134d97ba5aff83f` |
 | `real-pages-oversized-rows.json`              | real-page sample | n/a (page revisions inside) | `9e849ebf7ac388e1069e0ab7be1e3a57ff9f295a560e8aae26a29249129cee7c` |
 
 The hashes are of the **committed** file, after the pre-commit hook has run

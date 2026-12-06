@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "kind": "folio-rowspan-pagination-geometry",
   "label": "after",
-  "buildCommit": "399494b1f3f5937266fa76653f808587454eebf9",
-  "measuredAt": "2026-12-06T12:04:42.777Z",
+  "buildCommit": "87fde7fa9eb06dcb64c43b72130f16dbad1d20df",
+  "measuredAt": "2026-12-06T12:17:33.440Z",
   "chrome": {
     "product": "Chrome/159.0.8154.6",
     "protocolVersion": "1.3",
