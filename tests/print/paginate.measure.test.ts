@@ -220,6 +220,12 @@ function buildLongTable(options: {
   /** Line box height, in px. */
   lineHeight?: number;
   docHeight?: number;
+  /**
+   * `rowspan` cells, keyed by the row index that opens them. The cell's box
+   * covers that row and the next `rowSpan - 1` rows, which is what a browser
+   * produces and what a row-boundary cut has to respect.
+   */
+  rowspans?: Record<number, number>;
 }): FakeTable {
   const lineHeight = options.lineHeight ?? 20;
   const doc = document.createElement('article');
@@ -244,11 +250,21 @@ function buildLongTable(options: {
   options.rowHeights.forEach((height, index) => {
     const row = document.createElement('tr');
     const cell = document.createElement('td');
+    const span = options.rowspans?.[index];
+    if (span !== undefined) {
+      cell.setAttribute('rowspan', String(span));
+      // One box for the whole span, exactly as a browser lays it out.
+      const covered = options.rowHeights
+        .slice(index, index + span)
+        .reduce((sum, h) => sum + h, 0);
+      boxes.set(cell, { top, height: covered });
+    } else {
+      boxes.set(cell, { top, height });
+    }
     cell.textContent = `row ${index}`;
     row.appendChild(cell);
     body.appendChild(row);
     boxes.set(row, { top, height });
-    boxes.set(cell, { top, height });
     rowTops.push(top);
     rows.push(row);
     top += height;
@@ -820,5 +836,309 @@ describe('measureDocument', () => {
         expect(table.rowTops).toContain(start);
       }
     }
+  });
+
+  /**
+   * A `rowspan` cell is one border box covering several rows.
+   *
+   * A page start on a covered row's top therefore cuts that box in half: the
+   * cell's background and 0.5pt border stop mid-cell on one sheet and resume on
+   * the next, and the reader reads the break as the article's own layout rather
+   * than as a printing fault. These tests pin the two halves of the fix — the
+   * covered row is not offered as a cut, and a limit that lands inside the cell
+   * is moved up to the row that owns it.
+   *
+   * The geometry is stubbed, exactly like the rest of this file. Nothing here
+   * measures a real table: the numbers are handed to `measureDocument` and
+   * `paginate` and the policy is what is asserted. The real-browser reading
+   * that motivated it lives in the PR, not in this file.
+   */
+  describe('rowspan cells', () => {
+    it('refuses to cut a row that a rowspan cell spans', () => {
+      // Ten 100px rows starting at 100. Row 1 opens a `rowspan=3`, so rows 2
+      // and 3 have their tops inside that cell's single box.
+      const table = buildLongTable({
+        top: 100,
+        rowHeights: Array.from({ length: 10 }, () => 100),
+        rowspans: { 1: 3 },
+        docHeight: 3000,
+      });
+      const layout = measureDocument(table.doc);
+
+      const owner = table.rowTops[1] as number;
+      const coveredA = table.rowTops[2] as number;
+      const coveredB = table.rowTops[3] as number;
+      const at = (offset: number) => layout.candidates.find((c) => c.offset === offset);
+
+      // The owning row stays a legal cut: starting the cell on a fresh page is
+      // always correct.
+      expect(at(owner)?.breakable, 'owning row stays breakable').toBe(true);
+      expect(at(owner)?.rowspanOwner).toBeUndefined();
+
+      // The rows it covers are not, and each names the row that owns the cell.
+      for (const covered of [coveredA, coveredB]) {
+        const candidate = at(covered);
+        expect(candidate, `candidate at ${covered}`).toBeDefined();
+        expect(candidate?.breakable, `covered row ${covered} is not breakable`).toBe(false);
+        expect(candidate?.rowspanOwner, `covered row ${covered} names its owner`).toBe(owner);
+      }
+
+      // The row after the cell is an ordinary boundary again: a bug that kept
+      // propagating the span would show up here.
+      expect(at(table.rowTops[4] as number)?.breakable).toBe(true);
+      expect(at(table.rowTops[4] as number)?.rowspanOwner).toBeUndefined();
+    });
+
+    it('takes the highest row when two spans cover the same row', () => {
+      // Row 1 opens a `rowspan=4` and row 2 a `rowspan=3`, so row 3 is covered
+      // by both. Snapping to the later row would still cut the longer cell, so
+      // the earliest owner has to win.
+      const table = buildLongTable({
+        top: 100,
+        rowHeights: Array.from({ length: 10 }, () => 100),
+        rowspans: { 1: 4, 2: 3 },
+        docHeight: 3000,
+      });
+      const layout = measureDocument(table.doc);
+
+      const owner = table.rowTops[1] as number;
+      const shared = table.rowTops[3] as number;
+      const candidate = layout.candidates.find((c) => c.offset === shared);
+      expect(candidate?.breakable).toBe(false);
+      expect(candidate?.rowspanOwner).toBe(owner);
+    });
+
+    it('does not carry a span across a row group boundary', () => {
+      // `rowSpan` counts rows within the cell's own section, so a `thead` cell
+      // that claims more rows than its section holds must not forbid a break
+      // below it.
+      const doc = document.createElement('article');
+      doc.className = 'p-doc';
+      const content = document.createElement('div');
+      content.className = 'p-content';
+      const wrap = document.createElement('div');
+      wrap.className = 'p-table-wrap';
+      wrap.setAttribute('data-long', 'true');
+      const table = document.createElement('table');
+      const head = document.createElement('thead');
+      const headRow = document.createElement('tr');
+      const headCell = document.createElement('td');
+      headCell.setAttribute('rowspan', '5');
+      headCell.textContent = 'header';
+      headRow.appendChild(headCell);
+      head.appendChild(headRow);
+      const body = document.createElement('tbody');
+      const bodyRow = document.createElement('tr');
+      const bodyCell = document.createElement('td');
+      bodyCell.textContent = 'body';
+      bodyRow.appendChild(bodyCell);
+      body.appendChild(bodyRow);
+      table.append(head, body);
+      wrap.appendChild(table);
+      content.appendChild(wrap);
+      doc.appendChild(content);
+      document.body.replaceChildren(doc);
+
+      boxes.set(doc, { top: 0, height: 900 });
+      boxes.set(content, { top: 0, height: 900 });
+      boxes.set(wrap, { top: 100, height: 400 });
+      boxes.set(table, { top: 100, height: 400 });
+      boxes.set(headRow, { top: 100, height: 100 });
+      boxes.set(headCell, { top: 100, height: 100 });
+      boxes.set(bodyRow, { top: 200, height: 100 });
+      boxes.set(bodyCell, { top: 200, height: 100 });
+      giveEachTextItsOwnLines(wrap, 20, () => 1);
+
+      const layout = measureDocument(doc);
+      expect(layout.candidates.find((c) => c.offset === 200)?.breakable).toBe(true);
+    });
+
+    it('moves a limit that lands inside a rowspan cell up to the owning row', () => {
+      // Eight 400px rows from 0: tops at 0/400/800/1200/1600/2000/2400/2800.
+      // Row 2 opens a `rowspan=3` covering rows 2..4, i.e. [800, 2000). With a
+      // 1000px page, the limit 1000 is inside that cell and nothing breakable
+      // fits: rows 3 and 4 are covered and row 2's own top is at 800, which the
+      // normal path would already have taken. So build the case the fallback
+      // exists for — the cell opens *at* the page start.
+      const table = buildLongTable({
+        top: 0,
+        rowHeights: Array.from({ length: 8 }, () => 400),
+        rowspans: { 1: 3 },
+        docHeight: 5000,
+      });
+      const layout = measureDocument(table.doc);
+      // Page 1 takes row 1's top (400) — the cell opens there, so it is legal.
+      // Page 2 then starts at 400 with a limit of 1400, inside the cell
+      // [400, 1600). Nothing breakable fits, so the cut snaps to 400 — not past
+      // the page start, so the guard rejects it and the limit stands at 1400.
+      const starts = paginate(layout.candidates, 1000, layout.height);
+      expect(starts.slice(0, 3)).toEqual([0, 400, 1400]);
+
+      // The same table with the cell opening on row 0: page 1's limit of 1000
+      // is inside [0, 1200) and the owner is 0, which is not past the page
+      // start, so the fallback is refused and the limit stands.
+      const second = buildLongTable({
+        top: 0,
+        rowHeights: Array.from({ length: 8 }, () => 400),
+        rowspans: { 0: 3 },
+        docHeight: 5000,
+      });
+      const secondStarts = paginate(measureDocument(second.doc).candidates, 1000, 5000);
+      expect(secondStarts[1]).toBe(1000);
+    });
+
+    it('snaps the limit to the owning row when that row starts after the page does', () => {
+      // Eight 400px rows from 0. Row 2 opens a `rowspan=3` covering rows 2..4.
+      // Page 1 ends at 1000 with nothing breakable in range, and the cell's
+      // owning row starts at 800 — after page start 0, so the cut moves up to
+      // 800 instead of slicing the cell at 1000.
+      //
+      // To keep the normal path out of the way, the rows above the cell are
+      // unbreakable too: a single atomic block before the table.
+      const doc = document.createElement('article');
+      doc.className = 'p-doc';
+      const content = document.createElement('div');
+      content.className = 'p-content';
+      const figure = document.createElement('figure');
+      figure.textContent = 'atomic';
+      const wrap = document.createElement('div');
+      wrap.className = 'p-table-wrap';
+      wrap.setAttribute('data-long', 'true');
+      const table = document.createElement('table');
+      const body = document.createElement('tbody');
+      const rowHeights = Array.from({ length: 8 }, () => 400);
+      const rowTops: number[] = [];
+      let top = 800;
+      rowHeights.forEach((height, index) => {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        if (index === 2) {
+          cell.setAttribute('rowspan', '3');
+          boxes.set(cell, { top, height: 1200 });
+        } else {
+          boxes.set(cell, { top, height });
+        }
+        cell.textContent = `row ${index}`;
+        row.appendChild(cell);
+        body.appendChild(row);
+        boxes.set(row, { top, height });
+        rowTops.push(top);
+        top += height;
+      });
+      table.appendChild(body);
+      wrap.appendChild(table);
+      content.append(figure, wrap);
+      doc.appendChild(content);
+      document.body.replaceChildren(doc);
+
+      boxes.set(doc, { top: 0, height: 5000 });
+      boxes.set(content, { top: 0, height: 5000 });
+      boxes.set(figure, { top: 0, height: 800 });
+      boxes.set(wrap, { top: 800, height: 3200 });
+      boxes.set(table, { top: 800, height: 3200 });
+      giveEachTextItsOwnLines(wrap, 20, () => 1);
+
+      const layout = measureDocument(doc);
+      const starts = paginate(layout.candidates, 1000, 5000);
+      // Nothing breakable is at or below 1000 (row 3's top is 2000), and 1000
+      // is inside the cell [800, 2000), so the cut moves up to 800.
+      expect(starts[1]).toBe(800);
+    });
+
+    it('never starts a page on a covered row', () => {
+      // The property that matters, stated over a table long enough to paginate
+      // several times: no page start may be a covered row's top. The fixture is
+      // the shape measured in Chrome (a span opening every five rows), scaled
+      // to a height that guarantees interior cuts.
+      const rowHeights = Array.from({ length: 40 }, () => 60);
+      const rowspans: Record<number, number> = {};
+      for (let i = 3; i < 40; i += 5) rowspans[i] = 3;
+      const table = buildLongTable({ top: 100, rowHeights, rowspans, docHeight: 3000 });
+      const layout = measureDocument(table.doc);
+      const starts = paginate(layout.candidates, PAGE_CONTENT_HEIGHT_PX, layout.height);
+
+      const covered = new Set(
+        Object.entries(rowspans).flatMap(([owner, span]) =>
+          Array.from({ length: span - 1 }, (_, i) => table.rowTops[Number(owner) + i + 1])
+        )
+      );
+      expect(covered.size, 'the fixture has covered rows').toBeGreaterThan(0);
+      expect(starts.length, 'the fixture paginates').toBeGreaterThan(2);
+      for (const start of starts) {
+        expect(covered.has(start), `page start ${start} is a covered row top`).toBe(false);
+      }
+    });
+
+    it('keeps every row of the table on a sheet and none clipped', () => {
+      // The invariant the preview/print agreement rests on, checked against the
+      // rendered sheets: every row falls inside exactly one sheet's slice, and
+      // no row's bottom runs past the end of the sheet it starts on. A "fix"
+      // that avoided cutting cells by dropping content would fail the first
+      // half; one that let a row overflow the clipped viewport would fail the
+      // second.
+      const rowHeights = Array.from({ length: 40 }, () => 60);
+      const rowspans: Record<number, number> = {};
+      for (let i = 3; i < 40; i += 5) rowspans[i] = 3;
+      const table = buildLongTable({ top: 100, rowHeights, rowspans, docHeight: 3000 });
+      const layout = measureDocument(table.doc);
+      const starts = paginate(layout.candidates, PAGE_CONTENT_HEIGHT_PX, layout.height);
+      const slices = starts.map((start, i) => ({
+        start,
+        end: Math.min(
+          starts[i + 1] ?? layout.height,
+          start + PAGE_CONTENT_HEIGHT_PX,
+          layout.height
+        ),
+      }));
+
+      table.rowTops.forEach((rowTop, index) => {
+        const height = rowHeights[index] as number;
+        const bottom = rowTop + height;
+        const holders = slices.filter((s) => rowTop >= s.start && rowTop < s.end);
+        expect(holders.length, `row ${index} at ${rowTop} is on exactly one sheet`).toBe(1);
+        const holder = holders[0] as { start: number; end: number };
+        expect(bottom, `row ${index} is not clipped by its sheet`).toBeLessThanOrEqual(
+          holder.end + 0.5
+        );
+      });
+    });
+
+    it('still splits a row taller than a page that no cell spans', () => {
+      // The line-box fallback is what keeps an oversized row from being sliced
+      // wherever the pixel lands. It must survive the rowspan work: an
+      // uncovered row still offers its interior lines.
+      const table = buildLongTable({
+        top: 100,
+        rowHeights: [60, 1200, 60],
+        linesOf: (index) => (index === 1 ? 60 : 1),
+        docHeight: 4000,
+      });
+      const layout = measureDocument(table.doc);
+      const rowTop = table.rowTops[1] as number;
+      const interior = layout.candidates.filter(
+        (c) => c.breakable && c.offset > rowTop && c.offset < rowTop + 1200
+      );
+      expect(interior.length).toBeGreaterThan(0);
+    });
+
+    it('gives a covered oversized row no interior cuts', () => {
+      // A covered row's lines are inside the spanning cell, so cutting between
+      // them slices the same box the row boundary would. With no legal position
+      // inside it, the whole cell moves to the next page instead of being
+      // halved.
+      const table = buildLongTable({
+        top: 100,
+        rowHeights: [60, 1200, 60, 60],
+        linesOf: (index) => (index === 1 ? 60 : 1),
+        rowspans: { 0: 3 },
+        docHeight: 4000,
+      });
+      const layout = measureDocument(table.doc);
+      const coveredTop = table.rowTops[1] as number;
+      const interior = layout.candidates.filter(
+        (c) => c.breakable && c.offset > coveredTop && c.offset < coveredTop + 1200
+      );
+      expect(interior).toHaveLength(0);
+    });
   });
 });

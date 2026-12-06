@@ -50,6 +50,16 @@ export interface BreakCandidate {
   offset: number;
   /** True when a page break is allowed to fall here. */
   breakable: boolean;
+  /**
+   * Set when this position is covered by a `rowspan` cell that starts on an
+   * earlier row: the offset of the row that owns that cell.
+   *
+   * A cell spanning rows has one border box, so a page start inside its rows
+   * cuts the cell in half — background and 0.5pt border included. The owning
+   * row's top is the last position on this page that does not cut it, which is
+   * what the hard-limit fallback in `paginate` snaps to.
+   */
+  rowspanOwner?: number;
 }
 
 /** How a block is allowed to be cut. */
@@ -162,9 +172,26 @@ export function paginate(
     }
 
     // Nothing legal fits: an atomic block taller than a page, or the tail of
-    // the document. Cut at the limit itself. Progress is guaranteed because
-    // the next page starts a full pageHeight further on, and `contentHeight`
-    // bounds the loop even without MAX_PAGES.
+    // the document. Cut at the limit itself — unless the limit falls inside a
+    // `rowspan` cell, in which case the cut moves up to the row that owns that
+    // cell. Cutting at the limit there would slice the cell's box across two
+    // sheets, and the reader sees half a cell of text and assumes the article
+    // said that. The owning row is only usable when it starts after this page
+    // does; before that there is no earlier position left on this page and the
+    // limit has to stand.
+    const covering = coveringRowspanOwner(candidates, index, limit);
+    if (covering !== undefined && covering > pageStart + 0.5) {
+      starts.push(covering);
+      while (index < candidates.length) {
+        const candidate = candidates[index];
+        if (candidate === undefined || candidate.offset >= covering) break;
+        index += 1;
+      }
+      continue;
+    }
+
+    // Progress is guaranteed because the next page starts a full pageHeight
+    // further on, and `contentHeight` bounds the loop even without MAX_PAGES.
     starts.push(limit);
     while (index < candidates.length) {
       const candidate = candidates[index];
@@ -174,6 +201,37 @@ export function paginate(
   }
 
   return starts;
+}
+
+/**
+ * The row top a page limit inside a `rowspan` cell has to snap to.
+ *
+ * `paginate` can only cut where it is told it may: the hard-limit fallback
+ * fires precisely when nothing breakable fits, so the candidates around the
+ * limit are the only evidence of where a cell starts and ends. A candidate
+ * carries `rowspanOwner` when its row is covered by a cell opened on an
+ * earlier row, so the first covered candidate at or before the limit names the
+ * row that owns the cell. Returning it moves the cut up out of the cell.
+ *
+ * Only candidates from `index` onward are considered: everything before it
+ * belongs to a page that has already been placed, and snapping to one of those
+ * would move this page's start backwards past content it already printed.
+ *
+ * @returns The owning row's offset, or `undefined` when the limit is not
+ *   inside a `rowspan` cell.
+ */
+function coveringRowspanOwner(
+  candidates: BreakCandidate[],
+  index: number,
+  limit: number
+): number | undefined {
+  let owner: number | undefined;
+  for (let j = index; j < candidates.length; j += 1) {
+    const candidate = candidates[j];
+    if (candidate === undefined || candidate.offset > limit) break;
+    if (candidate.rowspanOwner !== undefined) owner = candidate.rowspanOwner;
+  }
+  return owner;
 }
 
 /* ------------------------------------------------------------------ */
@@ -407,6 +465,28 @@ function lineCandidates(node: FlowNode, containerTop: number): BreakCandidate[] 
  * limit would cut it wherever the pixel fell, still clipping the row but with
  * no say in where. The row's top stays a candidate either way: starting the
  * row on a fresh page is always legal.
+ *
+ * ## `rowspan`
+ *
+ * A row boundary is only a boundary of the table's *cells* when no cell spans
+ * it. `rowspan="3"` gives one cell box covering three rows, so a page start on
+ * the second or third row's top cuts that box in half — the background and the
+ * 0.5pt border end mid-cell on one sheet and resume on the next, which the
+ * reader reads as the article's own layout. Those rows are therefore emitted as
+ * candidates with `breakable: false` and the owning row's offset in
+ * `rowspanOwner`, so `paginate`'s hard-limit fallback can move a cut up out of
+ * the cell instead of slicing it.
+ *
+ * The owning row is the *highest* one among the cells covering a row: a cell
+ * that starts earlier covers strictly more of it, and snapping to the earlier
+ * row leaves the page above a position that cuts every covering cell. `rowSpan`
+ * is the cell's total row count, so a cell that is both `colspan` and `rowspan`
+ * is handled by the same number — what matters for a vertical cut is how many
+ * rows it reaches, not how many columns.
+ *
+ * Only rows within the cell's own row group are covered: `rowSpan` never
+ * crosses a `thead`/`tbody`/`tfoot` boundary, and treating it as if it did
+ * would forbid breaks below the header that are perfectly legal.
  */
 function tableRowCandidates(wrap: HTMLElement, containerTop: number): BreakCandidate[] {
   const table = wrap.querySelector('table');
@@ -415,16 +495,47 @@ function tableRowCandidates(wrap: HTMLElement, containerTop: number): BreakCandi
   // a boundary of the outer table's cells.
   if (table === null) return [];
   const rows = Array.from((table as HTMLTableElement).rows);
+  const tops = rows.map((row) => row.getBoundingClientRect().top - containerTop);
+
+  // ownerOf[rowIndex] is the top of the highest row whose cell spans this row.
+  const ownerOf = new Map<number, number>();
+  rows.forEach((row, rowIndex) => {
+    for (const cell of Array.from(row.cells)) {
+      if (cell.rowSpan <= 1) continue;
+      const ownerTop = tops[rowIndex];
+      if (ownerTop === undefined) continue;
+      const section = row.parentElement;
+      for (let covered = rowIndex + 1; covered < rows.length; covered += 1) {
+        const target = rows[covered];
+        if (target === undefined || target.parentElement !== section) break;
+        if (covered >= rowIndex + cell.rowSpan) break;
+        const existing = ownerOf.get(covered);
+        if (existing === undefined || ownerTop < existing) ownerOf.set(covered, ownerTop);
+      }
+    }
+  });
+
   const candidates: BreakCandidate[] = [];
-
-  for (const row of rows) {
+  rows.forEach((row, rowIndex) => {
     const rect = row.getBoundingClientRect();
-    candidates.push({ offset: rect.top - containerTop, breakable: true });
+    const owner = ownerOf.get(rowIndex);
+    candidates.push({
+      offset: rect.top - containerTop,
+      // A covered row's top is not a legal cut: it would slice the cell that
+      // spans it. It stays a candidate so the limit fallback can find the
+      // owning row through `rowspanOwner`.
+      breakable: owner === undefined,
+      ...(owner === undefined ? {} : { rowspanOwner: owner }),
+    });
 
-    if (rect.height > PAGE_CONTENT_HEIGHT_PX) {
+    // The line-box fallback exists for a row taller than a page, and a covered
+    // row's lines are inside the spanning cell: cutting between them slices the
+    // same box the row boundary would. Those rows get no interior candidates at
+    // all, so the whole cell moves to the next page instead of being halved.
+    if (owner === undefined && rect.height > PAGE_CONTENT_HEIGHT_PX) {
       candidates.push(...lineCandidates(row, containerTop));
     }
-  }
+  });
 
   return candidates;
 }
