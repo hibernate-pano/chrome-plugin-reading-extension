@@ -273,6 +273,226 @@ function processImage(image: HTMLImageElement): void {
 }
 
 /**
+ * Captions at most this long stay inside their image's figure.
+ *
+ * Longer captions become a paragraph of their own: a figure is atomic to the
+ * paginator, so a caption that can outgrow a page would be cut at the page
+ * limit. At the default 11pt caption size, 160 characters is about three lines
+ * of the 174mm column; at the toolbar's maximum (13pt / 1.9 line height) it is
+ * about four. That is a label, not prose. A 161-character caption becomes a
+ * separate `p.p-caption`, so it may continue on the next page while the
+ * picture stays whole; the reading order is unchanged.
+ */
+const INLINE_CAPTION_MAX_CHARS = 160;
+
+/**
+ * Rendered block elements that are not pictures.
+ *
+ * A figure may hold a video, a canvas, a table or a rule as well as its
+ * pictures. Those nodes have no text, so the prose guard cannot see them, and
+ * the split must carry them into their own block rather than drop them with
+ * the old figure. This list is explicit rather than "everything except IMG
+ * and FIGCAPTION": a new rendered element has to be classified on purpose.
+ */
+const BLOCK_RENDERED_TAGS = new Set([
+  'VIDEO',
+  'AUDIO',
+  'CANVAS',
+  'TABLE',
+  'HR',
+  'IFRAME',
+  'INPUT',
+  'TEXTAREA',
+  'SELECT',
+  'BUTTON',
+  'EMBED',
+  'OBJECT',
+]);
+
+/**
+ * Inline rendered elements, which must not acquire figure styling.
+ *
+ * `<br>` and `<wbr>` render without carrying text, so the prose guard cannot
+ * classify them. They are emitted as themselves inside the article flow: a
+ * `.p-figure` wrapper would give them `margin: 1.4em`, `text-align: center`
+ * and `break-inside: avoid`, none of which a line break should have.
+ *
+ * `<b>`, `<i>`, `<span>` and `<small>` are inline but have no box of their own;
+ * they exist only around text, and the prose guard already refuses to split a
+ * figure that carries text outside a caption. They are not units here.
+ */
+const INLINE_RENDERED_TAGS = new Set(['BR', 'WBR']);
+
+/**
+ * Whether an element contains a rendered node that is not a picture.
+ *
+ * If the image's wrapper also carries a video, a canvas or a line break, the
+ * whole wrapper cannot be adopted as one picture block: its other content has
+ * to be emitted in document order instead.
+ */
+function hasRenderedNonImageImage(element: Element): boolean {
+  for (const child of Array.from(element.querySelectorAll('*'))) {
+    const tag = child.tagName.toUpperCase();
+    if (BLOCK_RENDERED_TAGS.has(tag) || INLINE_RENDERED_TAGS.has(tag)) return true;
+  }
+  return false;
+}
+
+/**
+ * Split a figure whose pictures or captions can outgrow one page into
+ * independently paginatable blocks.
+ *
+ * A figure is atomic to the paginator. One image is bounded to 150mm by the
+ * print stylesheet, but a figure holding several images — or one image and a
+ * long caption — has no such bound and is cut at the page limit. Splitting the
+ * figure here, before measurement, means the paginator never sees an atomic
+ * block that can exceed a page. Nothing is duplicated: every node is moved,
+ * so the article's characters and elements are conserved exactly.
+ *
+ * Figures with prose of their own are left alone. Pulling the pictures out of
+ * one would change the reading order of that prose, which is a worse defect
+ * than the rare tall figure it might leave behind.
+ *
+ * Known limitation — nested figures inside a single-picture wrapper. The walk
+ * decides on the figure's direct children and only descends into wrappers it
+ * must split (a wrapper holding several pictures, or one picture plus another
+ * rendered node). A wrapper holding exactly one picture is adopted whole, so a
+ * nested `<figure>` inside it is not seen:
+ *
+ *   <figure><div><figure><img a></figure></div><img b><img c></figure>
+ *
+ * produces
+ *
+ *   <figure class="p-figure"><div><figure class="p-figure"><img a></figure></div></figure>
+ *   <figure class="p-figure"><img b></figure>
+ *   <figure class="p-figure"><img c></figure>
+ *
+ * One figure-in-figure survives. A nested figure that is a direct child is
+ * flattened by the `tag === 'FIGURE'` branch above. The surviving shape is
+ * invalid HTML (a `<figure>` inside a `<figure>`), so it is bounded to
+ * hand-written or WYSIWYG markup that emits it; no reader-facing content is
+ * dropped in that case, but the two figures remain nested in the output.
+ */
+export function normalizeImageFigures(article: HTMLElement): void {
+  for (const figure of Array.from(article.querySelectorAll('figure'))) {
+    normalizeFigure(figure);
+  }
+}
+
+function normalizeFigure(figure: HTMLElement): void {
+  const images = Array.from(figure.querySelectorAll('img'));
+  const captions = Array.from(figure.querySelectorAll('figcaption'));
+
+  if (
+    images.length <= 1 &&
+    captions.every((caption) => (caption.textContent as string).length <= INLINE_CAPTION_MAX_CHARS)
+  ) {
+    return;
+  }
+
+  // Prose between pictures is not a caption: moving the pictures out would
+  // silently reorder the article. Only image-and-caption-only figures can be
+  // split without changing what the reader read.
+  const textWalker = document.createTreeWalker(figure, NodeFilter.SHOW_TEXT);
+  for (let node = textWalker.nextNode(); node !== null; node = textWalker.nextNode()) {
+    const text = node.textContent as string;
+    if (text.trim() === '') continue;
+    if (!(node.parentElement?.closest('figcaption') ?? null)) return;
+  }
+
+  const blocks: HTMLElement[] = [];
+  let lastImageFigure: HTMLElement | null = null;
+
+  const emitImage = (unit: HTMLElement): void => {
+    const part = document.createElement('figure');
+    part.className = 'p-figure';
+    part.appendChild(unit);
+    blocks.push(part);
+    lastImageFigure = part;
+  };
+
+  const emitCaption = (element: HTMLElement): void => {
+    const captionText = element.textContent as string;
+    if (captionText.length <= INLINE_CAPTION_MAX_CHARS && lastImageFigure !== null) {
+      element.classList.add('p-caption');
+      lastImageFigure.appendChild(element);
+      lastImageFigure = null;
+      return;
+    }
+
+    // A long caption is prose. A <p> is splittable between its lines, so
+    // pagination can break it without slicing a line in half. The inline
+    // alignment keeps the caption centred where the figure used to do it.
+    const paragraph = document.createElement('p');
+    paragraph.className = 'p-caption';
+    paragraph.style.textAlign = 'center';
+    while (element.firstChild) paragraph.appendChild(element.firstChild);
+    blocks.push(paragraph);
+    lastImageFigure = null;
+  };
+
+  const emitNode = (node: Node): void => {
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
+    const element = node as HTMLElement;
+    const tag = element.tagName;
+
+    if (tag === 'FIGCAPTION') {
+      emitCaption(element);
+      return;
+    }
+    if (tag === 'IMG') {
+      emitImage(element);
+      return;
+    }
+    // A nested figure is invalid on paper and would become a second atomic
+    // block; its children belong to this flow.
+    if (tag === 'FIGURE') {
+      for (const child of Array.from(element.childNodes)) emitNode(child);
+      return;
+    }
+
+    const imageCount = element.querySelectorAll('img').length;
+    if (imageCount > 0) {
+      // A link, picture or layout wrapper around exactly one image stays
+      // attached to it. A caption inside the wrapper means it is not a
+      // picture-only unit, so recurse and let the caption be emitted on its
+      // own.
+      if (imageCount === 1 && element.querySelector('figcaption') === null) {
+        if (!hasRenderedNonImageImage(element)) {
+          emitImage(element);
+          return;
+        }
+      }
+      for (const child of Array.from(element.childNodes)) emitNode(child);
+      return;
+    }
+
+    if (INLINE_RENDERED_TAGS.has(tag)) {
+      // A line break belongs to the flow, not to a picture's margins. Put it
+      // straight after the figure blocks; `.p-figure` would give it 1.4em of
+      // margin, centring and `break-inside: avoid`.
+      blocks.push(element);
+      lastImageFigure = null;
+      return;
+    }
+
+    if (BLOCK_RENDERED_TAGS.has(tag)) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'p-figure';
+      wrapper.appendChild(element);
+      blocks.push(wrapper);
+      lastImageFigure = null;
+      return;
+    }
+
+    for (const child of Array.from(element.childNodes)) emitNode(child);
+  };
+
+  for (const child of Array.from(figure.childNodes)) emitNode(child);
+  figure.replaceWith(...blocks);
+}
+
+/**
  * Promote wide tables into a scrollable wrapper that is safe to print.
  * A table wider than the text column would otherwise be clipped.
  */
@@ -346,6 +566,7 @@ export function buildDocument(payload: PrintPayload): HTMLElement {
   for (const image of Array.from(article.querySelectorAll('img'))) {
     processImage(image as HTMLImageElement);
   }
+  normalizeImageFigures(article);
   for (const table of Array.from(article.querySelectorAll('table'))) {
     processTable(table as HTMLTableElement);
   }
