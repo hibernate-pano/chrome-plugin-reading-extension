@@ -60,6 +60,14 @@ describe('coveringCellOwner', () => {
     expect(coveringCellOwner(cells, 499.99)).toBe(200);
   });
 
+  it('uses an open interval at the top edge', () => {
+    // A page start on the cell's top is the legal cut: the cell begins the new
+    // page. Only a start strictly below the top needs to snap.
+    const cells: RowspanCell[] = [{ top: 200, bottom: 500, ownerTop: 200 }];
+    expect(coveringCellOwner(cells, 200)).toBeUndefined();
+    expect(coveringCellOwner(cells, 200.01)).toBe(200);
+  });
+
   it('chooses the highest owner when cells overlap', () => {
     const cells: RowspanCell[] = [
       { top: 200, bottom: 600, ownerTop: 200 },
