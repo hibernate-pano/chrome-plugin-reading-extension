@@ -161,6 +161,61 @@ describe('figure multipage normalization', () => {
     expect(doc.querySelectorAll('.p-content figure img')).toHaveLength(2);
   });
 
+  // This assertion was red on 0672f51 (a <br> wrapped in .p-figure); the red
+  // output is quoted in PR #21. Keep this line when the test is edited.
+  it('keeps inline line breaks out of figure styling when it splits', () => {
+    const doc = buildDocument(
+      payload(
+        '<figure>' +
+          '<img src="https://example.com/a.png" alt="a">' +
+          '<br>' +
+          '<img src="https://example.com/b.png" alt="b">' +
+          '<wbr>' +
+          '</figure>'
+      )
+    );
+    const content = doc.querySelector('.p-content') as HTMLElement;
+
+    // Two pictures, so the figure is split. The line breaks must stay in the
+    // article flow, not inside a .p-figure: that class carries 1.4em margins,
+    // centring and break-inside: avoid, which would turn a line break into a
+    // wrongly spaced, unbreakable block. The class/child check is the style
+    // assertion available without loading print.css in jsdom.
+    expect(content.querySelectorAll('.p-figure')).toHaveLength(2);
+    for (const tag of ['BR', 'WBR']) {
+      const element = content.querySelector(tag.toLowerCase()) as HTMLElement;
+      expect(element).not.toBeNull();
+      expect(element.parentElement?.classList.contains('p-figure')).toBe(false);
+      expect(element.parentElement?.className).toBe('p-content');
+      expect(element.parentElement?.getAttribute('style')).toBeNull();
+    }
+  });
+
+  it('pins the known nested-figure limitation inside a one-picture wrapper', () => {
+    const doc = buildDocument(
+      payload(
+        '<figure>' +
+          '<div><figure><img src="https://example.com/a.png" alt="a"></figure></div>' +
+          '<img src="https://example.com/b.png" alt="b">' +
+          '<img src="https://example.com/c.png" alt="c">' +
+          '</figure>'
+      )
+    );
+    const content = doc.querySelector('.p-content') as HTMLElement;
+
+    // Known limitation, documented on normalizeImageFigures: a single-picture
+    // wrapper is adopted whole, so a nested figure inside it is not flattened.
+    // The output is the three blocks quoted in that comment.
+    const parts = Array.from(content.children).filter((child) =>
+      child.classList.contains('p-figure')
+    );
+    expect(parts).toHaveLength(3);
+    expect(parts[0]?.firstElementChild?.tagName).toBe('DIV');
+    expect(parts[0]?.querySelector('div figure img')?.getAttribute('alt')).toBe('a');
+    expect(parts[1]?.querySelector('img')?.getAttribute('alt')).toBe('b');
+    expect(parts[2]?.querySelector('img')?.getAttribute('alt')).toBe('c');
+  });
+
   it('flattens a nested figure instead of leaving a figure inside one', () => {
     const doc = buildDocument(
       payload(

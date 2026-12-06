@@ -286,26 +286,54 @@ function processImage(image: HTMLImageElement): void {
 const INLINE_CAPTION_MAX_CHARS = 160;
 
 /**
- * Rendered elements other than a picture.
+ * Rendered block elements that are not pictures.
  *
- * A figure may hold a video, a canvas or a rule as well as its pictures. Those
- * nodes have no text, so the prose guard cannot see them, and the split must
- * carry them into their own block rather than drop them with the old figure.
+ * A figure may hold a video, a canvas, a table or a rule as well as its
+ * pictures. Those nodes have no text, so the prose guard cannot see them, and
+ * the split must carry them into their own block rather than drop them with
+ * the old figure. This list is explicit rather than "everything except IMG
+ * and FIGCAPTION": a new rendered element has to be classified on purpose.
  */
-const RENDERED_NON_IMAGE_TAGS = new Set(
-  Array.from(RENDERED_TAGS).filter((tag) => tag !== 'IMG')
-);
+const BLOCK_RENDERED_TAGS = new Set([
+  'VIDEO',
+  'AUDIO',
+  'CANVAS',
+  'TABLE',
+  'HR',
+  'IFRAME',
+  'INPUT',
+  'TEXTAREA',
+  'SELECT',
+  'BUTTON',
+  'EMBED',
+  'OBJECT',
+]);
+
+/**
+ * Inline rendered elements, which must not acquire figure styling.
+ *
+ * `<br>` and `<wbr>` render without carrying text, so the prose guard cannot
+ * classify them. They are emitted as themselves inside the article flow: a
+ * `.p-figure` wrapper would give them `margin: 1.4em`, `text-align: center`
+ * and `break-inside: avoid`, none of which a line break should have.
+ *
+ * `<b>`, `<i>`, `<span>` and `<small>` are inline but have no box of their own;
+ * they exist only around text, and the prose guard already refuses to split a
+ * figure that carries text outside a caption. They are not units here.
+ */
+const INLINE_RENDERED_TAGS = new Set(['BR', 'WBR']);
 
 /**
  * Whether an element contains a rendered node that is not a picture.
  *
- * If the image's wrapper also carries a video or a canvas, the whole wrapper
- * cannot be adopted as one picture block: its other content has to be emitted
- * in document order instead.
+ * If the image's wrapper also carries a video, a canvas or a line break, the
+ * whole wrapper cannot be adopted as one picture block: its other content has
+ * to be emitted in document order instead.
  */
 function hasRenderedNonImageImage(element: Element): boolean {
   for (const child of Array.from(element.querySelectorAll('*'))) {
-    if (RENDERED_NON_IMAGE_TAGS.has(child.tagName.toUpperCase())) return true;
+    const tag = child.tagName.toUpperCase();
+    if (BLOCK_RENDERED_TAGS.has(tag) || INLINE_RENDERED_TAGS.has(tag)) return true;
   }
   return false;
 }
@@ -323,9 +351,27 @@ function hasRenderedNonImageImage(element: Element): boolean {
  *
  * Figures with prose of their own are left alone. Pulling the pictures out of
  * one would change the reading order of that prose, which is a worse defect
- * than the rare tall figure it might leave behind. A nested figure is handled
- * by the outer one: its children are emitted in place, so the result never
- * contains a figure inside a figure.
+ * than the rare tall figure it might leave behind.
+ *
+ * Known limitation — nested figures inside a single-picture wrapper. The walk
+ * decides on the figure's direct children and only descends into wrappers it
+ * must split (a wrapper holding several pictures, or one picture plus another
+ * rendered node). A wrapper holding exactly one picture is adopted whole, so a
+ * nested `<figure>` inside it is not seen:
+ *
+ *   <figure><div><figure><img a></figure></div><img b><img c></figure>
+ *
+ * produces
+ *
+ *   <figure class="p-figure"><div><figure class="p-figure"><img a></figure></div></figure>
+ *   <figure class="p-figure"><img b></figure>
+ *   <figure class="p-figure"><img c></figure>
+ *
+ * One figure-in-figure survives. A nested figure that is a direct child is
+ * flattened by the `tag === 'FIGURE'` branch above. The surviving shape is
+ * invalid HTML (a `<figure>` inside a `<figure>`), so it is bounded to
+ * hand-written or WYSIWYG markup that emits it; no reader-facing content is
+ * dropped in that case, but the two figures remain nested in the output.
  */
 export function normalizeImageFigures(article: HTMLElement): void {
   for (const figure of Array.from(article.querySelectorAll('figure'))) {
@@ -421,7 +467,16 @@ function normalizeFigure(figure: HTMLElement): void {
       return;
     }
 
-    if (RENDERED_NON_IMAGE_TAGS.has(tag)) {
+    if (INLINE_RENDERED_TAGS.has(tag)) {
+      // A line break belongs to the flow, not to a picture's margins. Put it
+      // straight after the figure blocks; `.p-figure` would give it 1.4em of
+      // margin, centring and `break-inside: avoid`.
+      blocks.push(element);
+      lastImageFigure = null;
+      return;
+    }
+
+    if (BLOCK_RENDERED_TAGS.has(tag)) {
       const wrapper = document.createElement('div');
       wrapper.className = 'p-figure';
       wrapper.appendChild(element);

@@ -102,10 +102,13 @@ caption's lines instead of through one.
 ## Element conservation (not just text)
 
 Text-only conservation cannot see `<video>`, `<audio>`, `<canvas>`, `<hr>`,
-`<img>` or `<picture>`: they have no text. The split therefore has an explicit
-element list — `img`, `video`, `audio`, `canvas`, `picture`, `iframe`, `hr`,
-`table` — and compares counts against **`buildDocument`'s own input** (the
-sanitized string), not the raw payload. `iframe` is dropped by the shared
+`<img>` or `<picture>`: they have no text. The split classifies rendered nodes
+with two explicit lists — block media/elements (`video`, `audio`, `canvas`,
+`table`, `hr`, `iframe`, `input`, `textarea`, `select`, `button`, `embed`,
+`object`) and inline nodes (`br`, `wbr`). The conservation test then compares an
+explicit list (`img`, `video`, `audio`, `canvas`, `picture`, `iframe`, `hr`,
+`table`) against **`buildDocument`'s own input** (the sanitized string), not the
+raw payload. `iframe` is dropped by the shared
 sanitizer before this pass, so it is 0 on both sides; counting it as a figure
 loss would charge upstream behavior to this change.
 
@@ -115,10 +118,15 @@ figure, which is split (1). On 47e6c74 only the last one is red: the old loop
 moved `img` and `figcaption` and dropped every other child with the replaced
 figure.
 
-The pre-change red run of `tests/print/figureMultipage.test.ts` on 47e6c74 is
-3 failed / 8 passed, with `video: expected length 1 but got 0`; the fixed run is
-11 passed. That red output is quoted in PR #21 and the assertion carries a
-permanent comment pointing at it.
+Inline rendered nodes are not wrapped in `.p-figure`: a line break placed there
+would inherit `margin: 1.4em`, centring and `break-inside: avoid`. `<b>`, `<i>`,
+`<span>` and `<small>` carry text, so the prose guard already refuses to split
+a figure that contains them outside a caption.
+
+The element-loss tests were red on 47e6c74: 3 failed / 8 passed, with
+`video: expected length 1 but got 0`. The `<br>` test was red on 0672f51:
+1 failed / 12 passed. The final fixed run is 13 passed. Both red outputs are
+quoted in PR #21 and the assertions carry permanent comments pointing at them.
 
 ## Caption threshold
 
@@ -156,7 +164,17 @@ figures` — the three-way control; only the multi-image case is red before
    pins their order.
 10. `keeps rendered nodes nested in a wrapper next to a picture` — fails if the
     split descends only one level and drops media inside a wrapper.
-11. `never leaves a page start inside an image figure in a layout-less test` —
+11. `keeps inline line breaks out of figure styling when it splits` — a
+    `<br>`/`<wbr>` between pictures must stay in the article flow. `.p-figure`
+    carries `margin: 1.4em`, `text-align: center` and `break-inside: avoid`;
+    wrapping a line break there would silently give it frame styling. The test
+    asserts `.p-figure` count equals the image count and the line break's parent
+    is `.p-content` with no inline style.
+12. `pins the known nested-figure limitation inside a one-picture wrapper` —
+    records the actual output of a nested figure inside a single-picture
+    `<div>`: three top-level `.p-figure` blocks, the first still containing
+    `div > figure > img`.
+13. `never leaves a page start inside an image figure in a layout-less test` —
     fails if the builder emits a pagination unit that forces a cut inside a
     picture. jsdom has no layout engine, so the test feeds `paginate` the
     geometry the stylesheet guarantees (each figure holds one image capped at
