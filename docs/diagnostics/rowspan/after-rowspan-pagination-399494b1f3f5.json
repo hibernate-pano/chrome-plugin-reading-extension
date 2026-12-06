@@ -1,0 +1,359 @@
+{
+  "schemaVersion": 1,
+  "kind": "folio-rowspan-pagination-geometry",
+  "label": "after",
+  "buildCommit": "399494b1f3f5937266fa76653f808587454eebf9",
+  "measuredAt": "2026-12-06T12:04:42.777Z",
+  "chrome": {
+    "product": "Chrome/159.0.8154.6",
+    "protocolVersion": "1.3",
+    "executable": "/Users/panbo/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
+  },
+  "environment": "Chrome for Testing, unpacked @folio dist/, Folio print.css: 11pt root, body line-height 1.6, .p-table 0.9em, cell padding 1.6mm/2.2mm, border-collapse",
+  "fixture": {
+    "description": "47 filler paragraphs, 41-row table whose rows 4/9/14/19/24/29 open a rowspan=3 cell, one trailing paragraph",
+    "htmlSha256": "525899825698b243b87379b900a18307666b41bb51d0be4f090a82b935b22777",
+    "htmlLength": 9643
+  },
+  "criterion": {
+    "rule": "cell.top < pageStart && pageStart < cell.bottom",
+    "inset": 0,
+    "note": "Production coveringCellOwner has no tolerance. A limit 0.4px inside a cell still gets clipped by the sheet overflow."
+  },
+  "pageContentHeightPx": 971.3385826771655,
+  "startGaps": [949.921875, 935.8125, 899.78125, 909.375],
+  "hits": [],
+  "hitCount": 0,
+  "geometry": {
+    "docHeight": 4588.171875,
+    "tableTop": 2015.484375,
+    "tableHeight": 2468.03125,
+    "tableLong": "true",
+    "rows": [
+      {
+        "row": null,
+        "top": 2015.984375,
+        "height": 28.9375,
+        "bottom": 2044.921875
+      },
+      {
+        "row": 1,
+        "top": 2044.921875,
+        "height": 44.78125,
+        "bottom": 2089.703125
+      },
+      {
+        "row": 2,
+        "top": 2089.703125,
+        "height": 44.78125,
+        "bottom": 2134.484375
+      },
+      {
+        "row": 3,
+        "top": 2134.484375,
+        "height": 60.625,
+        "bottom": 2195.109375
+      },
+      {
+        "row": 4,
+        "top": 2195.109375,
+        "height": 60.625,
+        "bottom": 2255.734375
+      },
+      {
+        "row": 5,
+        "top": 2255.734375,
+        "height": 60.625,
+        "bottom": 2316.359375
+      },
+      {
+        "row": 6,
+        "top": 2316.359375,
+        "height": 60.625,
+        "bottom": 2376.984375
+      },
+      {
+        "row": 7,
+        "top": 2376.984375,
+        "height": 44.78125,
+        "bottom": 2421.765625
+      },
+      {
+        "row": 8,
+        "top": 2421.765625,
+        "height": 60.625,
+        "bottom": 2482.390625
+      },
+      {
+        "row": 9,
+        "top": 2482.390625,
+        "height": 60.625,
+        "bottom": 2543.015625
+      },
+      {
+        "row": 10,
+        "top": 2543.015625,
+        "height": 60.625,
+        "bottom": 2603.640625
+      },
+      {
+        "row": 11,
+        "top": 2603.640625,
+        "height": 60.625,
+        "bottom": 2664.265625
+      },
+      {
+        "row": 12,
+        "top": 2664.265625,
+        "height": 60.625,
+        "bottom": 2724.890625
+      },
+      {
+        "row": 13,
+        "top": 2724.890625,
+        "height": 60.625,
+        "bottom": 2785.515625
+      },
+      {
+        "row": 14,
+        "top": 2785.515625,
+        "height": 60.625,
+        "bottom": 2846.140625
+      },
+      {
+        "row": 15,
+        "top": 2846.140625,
+        "height": 60.625,
+        "bottom": 2906.765625
+      },
+      {
+        "row": 16,
+        "top": 2906.765625,
+        "height": 60.625,
+        "bottom": 2967.390625
+      },
+      {
+        "row": 17,
+        "top": 2967.390625,
+        "height": 60.625,
+        "bottom": 3028.015625
+      },
+      {
+        "row": 18,
+        "top": 3028.015625,
+        "height": 60.625,
+        "bottom": 3088.640625
+      },
+      {
+        "row": 19,
+        "top": 3088.640625,
+        "height": 60.625,
+        "bottom": 3149.265625
+      },
+      {
+        "row": 20,
+        "top": 3149.265625,
+        "height": 60.625,
+        "bottom": 3209.890625
+      },
+      {
+        "row": 21,
+        "top": 3209.890625,
+        "height": 60.625,
+        "bottom": 3270.515625
+      },
+      {
+        "row": 22,
+        "top": 3270.515625,
+        "height": 60.625,
+        "bottom": 3331.140625
+      },
+      {
+        "row": 23,
+        "top": 3331.140625,
+        "height": 60.625,
+        "bottom": 3391.765625
+      },
+      {
+        "row": 24,
+        "top": 3391.765625,
+        "height": 60.625,
+        "bottom": 3452.390625
+      },
+      {
+        "row": 25,
+        "top": 3452.390625,
+        "height": 60.625,
+        "bottom": 3513.015625
+      },
+      {
+        "row": 26,
+        "top": 3513.015625,
+        "height": 60.625,
+        "bottom": 3573.640625
+      },
+      {
+        "row": 27,
+        "top": 3573.640625,
+        "height": 60.625,
+        "bottom": 3634.265625
+      },
+      {
+        "row": 28,
+        "top": 3634.265625,
+        "height": 60.625,
+        "bottom": 3694.890625
+      },
+      {
+        "row": 29,
+        "top": 3694.890625,
+        "height": 60.625,
+        "bottom": 3755.515625
+      },
+      {
+        "row": 30,
+        "top": 3755.515625,
+        "height": 60.625,
+        "bottom": 3816.140625
+      },
+      {
+        "row": 31,
+        "top": 3816.140625,
+        "height": 60.625,
+        "bottom": 3876.765625
+      },
+      {
+        "row": 32,
+        "top": 3876.765625,
+        "height": 60.625,
+        "bottom": 3937.390625
+      },
+      {
+        "row": 33,
+        "top": 3937.390625,
+        "height": 60.625,
+        "bottom": 3998.015625
+      },
+      {
+        "row": 34,
+        "top": 3998.015625,
+        "height": 60.625,
+        "bottom": 4058.640625
+      },
+      {
+        "row": 35,
+        "top": 4058.640625,
+        "height": 60.625,
+        "bottom": 4119.265625
+      },
+      {
+        "row": 36,
+        "top": 4119.265625,
+        "height": 60.625,
+        "bottom": 4179.890625
+      },
+      {
+        "row": 37,
+        "top": 4179.890625,
+        "height": 60.625,
+        "bottom": 4240.515625
+      },
+      {
+        "row": 38,
+        "top": 4240.515625,
+        "height": 60.625,
+        "bottom": 4301.140625
+      },
+      {
+        "row": 39,
+        "top": 4301.140625,
+        "height": 60.625,
+        "bottom": 4361.765625
+      },
+      {
+        "row": 40,
+        "top": 4361.765625,
+        "height": 60.625,
+        "bottom": 4422.390625
+      },
+      {
+        "row": 41,
+        "top": 4422.390625,
+        "height": 60.625,
+        "bottom": 4483.015625
+      }
+    ],
+    "cells": [
+      {
+        "owner": 4,
+        "rowSpan": 3,
+        "top": 2195.109375,
+        "height": 181.875,
+        "bottom": 2376.984375
+      },
+      {
+        "owner": 9,
+        "rowSpan": 3,
+        "top": 2482.390625,
+        "height": 181.875,
+        "bottom": 2664.265625
+      },
+      {
+        "owner": 14,
+        "rowSpan": 3,
+        "top": 2785.515625,
+        "height": 181.875,
+        "bottom": 2967.390625
+      },
+      {
+        "owner": 19,
+        "rowSpan": 3,
+        "top": 3088.640625,
+        "height": 181.875,
+        "bottom": 3270.515625
+      },
+      {
+        "owner": 24,
+        "rowSpan": 3,
+        "top": 3391.765625,
+        "height": 181.875,
+        "bottom": 3573.640625
+      },
+      {
+        "owner": 29,
+        "rowSpan": 3,
+        "top": 3694.890625,
+        "height": 181.875,
+        "bottom": 3876.765625
+      }
+    ],
+    "starts": [0, 949.921875, 1885.734375, 2785.515625, 3694.890625],
+    "sheets": [
+      {
+        "page": 1,
+        "start": 0,
+        "viewportHeight": 949.921875
+      },
+      {
+        "page": 2,
+        "start": 949.921875,
+        "viewportHeight": 935.8125
+      },
+      {
+        "page": 3,
+        "start": 1885.734375,
+        "viewportHeight": 899.78125
+      },
+      {
+        "page": 4,
+        "start": 2785.515625,
+        "viewportHeight": 909.375
+      },
+      {
+        "page": 5,
+        "start": 3694.890625,
+        "viewportHeight": 893.28125
+      }
+    ]
+  }
+}

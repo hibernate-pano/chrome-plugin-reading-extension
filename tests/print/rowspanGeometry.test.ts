@@ -83,17 +83,17 @@ describe('frozen baseline', () => {
   // 1.6mm/2.2mm cell padding, border-collapse), Chrome for Testing 159:
   // table 2468.03px, document 4588.17px, page height 971.34px.
   //
-  // Cell edges are the browser's exact sub-pixel values, not rounded for
-  // display. The page starts are likewise exact.
+  // Cell edges and page starts are the browser's exact sub-pixel values, as
+  // written by docs/diagnostics/rowspan/*.json — not rounded for display.
   const preFixStarts = [0, 949.921875, 1885.734375, 2846.140625, 3816.140625];
   const postFixStarts = [0, 949.921875, 1885.734375, 2785.515625, 3694.890625];
   const cells: CellRange[] = [
-    { top: 2195.10938, bottom: 2376.98438, ownerTop: 2195.10938 },
-    { top: 2482.39063, bottom: 2664.26563, ownerTop: 2482.39063 },
-    { top: 2785.51563, bottom: 2967.39063, ownerTop: 2785.51563 },
-    { top: 3088.64063, bottom: 3270.51563, ownerTop: 3088.64063 },
-    { top: 3391.76563, bottom: 3573.64063, ownerTop: 3391.76563 },
-    { top: 3694.89063, bottom: 3876.76563, ownerTop: 3694.89063 },
+    { top: 2195.109375, bottom: 2376.984375, ownerTop: 2195.109375 },
+    { top: 2482.390625, bottom: 2664.265625, ownerTop: 2482.390625 },
+    { top: 2785.515625, bottom: 2967.390625, ownerTop: 2785.515625 },
+    { top: 3088.640625, bottom: 3270.515625, ownerTop: 3088.640625 },
+    { top: 3391.765625, bottom: 3573.640625, ownerTop: 3391.765625 },
+    { top: 3694.890625, bottom: 3876.765625, ownerTop: 3694.890625 },
   ];
 
   it('finds exactly the two cuts the unfixed build produced', () => {
@@ -101,8 +101,8 @@ describe('frozen baseline', () => {
       hitCells(pageStart, cells).map((cell) => ({ pageStart, top: cell.top, bottom: cell.bottom }))
     );
     expect(hits).toEqual([
-      { pageStart: 2846.140625, top: 2785.51563, bottom: 2967.39063 },
-      { pageStart: 3816.140625, top: 3694.89063, bottom: 3876.76563 },
+      { pageStart: 2846.140625, top: 2785.515625, bottom: 2967.390625 },
+      { pageStart: 3816.140625, top: 3694.890625, bottom: 3876.765625 },
     ]);
   });
 
