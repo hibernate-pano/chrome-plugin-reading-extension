@@ -24,6 +24,50 @@
   ],
   "artifacts": [
     {
+      "path": "collapse-evidence-navier-stokes-1388797352-4090a4c.json",
+      "sha256": "64a198265bb0721ae19ce7a398006d0d1dd36f9d04f4e0266ea3034f288d3749",
+      "role": "supporting",
+      "buildCommit": "4090a4c4f681999b32e919608285c48f27a1714e",
+      "scriptSha256": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
+      "harnessSha256": "85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241",
+      "compareKey": "9c5ccac793d44ac6d13c62263ad17211b06922b3e6f95b60d677b676ce5690bd",
+      "compareKeyAlgorithm": "sha256(method|machine|chromeVersion|harnessSha256|url|revid|wikitextSha256); buildCommit and buildId are excluded on purpose",
+      "measuredAt": "2026-12-06T10:56:12.100Z",
+      "page": {
+        "url": "https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations?oldid=1388797352",
+        "title": "Navier–Stokes equations - Wikipedia",
+        "revid": 1388797352,
+        "wikitextSha256": "2298b02d5e1ecadf57f86c98aca64f9aa7292eaf8fc2b54600c3d89efb6d2376"
+      },
+      "note": "Read-only live and frozen computed-style evidence for the 57 visible-missing blocks; not an extraction snapshot.",
+      "compareKeyInput": "chrome-unpacked-extension-main-world|freezePageJs=true|waitAfterOverlayMs=0|category=visible|darwin 27.2.0 arm64 Mac15,7|159.0.8154.6|85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241|https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations?oldid=1388797352|1388797352|2298b02d5e1ecadf57f86c98aca64f9aa7292eaf8fc2b54600c3d89efb6d2376",
+      "method": "chrome-unpacked-extension-main-world|freezePageJs=true|waitAfterOverlayMs=0|category=visible",
+      "machine": "darwin 27.2.0 arm64 Mac15,7",
+      "chromeVersion": "159.0.8154.6"
+    },
+    {
+      "path": "collapse-classification-navier-stokes-1388797352-4090a4c.json",
+      "sha256": "6cd62cc6f787c484061d22aba9bd9b0ff04282882e643bdbdaf1bc9ce5df4839",
+      "role": "supporting",
+      "buildCommit": "4090a4c4f681999b32e919608285c48f27a1714e",
+      "scriptSha256": "c9d0c84880cce451b91326da6395974416d4f1ad54b70ab2c8160262e02bfc86",
+      "harnessSha256": "85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241",
+      "compareKey": "9c5ccac793d44ac6d13c62263ad17211b06922b3e6f95b60d677b676ce5690bd",
+      "compareKeyAlgorithm": "sha256(method|machine|chromeVersion|harnessSha256|url|revid|wikitextSha256); buildCommit and buildId are excluded on purpose",
+      "measuredAt": "2026-12-06T10:56:12.100Z",
+      "page": {
+        "url": "https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations?oldid=1388797352",
+        "title": "Navier–Stokes equations - Wikipedia",
+        "revid": 1388797352,
+        "wikitextSha256": "2298b02d5e1ecadf57f86c98aca64f9aa7292eaf8fc2b54600c3d89efb6d2376"
+      },
+      "note": "Read-only three-bucket classification of 57 unique missing-visible records; not an extraction snapshot.",
+      "compareKeyInput": "chrome-unpacked-extension-main-world|freezePageJs=true|waitAfterOverlayMs=0|category=visible|darwin 27.2.0 arm64 Mac15,7|159.0.8154.6|85b6d3e2c189155958ae25df23ebad91e265cce74ab81c098bff5626a6044241|https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations?oldid=1388797352|1388797352|2298b02d5e1ecadf57f86c98aca64f9aa7292eaf8fc2b54600c3d89efb6d2376",
+      "method": "chrome-unpacked-extension-main-world|freezePageJs=true|waitAfterOverlayMs=0|category=visible",
+      "machine": "darwin 27.2.0 arm64 Mac15,7",
+      "chromeVersion": "159.0.8154.6"
+    },
+    {
       "path": "before-navier-stokes-1388797352-7618cc88b7f2.json",
       "sha256": "11d97e8b82565f1117ffbf250605b0da288ef82271eb676072785e47a4d4e376",
       "role": "before",
@@ -106,5 +150,5 @@
       "exceptionNote": "GitHub 404 gh404-002 (<form id=search>, verified sanitizer deletion) is a narrow accepted exception: missingVisible=1 recorded, not counted as metadata/nav pass; lowering requires classifier change that breaks gate 1 scriptSha comparability (Zela decision)."
     }
   ],
-  "readmeSha256": "15d507d411a0f5cf347f769f0826eee2b0ed60a7ec0236217f90e427b8445304"
+  "readmeSha256": "3c36082139c0e1a640b962b67bd2b49c30eb06ed2e675a6734774d82e92ea926"
 }
