@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { buildDocument } from '../../src/print/buildDocument';
+import { buildDocument, normalizeImageFigures } from '../../src/print/buildDocument';
 import { measureDocument, paginate, PAGE_CONTENT_HEIGHT_PX } from '../../src/print/paginate';
 import { sanitizeArticleHtml } from '../../src/shared/sanitize';
 import type { PrintPayload } from '../../src/shared/types';
@@ -189,6 +189,76 @@ describe('figure multipage normalization', () => {
       expect(element.parentElement?.className).toBe('p-content');
       expect(element.parentElement?.getAttribute('style')).toBeNull();
     }
+  });
+
+  it('keeps an svg whole if the sanitizer ever allows it again', () => {
+    // The shared sanitizer drops <svg> today, so buildDocument never sees one.
+    // Exercise normalizeImageFigures directly to prove the split itself would
+    // carry a top-level svg instead of dropping it with the replaced figure.
+    const content = document.createElement('div');
+    content.innerHTML =
+      '<figure>' +
+      '<img src="https://example.com/a.png" alt="a">' +
+      '<img src="https://example.com/b.png" alt="b">' +
+      '<svg width="10" height="10"><rect width="10" height="10"></rect></svg>' +
+      '</figure>';
+    normalizeImageFigures(content);
+
+    const svg = content.querySelector('svg');
+    expect(svg).not.toBeNull();
+    expect(svg?.parentElement?.tagName).toBe('DIV');
+    expect(svg?.parentElement?.classList.contains('p-figure')).toBe(true);
+
+    // And record the upstream behavior that currently hides this path.
+    const doc = buildDocument(
+      payload(
+        '<figure><img src="https://example.com/a.png"><img src="https://example.com/b.png"><svg></svg></figure>'
+      )
+    );
+    expect(doc.querySelectorAll('svg')).toHaveLength(0);
+  });
+
+  it('treats a wrapper with a line break as more than a picture unit', () => {
+    const doc = buildDocument(
+      payload(
+        '<figure>' +
+          '<div><img src="https://example.com/a.png"><br></div>' +
+          '<img src="https://example.com/b.png">' +
+          '</figure>'
+      )
+    );
+    const content = doc.querySelector('.p-content') as HTMLElement;
+
+    // If hasRenderedNonImageImage ignored INLINE tags, the div would be
+    // adopted whole and the <br> would inherit .p-figure styling. The wrapper
+    // must be descended into, leaving the break in the flow.
+    expect(content.querySelectorAll('.p-figure')).toHaveLength(2);
+    expect(content.querySelector('br')?.parentElement?.className).toBe('p-content');
+  });
+
+  it('keeps a br before a short caption from re-attaching it to the picture', () => {
+    const doc = buildDocument(
+      payload(
+        '<figure>' +
+          '<img src="https://example.com/a.png" alt="a">' +
+          '<br>' +
+          '<figcaption>cap</figcaption>' +
+          '<img src="https://example.com/b.png" alt="b">' +
+          '</figure>'
+      )
+    );
+    const content = doc.querySelector('.p-content') as HTMLElement;
+
+    // The break separates the picture from the caption. Moving the caption
+    // back into the first figure would jump it over the br and change order;
+    // keeping it as a paragraph preserves the reader's sequence.
+    expect(Array.from(content.children).map((child) => child.tagName)).toEqual([
+      'FIGURE',
+      'BR',
+      'P',
+      'FIGURE',
+    ]);
+    expect(content.querySelector('p.p-caption')?.textContent).toBe('cap');
   });
 
   it('pins the known nested-figure limitation inside a one-picture wrapper', () => {
