@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "kind": "folio-rowspan-real-pages",
+  "sampledAt": "2026-12-06T12:13:08.970Z",
+  "pageHeightPx": 971.3385826771655,
+  "method": "largest table per page inserted into the Folio print page (174mm column, print.css) and measured with getBoundingClientRect",
+  "results": [
+    {
+      "url": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area",
+      "revid": 1385907350,
+      "title": "List of countries and dependencies by area - Wikipedia",
+      "tableRows": 278,
+      "tableHeight": 15746.78125,
+      "maxRowHeight": 72.65625,
+      "pageCount": 17,
+      "rowsOverPage": [],
+      "tallRowsWithRowspan": []
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/List_of_countries_by_population_(United_Nations)",
+      "revid": 1384858560,
+      "title": "List of countries and dependencies by population (United Nations) - Wikipedia",
+      "tableRows": 240,
+      "tableHeight": 13652.59375,
+      "maxRowHeight": 72.65625,
+      "pageCount": 15,
+      "rowsOverPage": [],
+      "tallRowsWithRowspan": []
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/List_of_largest_cities",
+      "revid": 1388811318,
+      "title": "List of largest cities - Wikipedia",
+      "tableRows": 87,
+      "tableHeight": 6617.484375,
+      "maxRowHeight": 104.1875,
+      "pageCount": 8,
+      "rowsOverPage": [],
+      "tallRowsWithRowspan": []
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/List_of_flags_of_sovereign_states",
+      "revid": 1388407192,
+      "title": "List of national flags of sovereign states - Wikipedia",
+      "tableRows": 228,
+      "tableHeight": 26340.9375,
+      "maxRowHeight": 349.71875,
+      "pageCount": 31,
+      "rowsOverPage": [],
+      "tallRowsWithRowspan": []
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Comparison_of_text_editors",
+      "revid": 1388950508,
+      "title": "Comparison of text editors - Wikipedia",
+      "tableRows": 67,
+      "tableHeight": 7295.296875,
+      "maxRowHeight": 154.015625,
+      "pageCount": 9,
+      "rowsOverPage": [],
+      "tallRowsWithRowspan": []
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/List_of_programming_languages",
+      "revid": 1389162707,
+      "title": "List of programming languages - Wikipedia",
+      "tableRows": 4,
+      "tableHeight": 1232.71875,
+      "maxRowHeight": 873.78125,
+      "pageCount": 3,
+      "rowsOverPage": [],
+      "tallRowsWithRowspan": []
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/COVID-19_pandemic_by_country_and_territory",
+      "revid": 1389487813,
+      "title": "COVID-19 pandemic by country and territory - Wikipedia",
+      "tableRows": 239,
+      "tableHeight": 9749.578125,
+      "maxRowHeight": 40.8125,
+      "pageCount": 11,
+      "rowsOverPage": [],
+      "tallRowsWithRowspan": []
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array",
+      "revid": null,
+      "title": "Array - JavaScript | MDN",
+      "tableRows": 10,
+      "tableHeight": 700.859375,
+      "maxRowHeight": 74.546875,
+      "pageCount": 1,
+      "rowsOverPage": [],
+      "tallRowsWithRowspan": []
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/List_of_sovereign_states",
+      "revid": 1389279347,
+      "title": "List of sovereign states - Wikipedia",
+      "tableRows": 196,
+      "tableHeight": 29527.796875,
+      "maxRowHeight": 993.359375,
+      "pageCount": 39,
+      "rowsOverPage": [
+        {
+          "index": 185,
+          "top": 26423.75,
+          "height": 993.359375
+        }
+      ],
+      "tallRowsWithRowspan": [
+        {
+          "index": 185,
+          "top": 26423.75,
+          "height": 993.359375,
+          "coveringCells": [
+            {
+              "rowSpan": 7,
+              "top": 26073.234375,
+              "bottom": 28586.21875
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/List_of_countries_by_GDP_(nominal)",
+      "revid": 1387935489,
+      "title": "List of countries by GDP (nominal) - Wikipedia",
+      "tableRows": 224,
+      "tableHeight": 12636.859375,
+      "maxRowHeight": 58.953125,
+      "pageCount": 14,
+      "rowsOverPage": [],
+      "tallRowsWithRowspan": []
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/List_of_islands_by_area",
+      "revid": 1389737915,
+      "title": "List of islands by area - Wikipedia",
+      "tableRows": 331,
+      "tableHeight": 22411.59375,
+      "maxRowHeight": 139.84375,
+      "pageCount": 25,
+      "rowsOverPage": [],
+      "tallRowsWithRowspan": []
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_and_structures",
+      "revid": 1387038791,
+      "title": "History of the world's tallest structures - Wikipedia",
+      "tableRows": 36,
+      "tableHeight": 4890.859375,
+      "maxRowHeight": 167.5625,
+      "pageCount": 6,
+      "rowsOverPage": [],
+      "tallRowsWithRowspan": []
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/2024_Summer_Olympics_medal_table",
+      "revid": 1377825167,
+      "title": "2024 Summer Olympics medal table - Wikipedia",
+      "tableRows": 94,
+      "tableHeight": 5291.6875,
+      "maxRowHeight": 58.953125,
+      "pageCount": 6,
+      "rowsOverPage": [],
+      "tallRowsWithRowspan": []
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/List_of_chemical_elements",
+      "revid": 1384916014,
+      "title": "List of chemical elements - Wikipedia",
+      "tableRows": 8,
+      "tableHeight": 359.25,
+      "maxRowHeight": 44.78125,
+      "pageCount": 1,
+      "rowsOverPage": [],
+      "tallRowsWithRowspan": []
+    }
+  ]
+}

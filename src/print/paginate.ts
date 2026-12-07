@@ -50,6 +50,55 @@ export interface BreakCandidate {
   offset: number;
   /** True when a page break is allowed to fall here. */
   breakable: boolean;
+  /** Cells whose rowspan owns or covers this row. */
+  rowspanCells?: readonly RowspanCell[];
+  /** True when this row is covered by a cell that starts on an earlier row. */
+  coveredByRowspan?: boolean;
+}
+
+/**
+ * A rowspan cell's vertical interval and the row where it begins.
+ *
+ * `top` is the owning row's border-box top. `bottom` is the cell's own
+ * border-box bottom from `getBoundingClientRect()`, including the visible
+ * collapsed border. It is not derived from the covered row's height or from
+ * the last row's text bottom. A covered row may have zero height while the
+ * spanning cell still has a visible interval.
+ */
+export interface RowspanCell {
+  top: number;
+  bottom: number;
+  ownerTop: number;
+}
+
+/**
+ * Return the owning row for the cell containing `limit`, if any.
+ *
+ * The interval is open at both ends: a limit at the cell top starts the cell
+ * on a fresh page, and a limit at its bottom comes after the cell. Only a
+ * limit strictly inside the cell needs to snap.
+ */
+export function coveringCellOwner(
+  cells: ReadonlyArray<{ top: number; bottom: number; ownerTop: number }>,
+  limit: number
+): number | undefined {
+  let ownerTop: number | undefined;
+  for (const cell of cells) {
+    if (!cellContains(cell, limit)) continue;
+    if (ownerTop === undefined || cell.ownerTop < ownerTop) ownerTop = cell.ownerTop;
+  }
+  return ownerTop;
+}
+
+/**
+ * Whether a position falls strictly inside a cell's border box.
+ *
+ * The single interval rule: both the break candidate filter and the hard-limit
+ * snap call it. Two copies of this comparison is how the normal path came to
+ * cut cells that the fallback path avoided.
+ */
+function cellContains(cell: { top: number; bottom: number }, offset: number): boolean {
+  return cell.top < offset && offset < cell.bottom;
 }
 
 /** How a block is allowed to be cut. */
@@ -101,6 +150,31 @@ const HEADING_SELECTOR = 'h1, h2, h3, h4, h5, h6';
  */
 const MIN_LINES_EACH_SIDE = 2;
 
+/**
+ * Smallest distance a new page must start beyond the previous one.
+ *
+ * A page start that lands within half a pixel of the previous start produces a
+ * zero-height sheet: `renderSheets` computes its slice as `nextStart - start`,
+ * so the paper carries an invisible page while the content it was supposed to
+ * advance past is reprinted on the following one. That is not hypothetical —
+ * removing this guard from `paginate` turns the measured
+ * `[0, 1000, 1500, 2500]` into `[0, 0.2, 1000.2, 1500, 2500]` for a candidate
+ * 0.2px past the page start.
+ *
+ * Half a pixel is the rounding width of `getBoundingClientRect`, which is where
+ * every candidate offset comes from. It is not a typographic minimum: a real
+ * break position is always further than this from the previous one, so the
+ * guard only ever rejects sub-pixel noise.
+ *
+ * `MIN_PAGE_ADVANCE_PX` guards the *output* side — a new page must advance past
+ * the previous start. The rowspan hit test in `coveringCellOwner` uses a strict
+ * open interval with no tolerance, because a limit 0.4px inside a cell does cut
+ * it. The two are deliberately different: one rejects sub-pixel noise in page
+ * starts, the other answers a geometric question, and merging them would put a
+ * tolerance on a fact.
+ */
+const MIN_PAGE_ADVANCE_PX = 0.5;
+
 /** An upper bound on pages, so a pathological layout cannot spin forever. */
 const MAX_PAGES = 2000;
 
@@ -145,14 +219,20 @@ export function paginate(
     for (let j = index; j < candidates.length; j += 1) {
       const candidate = candidates[j];
       if (candidate === undefined || candidate.offset > limit) break;
-      if (candidate.breakable) chosen = j;
+      // A breakable candidate can still sit inside a rowspan cell: the line-box
+      // fallback of an owner row taller than a page produces exactly that. Both
+      // paths must reject the same positions, or the normal path silently cuts
+      // the cell the fallback path avoids.
+      if (!candidate.breakable) continue;
+      if (candidate.rowspanCells?.some((cell) => cellContains(cell, candidate.offset))) continue;
+      chosen = j;
     }
 
     // A break at or before where this page already starts would produce a page
     // with nothing on it, so the next legal one past the limit is taken instead.
     if (chosen !== -1) {
       const picked = candidates[chosen];
-      if (picked !== undefined && picked.offset > pageStart + 0.5) {
+      if (picked !== undefined && picked.offset > pageStart + MIN_PAGE_ADVANCE_PX) {
         starts.push(picked.offset);
         // Resume the scan past the break just taken. Everything at or before it
         // belongs to a page that is already placed.
@@ -162,9 +242,28 @@ export function paginate(
     }
 
     // Nothing legal fits: an atomic block taller than a page, or the tail of
-    // the document. Cut at the limit itself. Progress is guaranteed because
-    // the next page starts a full pageHeight further on, and `contentHeight`
-    // bounds the loop even without MAX_PAGES.
+    // the document. If the limit lies inside a rowspan cell, move the cut up to
+    // the row that owns it. The interval check includes the cell's bottom so a
+    // cell that already ended on this page cannot pull the next page backwards.
+    const cells: RowspanCell[] = [];
+    for (let j = index; j < candidates.length; j += 1) {
+      const candidate = candidates[j];
+      if (candidate === undefined || candidate.offset > limit) break;
+      if (candidate.rowspanCells) cells.push(...candidate.rowspanCells);
+    }
+    const covering = coveringCellOwner(cells, limit);
+    if (covering !== undefined && covering > pageStart + MIN_PAGE_ADVANCE_PX) {
+      starts.push(covering);
+      while (index < candidates.length) {
+        const candidate = candidates[index];
+        if (candidate === undefined || candidate.offset >= covering) break;
+        index += 1;
+      }
+      continue;
+    }
+
+    // Progress is guaranteed because the next page starts a full pageHeight
+    // further on, and `contentHeight` bounds the loop even without MAX_PAGES.
     starts.push(limit);
     while (index < candidates.length) {
       const candidate = candidates[index];
@@ -407,7 +506,62 @@ function lineCandidates(node: FlowNode, containerTop: number): BreakCandidate[] 
  * limit would cut it wherever the pixel fell, still clipping the row but with
  * no say in where. The row's top stays a candidate either way: starting the
  * row on a fresh page is always legal.
+ *
+ * A row top covered by a rowspan cell is not a legal cut. The cell is one
+ * border box across all its rows; cutting on an interior row top clips that box
+ * even when the covered row itself has zero height. Each covered row therefore
+ * carries the cell's full border-box interval to the hard-limit fallback.
  */
+export interface RowspanCoverage {
+  /** Index in `HTMLTableElement.rows`. */
+  rowIndex: number;
+  /** The spanning cell's interval: owning-row top through cell border-box bottom. */
+  cell: RowspanCell;
+  /** False on the owner row; true on later rows covered by the cell. */
+  covered: boolean;
+}
+
+/**
+ * Measure rowspan cell intervals and associate them with their table rows.
+ *
+ * The result is separately testable: callers provide real or stubbed row/cell
+ * rectangles and the `rowSpan` values come from the DOM. `bottom` is the
+ * cell's own `getBoundingClientRect().bottom` (including the visible collapsed
+ * border), never a covered row's bottom. A covered row can be zero height while
+ * its cell still spans from the owning-row top to the cell border-box bottom.
+ *
+ * @param rows Rows from one table, in `HTMLTableElement.rows` order.
+ * @param containerTop Origin used for returned offsets.
+ * @returns Intervals associated with their owner and covered rows.
+ */
+export function rowspanCoverage(
+  rows: readonly HTMLTableRowElement[],
+  containerTop: number
+): RowspanCoverage[] {
+  const coverage: RowspanCoverage[] = [];
+
+  rows.forEach((row, rowIndex) => {
+    for (const cell of Array.from(row.cells)) {
+      if (cell.rowSpan <= 1) continue;
+      const ownerTop = row.getBoundingClientRect().top - containerTop;
+      const cellBottom = cell.getBoundingClientRect().bottom - containerTop;
+      const interval: RowspanCell = { top: ownerTop, bottom: cellBottom, ownerTop };
+      coverage.push({ rowIndex, cell: interval, covered: false });
+
+      const section = row.parentElement;
+      for (let coveredRow = rowIndex + 1; coveredRow < rows.length; coveredRow += 1) {
+        const target = rows[coveredRow];
+        if (target === undefined || target.parentElement !== section) break;
+        if (coveredRow >= rowIndex + cell.rowSpan) break;
+        coverage.push({ rowIndex: coveredRow, cell: interval, covered: true });
+      }
+    }
+  });
+
+  coverage.sort((a, b) => a.rowIndex - b.rowIndex || a.cell.ownerTop - b.cell.ownerTop);
+  return coverage;
+}
+
 function tableRowCandidates(wrap: HTMLElement, containerTop: number): BreakCandidate[] {
   const table = wrap.querySelector('table');
   // `HTMLTableElement.rows` is scoped to this table; `querySelectorAll('tr')`
@@ -415,16 +569,39 @@ function tableRowCandidates(wrap: HTMLElement, containerTop: number): BreakCandi
   // a boundary of the outer table's cells.
   if (table === null) return [];
   const rows = Array.from((table as HTMLTableElement).rows);
+  const coverage = rowspanCoverage(rows, containerTop);
+  const byRow: RowspanCoverage[][] = rows.map(() => []);
+  for (const entry of coverage) byRow[entry.rowIndex]?.push(entry);
+
   const candidates: BreakCandidate[] = [];
-
-  for (const row of rows) {
+  rows.forEach((row, rowIndex) => {
     const rect = row.getBoundingClientRect();
-    candidates.push({ offset: rect.top - containerTop, breakable: true });
+    const rowCoverage = byRow[rowIndex] ?? [];
+    const coveredByRowspan = rowCoverage.some((entry) => entry.covered);
+    const rowspanCells = rowCoverage.map((entry) => entry.cell);
+    candidates.push({
+      offset: rect.top - containerTop,
+      breakable: !coveredByRowspan,
+      ...(rowspanCells.length > 0 ? { rowspanCells } : {}),
+      ...(coveredByRowspan ? { coveredByRowspan: true } : {}),
+    });
 
-    if (rect.height > PAGE_CONTENT_HEIGHT_PX) {
-      candidates.push(...lineCandidates(row, containerTop));
+    // A covered row's line boxes belong to the spanning cell, so breaking
+    // between them cuts the same box a row boundary would; those rows get no
+    // interior candidates. The *owning* row keeps its line fallback for an
+    // oversized row, but each line carries the cell it may fall inside, and
+    // `paginate` refuses any candidate inside its cells. A cell taller than a
+    // page still has to be cut somewhere; what remains is the raw limit, which
+    // is at least not disguised as a legal break.
+    if (!coveredByRowspan && rect.height > PAGE_CONTENT_HEIGHT_PX) {
+      const lines = lineCandidates(row, containerTop);
+      candidates.push(
+        ...(rowspanCells.length === 0
+          ? lines
+          : lines.map((line) => ({ ...line, rowspanCells })))
+      );
     }
-  }
+  });
 
   return candidates;
 }

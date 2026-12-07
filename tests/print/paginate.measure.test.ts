@@ -4,6 +4,7 @@ import {
   measureDocument,
   paginate,
   PAGE_CONTENT_HEIGHT_PX,
+  rowspanCoverage,
 } from '../../src/print/paginate';
 import {
   renderSheets,
@@ -197,6 +198,21 @@ function giveEachTextItsOwnLines(
   }
 }
 
+/**
+ * `paginate` must emit strictly increasing page starts.
+ *
+ * The same invariant `paginate.test.ts` applies to its own cases; measurement
+ * cases call `paginate` on a measured layout and need the same guard, because a
+ * zero-height page or a repeated cut is not visible in a page count.
+ */
+function expectStrictlyIncreasing(starts: readonly number[], label: string): void {
+  for (let i = 1; i < starts.length; i += 1) {
+    expect(starts[i] as number, `${label}: starts[${i}] must exceed starts[${i - 1}]`).toBeGreaterThan(
+      starts[i - 1] as number
+    );
+  }
+}
+
 interface FakeTable {
   doc: HTMLElement;
   /** Top of each `<tr>`, in the same coordinate space as the candidates. */
@@ -220,6 +236,8 @@ function buildLongTable(options: {
   /** Line box height, in px. */
   lineHeight?: number;
   docHeight?: number;
+  /** Cell row spans keyed by the owning row index. */
+  rowspans?: Record<number, { rows: number; top?: number; height: number }>;
 }): FakeTable {
   const lineHeight = options.lineHeight ?? 20;
   const doc = document.createElement('article');
@@ -245,10 +263,12 @@ function buildLongTable(options: {
     const row = document.createElement('tr');
     const cell = document.createElement('td');
     cell.textContent = `row ${index}`;
+    const span = options.rowspans?.[index];
+    if (span !== undefined) cell.rowSpan = span.rows;
     row.appendChild(cell);
     body.appendChild(row);
     boxes.set(row, { top, height });
-    boxes.set(cell, { top, height });
+    boxes.set(cell, { top: span?.top ?? top, height: span?.height ?? height });
     rowTops.push(top);
     rows.push(row);
     top += height;
@@ -391,6 +411,7 @@ describe('measureDocument', () => {
     const layout = measureDocument(doc);
     expect(layout.height).toBe(1880);
     const starts = paginate(layout.candidates, PAGE_CONTENT_HEIGHT_PX, layout.height);
+    expectStrictlyIncreasing(starts, 'oversized figure');
 
     // Page 1 holds the prose and ends early at 40 — the figure moves whole to
     // the top of page 2, which is the part the policy does honour.
@@ -676,6 +697,212 @@ describe('measureDocument', () => {
     expect(layout.candidates.filter((c) => c.offset > 0 && c.offset < 120)).toHaveLength(0);
   });
 
+  it('measures rowspan coverage from the cell border box even when a covered row has zero height', () => {
+    // In Folio's browser fixture, covered rows were 60.625px tall, not zero;
+    // their cell border-box bottom exactly matched the final covered row's
+    // bottom (difference 0px). This explicit zero-height geometry protects the
+    // other real browser shape: a cell whose content sits on its first row can
+    // leave a later covered row at height 0 while the cell still spans it.
+    const table = buildLongTable({
+      top: 100,
+      rowHeights: [100, 100, 0, 100, 100],
+      rowspans: { 1: { rows: 3, height: 200 } },
+      docHeight: 1000,
+    });
+    const rows = Array.from(table.doc.querySelectorAll('tr')) as HTMLTableRowElement[];
+    const rowTop = table.rowTops[1] as number;
+    const zeroCovered = rows[2] as HTMLTableRowElement;
+    expect(zeroCovered.getBoundingClientRect().height).toBe(0);
+
+    const coverage = rowspanCoverage(rows, 0);
+    expect(coverage).toEqual([
+      { rowIndex: 1, cell: { top: rowTop, bottom: rowTop + 200, ownerTop: rowTop }, covered: false },
+      { rowIndex: 2, cell: { top: rowTop, bottom: rowTop + 200, ownerTop: rowTop }, covered: true },
+      { rowIndex: 3, cell: { top: rowTop, bottom: rowTop + 200, ownerTop: rowTop }, covered: true },
+    ]);
+
+    const layout = measureDocument(table.doc);
+    const coveredCandidate = layout.candidates.find((candidate) => candidate.offset === table.rowTops[2]);
+    expect(coveredCandidate?.breakable).toBe(false);
+    expect(coveredCandidate?.rowspanCells).toEqual([
+      { top: rowTop, bottom: rowTop + 200, ownerTop: rowTop },
+    ]);
+    expect(coveredCandidate?.coveredByRowspan).toBe(true);
+  });
+
+  it('does not carry rowspan coverage across a row group boundary', () => {
+    const doc = document.createElement('article');
+    doc.className = 'p-doc';
+    const content = document.createElement('div');
+    content.className = 'p-content';
+    const wrap = document.createElement('div');
+    wrap.className = 'p-table-wrap';
+    wrap.setAttribute('data-long', 'true');
+    const table = document.createElement('table');
+    const head = document.createElement('thead');
+    const headRow = document.createElement('tr');
+    const headCell = document.createElement('td');
+    headCell.rowSpan = 5;
+    headCell.textContent = 'header';
+    headRow.appendChild(headCell);
+    head.appendChild(headRow);
+    const body = document.createElement('tbody');
+    const bodyRow = document.createElement('tr');
+    const bodyCell = document.createElement('td');
+    bodyCell.textContent = 'body';
+    bodyRow.appendChild(bodyCell);
+    body.appendChild(bodyRow);
+    table.append(head, body);
+    wrap.appendChild(table);
+    content.appendChild(wrap);
+    doc.appendChild(content);
+    document.body.replaceChildren(doc);
+
+    boxes.set(doc, { top: 0, height: 900 });
+    boxes.set(content, { top: 0, height: 900 });
+    boxes.set(wrap, { top: 100, height: 400 });
+    boxes.set(table, { top: 100, height: 400 });
+    boxes.set(headRow, { top: 100, height: 100 });
+    boxes.set(headCell, { top: 100, height: 100 });
+    boxes.set(bodyRow, { top: 200, height: 100 });
+    boxes.set(bodyCell, { top: 200, height: 100 });
+    giveEachTextItsOwnLines(wrap, 20, () => 1);
+
+    const layout = measureDocument(doc);
+    expect(layout.candidates.find((candidate) => candidate.offset === 200)?.breakable).toBe(true);
+  });
+
+  it('refuses a line-box cut inside a rowspan cell on the normal path', () => {
+    // Real shape: a row taller than a page whose `rowspan` cell spans it. The
+    // line fallback still produces candidates, but every one inside the cell
+    // must be rejected — otherwise the normal path cuts the cell while the
+    // fallback path avoids it.
+    const table = buildLongTable({
+      top: 100,
+      rowHeights: [60, 1200, 60, 60],
+      linesOf: (index) => (index === 1 ? 60 : 1),
+      rowspans: { 1: { rows: 2, height: 1260 } },
+      docHeight: 4000,
+    });
+    const layout = measureDocument(table.doc);
+    const ownerTop = table.rowTops[1] as number;
+    const interiorLines = layout.candidates
+      .filter((candidate) => candidate.breakable)
+      .filter((candidate) => candidate.offset > ownerTop && candidate.offset < ownerTop + 1200)
+      .map((candidate) => candidate.offset);
+    expect(interiorLines.length, 'the oversized owner row still emits line candidates').toBeGreaterThan(0);
+
+    const starts = paginate(layout.candidates, PAGE_CONTENT_HEIGHT_PX, layout.height);
+    expectStrictlyIncreasing(starts, 'rowspan cell on the normal path');
+    // The page starts at the cell top, which is the legal cut, and never at a
+    // line box inside the cell.
+    expect(starts[1]).toBe(ownerTop);
+    for (const line of interiorLines) {
+      expect(starts, `page start ${line} is a line box inside the cell`).not.toContain(line);
+    }
+  });
+
+  it('accepts the same line-box cut when no cell spans the row', () => {
+    // The counter-case. Without the `rowspan`, the oversized row must still be
+    // cut between its lines; a fix that rejected every interior line would
+    // silently turn long rows into page-limit cuts.
+    const table = buildLongTable({
+      top: 100,
+      rowHeights: [60, 1200, 60],
+      linesOf: (index) => (index === 1 ? 60 : 1),
+      docHeight: 4000,
+    });
+    const layout = measureDocument(table.doc);
+    const rowTop = table.rowTops[1] as number;
+    const starts = paginate(layout.candidates, PAGE_CONTENT_HEIGHT_PX, layout.height);
+    expectStrictlyIncreasing(starts, 'unspanned oversized row');
+    expect(starts[1], 'the line fallback is still usable').toBeGreaterThan(rowTop);
+    expect(starts[1]).toBeLessThan(rowTop + 1200);
+  });
+
+  it('cuts a cell taller than one page exactly at the raw limit', () => {
+    // 1,457px against a 971.34px page is 1.5 pages. A cell taller than one page
+    // must be cut once: the first page starts at the cell top, and the second
+    // can only start at the raw limit, which falls inside the cell. That single
+    // interior start is physical, not a leftover defect.
+    const table = buildLongTable({
+      top: 100,
+      rowHeights: [700, 757, 100],
+      rowspans: { 0: { rows: 2, height: 1457 } },
+      docHeight: 3000,
+    });
+    const layout = measureDocument(table.doc);
+    const starts = paginate(layout.candidates, PAGE_CONTENT_HEIGHT_PX, layout.height);
+    expectStrictlyIncreasing(starts, 'cell taller than one page');
+
+    const cellTop = table.rowTops[0] as number;
+    const cellBottom = cellTop + 1457;
+    const inside = starts.filter((start) => start > cellTop && start < cellBottom);
+
+    // The premise first: 0 would silence the equality check below, 2 would mean
+    // the cell is being cut more than its height requires.
+    expect(inside.length, 'a 1.5-page cell must have exactly one interior start').toBe(1);
+    const [interior] = inside as [number];
+    const isRawLimit = starts.some(
+      (previous) => Math.abs(previous + PAGE_CONTENT_HEIGHT_PX - interior) < 1e-9
+    );
+    expect(isRawLimit, `interior start ${interior} must equal previous + PAGE_CONTENT_HEIGHT_PX`).toBe(
+      true
+    );
+  });
+
+  it('page starts inside a cell taller than two pages are raw limits, not candidates', () => {
+    // The real oversized cell is 2,512.984375px against a 971.34px page — 2.59
+    // pages. It cannot fit, so it must be cut twice; the guarantee is that each
+    // interior start is the raw page limit, never a candidate advertised as a
+    // legal break inside the cell.
+    const table = buildLongTable({
+      top: 100,
+      rowHeights: [1200, 1200, 112.98, 100],
+      rowspans: { 0: { rows: 3, height: 2512.98 } },
+      docHeight: 5000,
+    });
+    const layout = measureDocument(table.doc);
+    const starts = paginate(layout.candidates, PAGE_CONTENT_HEIGHT_PX, layout.height);
+    expectStrictlyIncreasing(starts, 'cell taller than two pages');
+
+    const cellTop = table.rowTops[0] as number;
+    const cellBottom = cellTop + 2512.98;
+    const inside = starts.filter((start) => start > cellTop && start < cellBottom);
+
+    // Assert the premise first: an empty list would make the loop below pass
+    // without checking anything.
+    expect(inside.length, 'a 2.59-page cell must have interior page starts').toBeGreaterThan(0);
+    for (const start of inside) {
+      // A raw limit is exactly `previous start + PAGE_CONTENT_HEIGHT_PX`;
+      // candidate offsets carry sub-pixel values and cannot satisfy this.
+      const isRawLimit = starts.some(
+        (previous) => Math.abs(previous + PAGE_CONTENT_HEIGHT_PX - start) < 1e-9
+      );
+      expect(isRawLimit, `page start ${start} inside the cell must be a raw limit`).toBe(true);
+    }
+  });
+
+  it('cell that fits in one page leaves no page start inside it', () => {
+    // The counter-case. If every page start inside a cell were accepted as a
+    // "raw limit", a fix could degenerate into always cutting cells. A cell
+    // that fits must stay whole: no start strictly inside its box.
+    const table = buildLongTable({
+      top: 100,
+      rowHeights: [300, 300, 100],
+      rowspans: { 0: { rows: 2, height: 600 } },
+      docHeight: 3000,
+    });
+    const layout = measureDocument(table.doc);
+    const starts = paginate(layout.candidates, PAGE_CONTENT_HEIGHT_PX, layout.height);
+    expectStrictlyIncreasing(starts, 'cell that fits in one page');
+
+    const cellTop = table.rowTops[0] as number;
+    const cellBottom = cellTop + 600;
+    const inside = starts.filter((start) => start > cellTop && start < cellBottom);
+    expect(inside, `no page start may fall inside [${cellTop}, ${cellBottom}]`).toEqual([]);
+  });
+
   it('reports a text node with no measurable box as the top of the document', () => {
     // An inline run whose parent produced no line rects — an unrendered or
     // display:none subtree. Falling back to the container top is the safe
@@ -800,6 +1027,7 @@ describe('measureDocument', () => {
     });
     const layout = measureDocument(table.doc);
     const starts = paginate(layout.candidates, PAGE_CONTENT_HEIGHT_PX, layout.height);
+    expectStrictlyIncreasing(starts, 'long table');
     expect(starts.length, 'the table spans several pages').toBeGreaterThan(2);
 
     const container = document.createElement('div');
