@@ -30,6 +30,9 @@ middle` offsets a one-line cell differently per cell. A row top is always a
   later file wins outright. Enforced by `tests/repo/guardrails.test.ts`.
 - Never hand-resolve `pnpm-lock.yaml` conflicts — the wrong side can silently
   revert a security fix while CI stays green. Rebase, then re-run `pnpm install`.
+- `pnpm run type-check` runs `tsc` over `src/` only; nothing type-checks
+  `tests/`, so a type error in a test passes both `tsc` and `vitest`. Read test
+  types by hand — the green gate will not catch them.
 
 ## Conventions enforced elsewhere
 

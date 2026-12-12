@@ -58,43 +58,59 @@ describe('Repository guardrails', () => {
   });
 
   describe('jsdom scripting flag', () => {
-    it('runs vitest with scripts enabled (runScripts: dangerously)', () => {
+    it('pins runScripts: dangerously in vitest.config.ts', () => {
       expect(readAtRoot('vitest.config.ts')).toMatch(/runScripts\s*:\s*['"]dangerously['"]/);
-
-      // jsdom only leaves noscript content unescaped when scripting is on;
-      // with 'outside-only' it serializes as &lt;p&gt;body&lt;/p&gt;. This
-      // checks the live environment, not just the config text.
-      const noscript = document.createElement('noscript');
-      noscript.innerHTML = '<p>body</p>';
-      expect(noscript.innerHTML).toBe('<p>body</p>');
-    });
-
-    it('parses noscript content as raw text with scripting enabled', () => {
-      const noscript = document.createElement('noscript');
-      noscript.innerHTML = '<p>body</p>';
-      expect(noscript.firstChild?.nodeType).toBe(3);
-      expect(noscript.children).toHaveLength(0);
-      // With scripting disabled jsdom escapes the text instead; this catches
-      // an 'outside-only' config even though nodeType would still be 3.
+      // The guard is this config-text assertion, not a live-environment check.
+      // vitest 4.1.12's jsdom environment already defaults runScripts to
+      // 'dangerously', so deleting the explicit line leaves the live
+      // environment unchanged and no runtime assertion can detect the removal.
+      // What this pins is that the setting stays written down, so a future
+      // vitest default change cannot silently turn scripting off — with it off,
+      // noscript parses as an element instead of raw text and the extraction
+      // tests would pass for the wrong reason.
     });
   });
 
   describe('production console stripping', () => {
-    it('drops every console call in all three production builds', () => {
-      // This asserts each config individually. If terser options are ever
-      // extracted into a shared file, update this test to read that file —
-      // otherwise it will fail even though the builds still strip console.
+    it('strips console in production because every build minifies with terser', async () => {
+      // Assert each config individually. If terser options are ever extracted
+      // into a shared file, update this test to read that file — otherwise it
+      // will fail even though the builds still strip console.
       for (const configFile of [
         'vite.config.ts',
         'vite.content.config.ts',
         'vite.print.config.ts',
       ]) {
         const config = readAtRoot(configFile);
+        // Vite's default esbuild minifier silently ignores terserOptions and
+        // keeps every console call; pin the minifier so that can't slip in.
+        expect(config, configFile).toMatch(/minify:\s*['"]terser['"]/);
         expect(config, configFile).toMatch(
           /drop_console\s*:\s*process\.env\.NODE_ENV\s*===\s*'production'/
         );
         expect(config, configFile).toMatch(/drop_debugger\s*:\s*true/);
       }
+
+      // Prove the mechanism, not just the text: terser with these compress
+      // options really does remove console calls and debugger statements.
+      const { minify } = await import('terser');
+      const stripped = await minify(
+        "export const f = () => { console.log('a'); console.error('b'); console.debug('c'); debugger; return 1; };",
+        {
+          compress: {
+            drop_console: true,
+            drop_debugger: true,
+            pure_funcs: ['console.debug', 'console.log'],
+          },
+        }
+      );
+      expect(stripped.code).not.toMatch(/\bconsole\./);
+      expect(stripped.code).not.toMatch(/\bdebugger\b/);
+
+      // Control: without drop_console the same input keeps its console call, so
+      // this test fails if drop_console ever stops doing the stripping.
+      const control = await minify("console.log('a');", { compress: { drop_console: false } });
+      expect(control.code).toMatch(/console\.log/);
     });
   });
 });
