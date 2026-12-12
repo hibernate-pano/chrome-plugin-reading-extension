@@ -13,13 +13,13 @@ import type {
   ExtractedContent,
   PrintPayload,
 } from '../shared/types';
+import type { ReadingRecord } from '../shared/history';
 import { MESSAGE_TYPES, DEFAULT_SETTINGS } from '../shared/constants';
 import { getSettings, saveSettings, resetSettings, validateSettings } from '../shared/storage';
 import { extractContent, clearCache } from './extractor';
 import { ReaderView } from './ReaderView';
 import { ErrorBoundary, handleError } from './errorHandling';
 import { addToHistory, getReadingHistory, deleteFromHistory, clearHistory } from '../shared/history';
-import type { ReadingRecord } from '../shared/history';
 
 // Import CSS as a string — injected into Shadow DOM, not the page
 import readerCSS from './styles.css?inline';
